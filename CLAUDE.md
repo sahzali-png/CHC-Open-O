@@ -949,4 +949,6 @@ CHC-specific plans and requirements live under `docs/chc/` — read them before 
 - `docs/chc/frontend/` — the **CHC front end**, a second branded UI that runs **alongside** stock
   OpenO. Never modify or restyle stock screens; CHC screens are additive (see its README's hard rules).
 - `docs/chc/JAVA-25-UPGRADE.md` — Java 25 upgrade (branch `upgrade/java-25`).
+- **Hosting**: CHC's OpenO runs on CHC's own **on-premises data server** (MariaDB, Tomcat); all CHC
+  data stays on it. Decision: `sahzali-png/chc-platform` → `docs/decisions/0003-on-prem-data-server.md`.
 Product owner/tester: Ali Zaidi (not a developer — explain changes in plain language with test steps).
