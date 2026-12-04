@@ -160,9 +160,12 @@ RUN echo '#!/bin/bash' > /usr/local/bin/gpg-encrypt-wrapper \
     && echo 'exec /usr/bin/gpg "$1" -r "$3" --batch --yes --trust-model always -o "$2.pgp" "$2"' >> /usr/local/bin/gpg-encrypt-wrapper \
     && chmod +x /usr/local/bin/gpg-encrypt-wrapper 
 
-# Convert script files from DOS to Unix format (if necessary)
+# Convert script files from DOS to Unix format (if necessary).
+# Windows clones get CRLF line endings; /root/.bashrc is sourced by setup.sh below and
+# setup-hot-reload.sh is run by `make`, so both must be converted too.
 RUN dos2unix /scripts/* \
-    && dos2unix /setup-dir/setup.sh
+    && dos2unix /setup-dir/*.sh \
+    && dos2unix /root/.bashrc
 
 # Make scripts executable and add to PATH
 RUN chmod +x /scripts/* /setup-dir/*.sh && /setup-dir/setup.sh
