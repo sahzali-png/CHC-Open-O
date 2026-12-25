@@ -245,6 +245,23 @@ public class ClientManager2Action extends ActionSupport {
         if (serviceRestriction != null && serviceRestriction.getDemographicNo() > 0) {
             clientIds.add(serviceRestriction.getDemographicNo());
         }
+        // A submitted referral or restriction that carries an id can update the stored record: check the client
+        // that record belongs to as well, not only the client the form claims.
+        if (referral != null && referral.getId() != null && referral.getId() > 0) {
+            ClientReferral stored = clientManager.getClientReferral(String.valueOf(referral.getId()));
+            if (stored == null || stored.getClientId() == null) {
+                throw new SecurityException("referral not found");
+            }
+            clientIds.add(stored.getClientId().intValue());
+        }
+        if (serviceRestriction != null && serviceRestriction.getId() != null && serviceRestriction.getId() > 0) {
+            ProgramClientRestriction stored = SpringUtils.<ProgramClientRestrictionDAO>getBean(
+                    ProgramClientRestrictionDAO.class).find(serviceRestriction.getId());
+            if (stored == null) {
+                throw new SecurityException("service restriction not found");
+            }
+            clientIds.add(stored.getDemographicNo());
+        }
 
         String referralId = request.getParameter("referralId");
         if (referralId != null && !referralId.trim().isEmpty()) {
@@ -274,6 +291,14 @@ public class ClientManager2Action extends ActionSupport {
                 throw new SecurityException("service restriction not found");
             }
             clientIds.add(stored.getDemographicNo());
+        }
+
+        // Admitting, discharging or referring a head client also acts on their dependents.
+        for (Integer clientId : new java.util.ArrayList<>(clientIds)) {
+            List<Integer> dependents = clientManager.getDependentsList(clientId);
+            if (dependents != null) {
+                clientIds.addAll(dependents);
+            }
         }
 
         for (Integer clientId : clientIds) {

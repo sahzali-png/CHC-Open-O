@@ -172,7 +172,7 @@ public class ProgramManagerView2Action extends ActionSupport {
                 throw new SecurityException("queue entry does not match the program and client");
             }
             requireProgramStaff(loggedInInfo, programId.trim(), isAdmin);
-            PatientAccessGuard.requirePatientAccess(loggedInInfo, clientId);
+            requireClientAndDependentsAccess(loggedInInfo, clientId);
         } else if ("reject_from_queue".equals(method)) {
             String programId = request.getParameter("id");
             Integer clientId = PatientAccessGuard.parseDemographicNo(request.getParameter("clientId"));
@@ -180,16 +180,77 @@ public class ProgramManagerView2Action extends ActionSupport {
                 throw new SecurityException("program and client are required");
             }
             requireProgramStaff(loggedInInfo, programId.trim(), isAdmin);
-            PatientAccessGuard.requirePatientAccess(loggedInInfo, clientId);
+            requireClientAndDependentsAccess(loggedInInfo, clientId);
         } else if ("assign_team_client".equals(method) || "assign_status_client".equals(method)) {
             requireAdmissionAccess(loggedInInfo, request.getParameter("admissionId"), isAdmin);
+        } else if ("remove_remote_queue".equals(method)) {
+            // The referral lives on the Integrator: it must be one of the referrals to a program this user staffs.
+            String programId = request.getParameter("id");
+            Integer remoteReferralId = PatientAccessGuard.parseDemographicNo(request.getParameter("remoteReferralId"));
+            Integer program = PatientAccessGuard.parseDemographicNo(programId);
+            if (program == null || remoteReferralId == null) {
+                throw new SecurityException("program and remote referral are required");
+            }
+            requireProgramStaff(loggedInInfo, String.valueOf(program), isAdmin);
+            boolean found = false;
+            try {
+                ReferralWs referralWs = CaisiIntegratorManager.getReferralWs(loggedInInfo, loggedInInfo.getCurrentFacility());
+                for (Referral remote : referralWs.getReferralsToProgram(program)) {
+                    if (remoteReferralId.equals(remote.getReferralId())) {
+                        found = true;
+                        break;
+                    }
+                }
+            } catch (Exception e) {
+                logger.warn("Could not verify remote referral against the Integrator", e);
+            }
+            if (!found) {
+                throw new SecurityException("remote referral is not queued for this program");
+            }
         } else if ("batch_discharge".equals(method)) {
+            // A community discharge also admits each client to the chosen community program: it must be one.
+            String target = request.getParameter("batch_discharge_community_program");
+            if ("community".equalsIgnoreCase(request.getParameter("type")) && target != null && !target.trim().isEmpty()) {
+                boolean isCommunityProgram = false;
+                Program[] communityPrograms = programManager.getCommunityPrograms();
+                if (communityPrograms != null) {
+                    for (Program community : communityPrograms) {
+                        if (community != null && String.valueOf(community.getId()).equals(target.trim())) {
+                            isCommunityProgram = true;
+                            break;
+                        }
+                    }
+                }
+                if (!isCommunityProgram) {
+                    throw new SecurityException("batch discharge target is not a community program");
+                }
+            }
             java.util.Enumeration<String> names = request.getParameterNames();
             while (names.hasMoreElements()) {
                 String name = names.nextElement();
                 if (name.startsWith("checked_") && "on".equals(request.getParameter(name))) {
                     requireAdmissionAccess(loggedInInfo, name.substring(8), isAdmin);
                 }
+            }
+        } else {
+            // A write method with no record check of its own is refused rather than let through.
+            throw new SecurityException("no record check for method " + method);
+        }
+    }
+
+    /**
+     * Requires access to the client and to every dependent the operation will also act on.
+     *
+     * @param loggedInInfo LoggedInInfo the current user's session information
+     * @param clientId Integer the head client
+     * @throws SecurityException if the client or any dependent may not be accessed
+     */
+    private void requireClientAndDependentsAccess(LoggedInInfo loggedInInfo, Integer clientId) {
+        PatientAccessGuard.requirePatientAccess(loggedInInfo, clientId);
+        List<Integer> dependents = clientManager.getDependentsList(clientId);
+        if (dependents != null) {
+            for (Integer dependent : dependents) {
+                PatientAccessGuard.requirePatientAccess(loggedInInfo, dependent);
             }
         }
     }
