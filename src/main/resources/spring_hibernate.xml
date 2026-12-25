@@ -17,9 +17,9 @@
 
 	<!-- hibernate session factory -->
 	<!-- 
-	<bean id="sessionFactory" class="org.springframework.orm.hibernate3.LocalSessionFactoryBean">
+	<bean id="sessionFactory" primary="true" class="org.springframework.orm.hibernate3.LocalSessionFactoryBean">
 	 -->
-	<bean id="sessionFactory" class="ca.openosp.openo.utility.SpringHibernateLocalSessionFactoryBean">
+	<bean id="sessionFactory" primary="true" class="ca.openosp.openo.utility.SpringHibernateLocalSessionFactoryBean">
 		<property name="dataSource" ref="dataSource" />
 		<property name="mappingDirectoryLocations">
 			<!-- only *.hbm.xml will be loaded -->
@@ -48,6 +48,8 @@
 				<prop key="hibernate.flushMode">AUTO</prop>
 				<prop key="hibernate.allow_update_outside_transaction">true</prop>
 				<prop key="hibernate.hbm2ddl.auto">none</prop>
+				<!-- Hibernate 7 reads the *.hbm.xml mappings by transforming them to the mapping.xml model at boot -->
+				<prop key="hibernate.transform_hbm_xml.enabled">true</prop>
 			</props>
 		</property>
 		

@@ -12,6 +12,7 @@ import org.hibernate.Hibernate;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.action.internal.DelayedPostInsertIdentifier;
 import org.hibernate.engine.spi.SessionImplementor;
 import org.hibernate.persister.entity.EntityPersister;
 import org.hibernate.query.Query;
@@ -47,9 +48,18 @@ public class HibernateTemplate {
 
     private static final HibernateExceptionTranslator TRANSLATOR = new HibernateExceptionTranslator();
 
-    private final SessionFactory sessionFactory;
+    private SessionFactory sessionFactory;
+
+    private boolean checkWriteOperations = true;
 
     private int maxResults = 0;
+
+    /**
+     * Creates a template whose session factory is set later with {@link #setSessionFactory(SessionFactory)}, for
+     * bean definitions that use property injection.
+     */
+    public HibernateTemplate() {
+    }
 
     /**
      * Creates a template for a session factory.
@@ -70,6 +80,34 @@ public class HibernateTemplate {
      */
     public SessionFactory getSessionFactory() {
         return sessionFactory;
+    }
+
+    /**
+     * Sets the session factory.
+     *
+     * @param sessionFactory SessionFactory the Hibernate session factory
+     */
+    public void setSessionFactory(SessionFactory sessionFactory) {
+        this.sessionFactory = sessionFactory;
+    }
+
+    /**
+     * Whether writes are refused on a session opened outside a transaction ({@link FlushMode#MANUAL}), as Spring's
+     * template did by default. Tests that write without a transaction turn this off.
+     *
+     * @param checkWriteOperations boolean true to refuse such writes (the default)
+     */
+    public void setCheckWriteOperations(boolean checkWriteOperations) {
+        this.checkWriteOperations = checkWriteOperations;
+    }
+
+    /**
+     * Returns whether writes outside a transaction are refused.
+     *
+     * @return boolean true if such writes are refused
+     */
+    public boolean isCheckWriteOperations() {
+        return checkWriteOperations;
     }
 
     /**
@@ -215,7 +253,7 @@ public class HibernateTemplate {
      */
     public Serializable save(Object entity) {
         return doExecute(session -> {
-            session.persist(entity);
+            persistNow(session, entity);
             return (Serializable) session.getIdentifier(entity);
         }, true);
     }
@@ -249,7 +287,7 @@ public class HibernateTemplate {
                 return null;
             }
             if (isTransient(session, entity)) {
-                session.persist(entity);
+                persistNow(session, entity);
             } else {
                 session.merge(entity);
             }
@@ -418,6 +456,25 @@ public class HibernateTemplate {
         }
     }
 
+    /**
+     * Persists a transient entity and runs its INSERT straight away when the id comes from the database.
+     *
+     * <p>Sessions from this template are bound to the Spring transaction but have no Hibernate transaction of
+     * their own, so Hibernate 7 holds an IDENTITY insert back until the next flush, and the entity's id stays
+     * null. Hibernate 5's {@code Session.save()} inserted at once, and callers read the id right after saving
+     * (and queries in the same session expect to find the row). This runs the pending inserts so that still
+     * holds; the insert uses the transaction's connection, so it commits or rolls back with it.</p>
+     *
+     * @param session Session the session to persist in
+     * @param entity Object a transient entity
+     */
+    public static void persistNow(Session session, Object entity) {
+        session.persist(entity);
+        if (session.getIdentifier(entity) instanceof DelayedPostInsertIdentifier) {
+            session.unwrap(SessionImplementor.class).getActionQueue().executeInserts();
+        }
+    }
+
     private static boolean isTransient(Session session, Object entity) {
         SessionImplementor si = session.unwrap(SessionImplementor.class);
         EntityPersister persister = si.getEntityPersister(null, entity);
@@ -442,7 +499,7 @@ public class HibernateTemplate {
             isNew = true;
         }
         try {
-            if (write && session.getHibernateFlushMode() == FlushMode.MANUAL) {
+            if (write && checkWriteOperations && session.getHibernateFlushMode() == FlushMode.MANUAL) {
                 throw new InvalidDataAccessApiUsageException("Write operations are not allowed in read-only mode "
                         + "(FlushMode.MANUAL): run this call inside a transaction");
             }

@@ -27,7 +27,6 @@
 package ca.openosp.openo.commn.model;
 
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 
@@ -57,13 +56,11 @@ public class ConsultationRequest extends AbstractModel<Integer> implements Seria
     @ManyToOne(fetch = FetchType.EAGER, targetEntity = ProfessionalSpecialist.class, cascade = CascadeType.MERGE)
     @JoinColumn(name = "specId", referencedColumnName = "specId")
     @Fetch(FetchMode.SELECT)
-    @BatchSize(size = 25)
     private ProfessionalSpecialist professionalSpecialist;
 
     @ManyToOne(fetch = FetchType.EAGER, targetEntity = DemographicContact.class)
     @JoinColumn(name = "demographicContactId", referencedColumnName = "id")
     @Fetch(FetchMode.SELECT)
-    @BatchSize(size = 25)
     private DemographicContact demographicContact;
 
     @Temporal(TemporalType.DATE)
@@ -111,7 +108,6 @@ public class ConsultationRequest extends AbstractModel<Integer> implements Seria
     @ManyToOne(fetch = FetchType.EAGER, targetEntity = LookupListItem.class)
     @JoinColumn(name = "appointmentInstructions", referencedColumnName = "value", insertable = false, updatable = false)
     @Fetch(FetchMode.SELECT)
-    @BatchSize(size = 25)
     private LookupListItem lookupListItem;
 
     @Transient

@@ -209,8 +209,7 @@
         /** check exact or subdomain match **/
         if (current == target) {
             result = true;
-        } else if (%
-        DOMAIN_STRICT % == false
+        } else if (%DOMAIN_STRICT% == false
     )
         {
             if (target.charAt(0) == '.') {
@@ -356,8 +355,7 @@
         /** obtain reference to page tokens if enabled **/
         var pageTokens = {};
 
-        if (%
-        TOKENS_PER_PAGE % == true
+        if (%TOKENS_PER_PAGE% == true
     )
         {
             pageTokens = requestPageTokens();
@@ -369,17 +367,13 @@
 
         //these are read from the csrf guard config file(s)
         var injectForms =
-    %
-        INJECT_FORMS %;
+    %INJECT_FORMS%;
         var injectGetForms =
-    %
-        INJECT_GET_FORMS %;
+    %INJECT_GET_FORMS%;
         var injectFormAttributes =
-    %
-        INJECT_FORM_ATTRIBUTES %;
+    %INJECT_FORM_ATTRIBUTES%;
         var injectAttributes =
-    %
-        INJECT_ATTRIBUTES %;
+    %INJECT_ATTRIBUTES%;
 
         for (var i = 0; i < len; i++) {
             var element = all[i];
@@ -446,13 +440,16 @@
      * Only inject the tokens if the JavaScript was referenced from HTML that
      * was served by us. Otherwise, the code was referenced from malicious HTML
      * which may be trying to steal tokens using JavaScript hijacking techniques.
-     * The token is now removed and fetched using another POST request to solve,
-     * the token hijacking problem.
+     * The CSRFGuard servlet only serves this script to requests from this domain.
      */
     if (isValidDomain(document.domain, "%DOMAIN_ORIGIN%")) {
+        // CSRFGuard 4 writes the master token into this script (served only to this domain, with a private
+        // cache header) instead of answering a separate FETCH-CSRF-TOKEN request.
+        var token_name = "%TOKEN_NAME%";
+        var token_value = "%TOKEN_VALUE%";
+
         /** optionally include Ajax support **/
-        if (%
-        INJECT_XHR % == true
+        if (%INJECT_XHR% == true
     )
         {
             if (navigator.appName == "Microsoft Internet Explorer") {
@@ -460,17 +457,6 @@
             } else {
                 hijackStandard();
             }
-
-            var xhr = window.XMLHttpRequest ? new window.XMLHttpRequest : new window.ActiveXObject("Microsoft.XMLHTTP");
-            var csrfToken = {};
-            xhr.open("POST", "%SERVLET_PATH%", false);
-            xhr.setRequestHeader("FETCH-CSRF-TOKEN", "1");
-            xhr.send(null);
-
-            var token_pair = xhr.responseText;
-            token_pair = token_pair.split(":");
-            var token_name = token_pair[0];
-            var token_value = token_pair[1];
 
             XMLHttpRequest.prototype.onsend = function (data) {
                 if (isValidUrl(this.url)) {

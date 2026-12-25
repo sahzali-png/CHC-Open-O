@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<web-app version="3.0" xmlns="http://java.sun.com/xml/ns/javaee"
+<web-app version="6.1" xmlns="https://jakarta.ee/xml/ns/jakartaee"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd">
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd">
 
   <display-name>Open-O</display-name>
   <absolute-ordering />
@@ -257,7 +257,7 @@
     <!-- HTTP header sec -->
     <filter>
         <filter-name>ClickjackFilterSameOrigin</filter-name>
-        <filter-class>org.owasp.esapi.filters.ClickjackFilter</filter-class>
+        <filter-class>ca.openosp.openo.app.ClickjackFilter</filter-class>
         <init-param>
             <param-name>mode</param-name>
             <param-value>SAMEORIGIN</param-value>

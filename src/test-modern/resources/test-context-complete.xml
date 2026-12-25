@@ -30,6 +30,7 @@
                 <prop key="db_max_wait">10000</prop>
                 <prop key="db_validationQuery">SELECT 1</prop>
                 <prop key="hibernate.dialect">org.hibernate.dialect.H2Dialect</prop>
+                <prop key="hibernate.transform_hbm_xml.enabled">true</prop>
                 <prop key="hibernate.show_sql">false</prop>
                 <prop key="hibernate.generate_statistics">false</prop>
                 <prop key="casemgmt.note.password.enabled">false</prop>
@@ -53,7 +54,7 @@
     </bean>
 
     <!-- Hibernate SessionFactory -->
-    <bean id="sessionFactory" class="org.springframework.orm.hibernate5.LocalSessionFactoryBean">
+    <bean id="sessionFactory" primary="true" class="org.springframework.orm.jpa.hibernate.LocalSessionFactoryBean">
         <property name="dataSource" ref="dataSource" />
         <property name="mappingDirectoryLocations">
             <!-- Load Hibernate mapping files like production -->
@@ -69,6 +70,7 @@
         <property name="hibernateProperties">
             <props>
                 <prop key="hibernate.dialect">${hibernate.dialect}</prop>
+                <prop key="hibernate.transform_hbm_xml.enabled">true</prop>
                 <prop key="hibernate.show_sql">${hibernate.show_sql}</prop>
                 <prop key="hibernate.hbm2ddl.auto">create</prop>
                 <prop key="hibernate.cache.use_second_level_cache">false</prop>
@@ -96,6 +98,7 @@
         <property name="jpaProperties">
             <props>
                 <prop key="hibernate.dialect">${hibernate.dialect}</prop>
+                <prop key="hibernate.transform_hbm_xml.enabled">true</prop>
                 <prop key="hibernate.show_sql">${hibernate.show_sql}</prop>
                 <prop key="hibernate.hbm2ddl.auto">create</prop>
                 <prop key="hibernate.cache.use_second_level_cache">false</prop>

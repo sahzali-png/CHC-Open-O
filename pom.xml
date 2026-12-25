@@ -479,6 +479,12 @@
         </dependency>
 
         <dependency>
+            <!-- Hibernate 7 needs the Jakarta Transactions API at runtime but no longer brings it in -->
+            <groupId>jakarta.transaction</groupId>
+            <artifactId>jakarta.transaction-api</artifactId>
+            <version>2.0.1</version>
+        </dependency>
+        <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
             <version>6.1.0</version>
@@ -1370,6 +1376,17 @@
             <artifactId>csrfguard</artifactId>
             <version>4.5.0-jakarta</version>
         </dependency>
+        <!-- CSRFGuard 4 moved HTTP-session token storage and the JSP tags out of the core jar -->
+        <dependency>
+            <groupId>org.owasp</groupId>
+            <artifactId>csrfguard-extension-session</artifactId>
+            <version>4.5.0-jakarta</version>
+        </dependency>
+        <dependency>
+            <groupId>org.owasp</groupId>
+            <artifactId>csrfguard-jsp-tags</artifactId>
+            <version>4.5.0-jakarta</version>
+        </dependency>
         
         <!-- OWASP ESAPI for ClickjackFilter -->
         <!-- Added higher version to avoid security issue, suggested by GitHub Dependabot -->
@@ -1911,7 +1928,8 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.2.5</version>
+                <!-- 3.5.4+ runs JUnit Platform 6 -->
+                <version>3.5.4</version>
                 <executions>
                     <!-- Override default test execution -->
                     <execution>
@@ -2098,14 +2116,15 @@
                 <dependency>
                     <groupId>org.junit.jupiter</groupId>
                     <artifactId>junit-jupiter</artifactId>
-                    <version>5.10.1</version>
+                    <!-- Spring Framework 7's SpringExtension needs JUnit Jupiter 6 -->
+                    <version>6.1.0</version>
                     <scope>test</scope>
                 </dependency>
                 <!-- JUnit 5 Params for parameterized tests -->
                 <dependency>
                     <groupId>org.junit.jupiter</groupId>
                     <artifactId>junit-jupiter-params</artifactId>
-                    <version>5.10.1</version>
+                    <version>6.1.0</version>
                     <scope>test</scope>
                 </dependency>
                 <!-- Mockito JUnit Jupiter integration -->

@@ -14,6 +14,7 @@ import org.hibernate.SessionFactory;
 import ca.openosp.openo.PMmodule.web.formbean.StaffForm;
 import ca.openosp.openo.utility.MiscUtils;
 import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import ca.openosp.openo.model.security.Secuserrole;
@@ -54,7 +55,7 @@ public class SecuserroleDaoImpl extends HibernateDaoSupport implements Secuserro
                 int rowcount = update(obj);
 
                 if (rowcount <= 0) {
-                    session.persist(obj);
+                    HibernateTemplate.persistNow(session, obj);
                 }
 
             }
@@ -78,7 +79,7 @@ public class SecuserroleDaoImpl extends HibernateDaoSupport implements Secuserro
         try {
             transientInstance.setLastUpdateDate(new Date());
             if (transientInstance.getId() == null) {
-                session.persist(transientInstance);
+                HibernateTemplate.persistNow(session, transientInstance);
             } else {
                 session.merge(transientInstance);
             }

@@ -52,17 +52,12 @@
 		</property>
 	</bean>
 
-	<!-- Enable Spring Cache with EhCache 2.x -->
+	<!-- Spring Cache backed by Caffeine (Spring 6+ removed the EhCache 2.x support). Caches are created on
+	     first use and bounded, replacing the defaults that ehcache.xml set. -->
 	<cache:annotation-driven />
 
-	<!-- EhCache Cache Manager -->
-	<bean id="cacheManager" class="org.springframework.cache.ehcache.EhCacheCacheManager">
-		<constructor-arg ref="ehcacheManager"/>
-	</bean>
-
-	<!-- EhCache Factory Bean -->
-	<bean id="ehcacheManager" class="org.springframework.cache.ehcache.EhCacheManagerFactoryBean">
-		<property name="configLocation" value="classpath:ehcache.xml"/>
+	<bean id="cacheManager" class="org.springframework.cache.caffeine.CaffeineCacheManager">
+		<property name="cacheSpecification" value="maximumSize=250,expireAfterWrite=1d"/>
 	</bean>
 
 	<!-- setup JPA -->

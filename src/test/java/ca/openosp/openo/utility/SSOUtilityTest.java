@@ -24,7 +24,7 @@
 package ca.openosp.openo.utility;
 
 import org.junit.Test;
-import org.springframework.util.Assert;
+import static org.junit.Assert.assertTrue;
 import ca.openosp.openo.utility.SSOUtility;
 
 import java.io.IOException;
@@ -41,8 +41,8 @@ public class SSOUtilityTest {
         try {
             System.out.println(SSOUtility.getLoginRedirectUrl(context));
             URL url = new URL(SSOUtility.getLoginRedirectUrl(context));
-            Assert.isTrue(url.getQuery().contains("ssoLogin"));
-            Assert.isTrue(url.getPath().contains("ssoLogin.do"));
+            assertTrue(url.getQuery().contains("ssoLogin"));
+            assertTrue(url.getPath().contains("ssoLogin.do"));
         } catch (IOException e) {
             throw new RuntimeException(e);
         } catch (URISyntaxException e) {
@@ -56,8 +56,8 @@ public class SSOUtilityTest {
         String context = "http://localhost/oscar/ssoLogin.do";
         try {
             URL url = new URL(SSOUtility.getLogoutRedirectUrl(context));
-            Assert.isTrue(url.getQuery().contains("ssoLogout"));
-            Assert.isTrue(url.getPath().contains("ssoLogin.do"));
+            assertTrue(url.getQuery().contains("ssoLogout"));
+            assertTrue(url.getPath().contains("ssoLogin.do"));
         } catch (IOException | URISyntaxException e) {
             throw new RuntimeException(e);
         }
@@ -67,16 +67,16 @@ public class SSOUtilityTest {
     public void getSSOPresetsFromOscarProperties() {
         System.out.println("Test: getSSOPresetsFromOscarProperties");
         Map<SSOUtility.SSO_SETTING, String> settings = SSOUtility.getSSOPresetsFromOscarProperties();
-        Assert.isTrue(settings.containsKey(SSOUtility.SSO_SETTING.sso_url_login));
-        Assert.isTrue(settings.containsKey(SSOUtility.SSO_SETTING.sso_url_logout));
-        Assert.isTrue(settings.containsKey(SSOUtility.SSO_SETTING.sso_entity_id));
-        Assert.isTrue(settings.containsKey(SSOUtility.SSO_SETTING.sso_entity_metadata));
-        Assert.isTrue(settings.containsKey(SSOUtility.SSO_SETTING.sso_idp_x509cert));
+        assertTrue(settings.containsKey(SSOUtility.SSO_SETTING.sso_url_login));
+        assertTrue(settings.containsKey(SSOUtility.SSO_SETTING.sso_url_logout));
+        assertTrue(settings.containsKey(SSOUtility.SSO_SETTING.sso_entity_id));
+        assertTrue(settings.containsKey(SSOUtility.SSO_SETTING.sso_entity_metadata));
+        assertTrue(settings.containsKey(SSOUtility.SSO_SETTING.sso_idp_x509cert));
     }
 
     @Test
     public void isSSOEnabled() {
         System.out.println("Test: isSSOEnabled");
-        Assert.isInstanceOf(Boolean.class, SSOUtility.isSSOEnabled());
+        assertTrue(((Object) SSOUtility.isSSOEnabled()) instanceof Boolean);
     }
 }
