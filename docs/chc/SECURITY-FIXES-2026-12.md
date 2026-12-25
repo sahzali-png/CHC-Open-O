@@ -63,7 +63,10 @@ All of these are part of the Spring 6 / Jakarta migration.
   temporarily (logged as a warning on every connection); the right fix is to import that certificate
   into the Java truststore.
 - OntarioMD gateway (`OmdGateway`, used by DHDR): host-name checking is back on.
-- MCEDT (`EdtClientBuilder`): **not changed yet**, pending a decision (see section 4).
+- MCEDT and HCV (`EdtClientBuilder`): the Ontario EBS certificate and host name are now verified. A site
+  that cannot connect after upgrading (for example, behind a proxy that re-signs traffic) can set
+  `MCEDT_ALLOW_ALL_SSL_CERTIFICATES=true` temporarily (logged as a warning on every connection) while it
+  fixes the route or truststore.
 - `CanadianVaccineCatalogueManager`: the trust-all code there is commented out and never runs.
 
 ### 2.2 Permission checks on Struts actions
@@ -147,12 +150,11 @@ write for either), and read access only for viewing. It does not yet check that 
 belongs to a program the user works in, or that a submitted queue entry matches the submitted client and
 program; that belongs in the same follow-up pass.
 
-## 4. Open decisions
+## 4. Deployment check for MCEDT
 
-- **MCEDT certificate checking.** `EdtClientBuilder.configureSsl` still trusts every certificate and skips
-  the host-name check for the Ontario EBS endpoints. Turning verification on is the right fix, but if a
-  site reaches EBS through a proxy or an address that does not match the certificate, MCEDT uploads and
-  downloads will stop until that is fixed.
+After deploying, run one MCEDT download (or an HCV check) and watch the log. A `PKIX path building failed`
+or `No subject alternative names` error means the route to EBS presents a certificate the JVM does not
+trust; fix the proxy or import its CA, and use `MCEDT_ALLOW_ALL_SSL_CERTIFICATES=true` only in the meantime.
 
 ## 5. Action permission table
 

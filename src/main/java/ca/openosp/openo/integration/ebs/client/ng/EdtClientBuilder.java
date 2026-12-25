@@ -158,7 +158,7 @@ public class EdtClientBuilder {
         T port = newDelegate(clientClass);
 
         Client client = ClientProxy.getClient(port);
-        // Set up SSL trust-all if needed
+        // Verify the EBS server certificate (see configureSsl for the temporary opt-out)
         configureSsl((HTTPConduit) client.getConduit());
 
         // Add sec interceptors
@@ -344,14 +344,27 @@ public class EdtClientBuilder {
 
     /**
      * Configures SSL/TLS parameters on the HTTPConduit.
+     *
+     * <p>The EBS server certificate is verified against the Java truststore and its host name is checked.
+     * Setting {@code MCEDT_ALLOW_ALL_SSL_CERTIFICATES=true} turns both checks off; it exists only as a
+     * temporary measure for a site whose route to EBS presents a certificate that does not verify, and it is
+     * logged as a warning on every connection.</p>
+     *
+     * @param conduit HTTPConduit the conduit of the EDT client to configure
      */
     public static void configureSsl(HTTPConduit conduit) {
         TLSClientParameters tls = conduit.getTlsClientParameters();
         if (tls == null) {
             tls = new TLSClientParameters();
         }
-        tls.setDisableCNCheck(true);
-        tls.setTrustManagers(new X509TrustManager[]{new TrustAllManager()});
+        if (ca.openosp.OscarProperties.getInstance().isPropertyActive("MCEDT_ALLOW_ALL_SSL_CERTIFICATES")) {
+            ca.openosp.openo.utility.MiscUtils.getLogger().warn(
+                    "MCEDT_ALLOW_ALL_SSL_CERTIFICATES is on: the EBS server certificate is NOT verified");
+            tls.setDisableCNCheck(true);
+            tls.setTrustManagers(new X509TrustManager[]{new TrustAllManager()});
+        } else {
+            tls.setDisableCNCheck(false);
+        }
         tls.setSecureSocketProtocol("TLS");
         conduit.setTlsClientParameters(tls);
     }
