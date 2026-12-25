@@ -23,6 +23,10 @@
 
 package ca.openosp.openo.PMmodule.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -41,6 +45,13 @@ public class Home2Action extends ActionSupport {
     HttpServletResponse response = ServletActionContext.getResponse();
 
     public String execute() {
+        // Require the _pmm,_pmm.caseManagement,_pmm.clientSearch,_pmm.programList privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_pmm,_pmm.caseManagement,_pmm.clientSearch,_pmm.programList", "r", null)) {
+            throw new SecurityException("missing required sec object (_pmm,_pmm.caseManagement,_pmm.clientSearch,_pmm.programList)");
+        }
+
         try {
             setMenu(request, KeyConstants.MENU_HOME);
             return "home";

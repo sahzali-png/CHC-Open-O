@@ -25,6 +25,9 @@
 
 package ca.openosp.openo.encounter.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -41,6 +44,13 @@ public final class EctInsertTemplate2Action extends ActionSupport {
 
 
     public String execute() throws Exception {
+        // Require the _eChart,_casemgmt.notes privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_eChart,_casemgmt.notes", "r", null)) {
+            throw new SecurityException("missing required sec object (_eChart,_casemgmt.notes)");
+        }
+
         String templateName = request.getParameter("templateName");
 
         EncounterTemplateDao dao = SpringUtils.getBean(EncounterTemplateDao.class);

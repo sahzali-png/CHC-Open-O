@@ -9,6 +9,8 @@
  */
 package ca.openosp.openo.documentManager.actions;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -67,6 +69,13 @@ public class SplitDocument2Action extends ActionSupport {
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     public String execute() throws Exception {
+        // Require the _edoc privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_edoc", "w", null)) {
+            throw new SecurityException("missing required sec object (_edoc)");
+        }
+
         String method = request.getParameter("method");
         if ("split".equals(method)) {
             return split();

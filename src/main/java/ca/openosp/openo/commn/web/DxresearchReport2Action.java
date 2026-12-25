@@ -24,6 +24,9 @@
 
 package ca.openosp.openo.commn.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -66,6 +69,13 @@ public class DxresearchReport2Action extends ActionSupport {
 
     @Override
     public String execute() throws Exception {
+        // Require the _report,_admin.reporting privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_report,_admin.reporting", "r", null)) {
+            throw new SecurityException("missing required sec object (_report,_admin.reporting)");
+        }
+
         String method = request.getParameter("method");
         if ("patientRegistedAll".equals(method)) {
             return patientRegistedAll();

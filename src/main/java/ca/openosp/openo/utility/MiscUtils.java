@@ -25,22 +25,14 @@ package ca.openosp.openo.utility;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.security.KeyManagementException;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.util.Random;
-import javax.net.ssl.HostnameVerifier;
-import javax.net.ssl.HttpsURLConnection;
-import javax.net.ssl.KeyManager;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLSession;
-import javax.net.ssl.SSLSocketFactory;
 
 import org.apache.commons.codec.EncoderException;
 import org.apache.commons.codec.language.RefinedSoundex;
@@ -49,7 +41,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.xml.DOMConfigurator;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import ca.openosp.openo.utility.CxfClientUtils.TrustAllManager;
 
 /**
  * When using the shutdown hook...
@@ -153,8 +144,50 @@ public final class MiscUtils {
         return baos.toByteArray();
     }
 
+    /**
+     * Deserialization allow-list: JDK collections, strings, numbers and dates only, with size limits.
+     * Anything else in the stream (for example a gadget class planted by a remote system) is rejected
+     * before it is instantiated.
+     *
+     * @since 2026-12-25
+     */
+    public static final String SAFE_VALUE_TYPES_FILTER = "maxdepth=20;maxarray=1000000;maxrefs=1000000;"
+            + "java.lang.String;java.lang.Number;java.lang.Integer;java.lang.Long;java.lang.Short;java.lang.Byte;"
+            + "java.lang.Double;java.lang.Float;java.lang.Boolean;java.lang.Character;"
+            + "java.math.BigDecimal;java.math.BigInteger;java.util.Date;java.sql.Date;java.sql.Timestamp;"
+            + "java.util.HashMap;java.util.LinkedHashMap;java.util.TreeMap;java.util.Hashtable;"
+            + "java.util.ArrayList;java.util.LinkedList;java.util.HashSet;java.util.LinkedHashSet;java.util.TreeSet;"
+            // HashMap/Hashtable and ArrayList ask the filter about their internal Map.Entry[] and Object[]
+            // arrays; for arrays the element type is what the pattern is matched against.
+            + "java.util.Map$Entry;java.lang.Object;"
+            + "!*";
+
+    /**
+     * Creates an ObjectInputStream that only accepts the types in {@link #SAFE_VALUE_TYPES_FILTER}.
+     *
+     * @param in InputStream the serialized data
+     * @return ObjectInputStream a stream with the allow-list filter installed
+     * @throws IOException if the stream header cannot be read
+     * @since 2026-12-25
+     */
+    public static ObjectInputStream newSafeObjectInputStream(InputStream in) throws IOException {
+        ObjectInputStream ois = new ObjectInputStream(in);
+        ois.setObjectInputFilter(ObjectInputFilter.Config.createFilter(SAFE_VALUE_TYPES_FILTER));
+        return ois;
+    }
+
+    /**
+     * Deserializes JDK collections and value types (see {@link #SAFE_VALUE_TYPES_FILTER}).
+     *
+     * @param b byte[] the serialized data
+     * @return Serializable the deserialized object
+     * @throws IOException if the data is malformed or contains a class outside the allow-list
+     * @throws ClassNotFoundException if a class in the stream cannot be found
+     */
     public static Serializable deserialize(byte[] b) throws IOException, ClassNotFoundException {
-        return (Serializable) (new ObjectInputStream(new ByteArrayInputStream(b))).readObject();
+        try (ObjectInputStream ois = newSafeObjectInputStream(new ByteArrayInputStream(b))) {
+            return (Serializable) ois.readObject();
+        }
     }
 
     public static void serializeToFile(Serializable s, String filename) throws IOException {
@@ -174,7 +207,7 @@ public final class MiscUtils {
 
         Serializable var2;
         try {
-            var2 = (Serializable) (new ObjectInputStream((InputStream) is)).readObject();
+            var2 = (Serializable) newSafeObjectInputStream((InputStream) is).readObject();
         } finally {
             ((InputStream) is).close();
         }
@@ -230,20 +263,6 @@ public final class MiscUtils {
 
             return s;
         }
-    }
-
-    public static void setJvmDefaultSSLSocketFactoryAllowAllCertificates() throws NoSuchAlgorithmException, KeyManagementException {
-        TrustAllManager[] tam = new TrustAllManager[]{new TrustAllManager()};
-        SSLContext ctx = SSLContext.getInstance("TLS");
-        ctx.init((KeyManager[]) null, tam, new SecureRandom());
-        SSLSocketFactory sslSocketFactory = ctx.getSocketFactory();
-        HttpsURLConnection.setDefaultSSLSocketFactory(sslSocketFactory);
-        HostnameVerifier hostNameVerifier = new HostnameVerifier() {
-            public boolean verify(String host, SSLSession sslSession) {
-                return true;
-            }
-        };
-        HttpsURLConnection.setDefaultHostnameVerifier(hostNameVerifier);
     }
 
     public static boolean soundex(String s1, String s2) throws EncoderException {

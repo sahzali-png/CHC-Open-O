@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.lab.ca.all.upload.handlers;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -139,7 +141,7 @@ public class MEDITECHHandler implements MessageHandler {
         NodeList messages = null;
 
         List<String> hl7BodyList = null;
-        DocumentBuilderFactory docFactory = DocumentBuilderFactory.newInstance();
+        DocumentBuilderFactory docFactory = XmlSecurityUtils.newDocumentBuilderFactory();
 
         DocumentBuilder docBuilder = docFactory.newDocumentBuilder();
         Document doc = docBuilder.parse(hl7Body);

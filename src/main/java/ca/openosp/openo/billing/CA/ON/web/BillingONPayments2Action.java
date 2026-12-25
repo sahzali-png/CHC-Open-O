@@ -23,6 +23,9 @@
 
 package ca.openosp.openo.billing.CA.ON.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.text.NumberFormat;
@@ -85,6 +88,13 @@ public class BillingONPayments2Action extends ActionSupport {
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     public String execute() throws Exception {
+        // Require the _billing privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_billing", "w", null)) {
+            throw new SecurityException("missing required sec object (_billing)");
+        }
+
         String method = request.getParameter("method");
         if ("listPayments".equals(method)) {
             return listPayments();

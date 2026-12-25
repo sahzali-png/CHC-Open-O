@@ -1,6 +1,10 @@
 //CHECKSTYLE:OFF
 package ca.openosp.openo.eform;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -62,6 +66,13 @@ public class EformLogError2Action extends ActionSupport {
      * @throws Exception if an error occurs during error logging or parameter processing
      */
     public String execute() throws Exception {
+        // Require the _eform privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_eform", "r", null)) {
+            throw new SecurityException("missing required sec object (_eform)");
+        }
+
         String formId = request.getParameter("formId");
         String error = request.getParameter("error");
 

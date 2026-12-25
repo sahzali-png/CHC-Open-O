@@ -25,6 +25,10 @@
 
 package ca.openosp.openo.billings.ca.bc.quickbilling;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,6 +64,13 @@ public class QuickBillingBCSave2Action extends ActionSupport {
 
     public String execute()
             throws ServletException, IOException {
+        // Require the _billing privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_billing", "w", null)) {
+            throw new SecurityException("missing required sec object (_billing)");
+        }
+
 
         if (request.getSession().getAttribute("user") == null) {
             return "Logout";

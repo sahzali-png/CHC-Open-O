@@ -9,6 +9,8 @@
  */
 package ca.openosp.openo.olis;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -178,6 +180,13 @@ public class OLISSearch2Action extends ActionSupport {
      * @return String "results" to forward to results page
      */
     public String execute() {
+        // Require the _lab privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_lab", "r", null)) {
+            throw new SecurityException("missing required sec object (_lab)");
+        }
+
 
         LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
 

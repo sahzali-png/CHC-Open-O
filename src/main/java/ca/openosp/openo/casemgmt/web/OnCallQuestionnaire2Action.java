@@ -23,6 +23,9 @@
 
 package ca.openosp.openo.casemgmt.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import org.apache.struts2.ActionSupport;
 import org.apache.struts2.ServletActionContext;
 import ca.openosp.openo.commn.dao.OnCallQuestionnaireDao;
@@ -43,6 +46,13 @@ public class OnCallQuestionnaire2Action extends ActionSupport {
     private OnCallQuestionnaireDao dao = SpringUtils.getBean(OnCallQuestionnaireDao.class);
 
     public String execute() throws Exception {
+        // Require the _casemgmt.notes privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_casemgmt.notes", "w", null)) {
+            throw new SecurityException("missing required sec object (_casemgmt.notes)");
+        }
+
         if ("save".equals(request.getParameter("method"))) {
             return save();
         }

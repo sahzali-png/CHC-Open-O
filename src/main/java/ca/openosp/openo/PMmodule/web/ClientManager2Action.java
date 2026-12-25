@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.PMmodule.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.util.ArrayList;
@@ -142,6 +144,13 @@ public class ClientManager2Action extends ActionSupport {
     }
 
     public String execute() {
+        // Require the _pmm,_pmm.caseManagement privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_pmm,_pmm.caseManagement", "w", null)) {
+            throw new SecurityException("missing required sec object (_pmm,_pmm.caseManagement)");
+        }
+
         String method = request.getParameter("method");
         if ("admit".equals(method)) {
             return admit();

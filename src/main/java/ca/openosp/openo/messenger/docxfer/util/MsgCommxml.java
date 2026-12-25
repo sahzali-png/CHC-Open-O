@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.messenger.docxfer.util;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.StringReader;
 import java.io.StringWriter;
 
@@ -71,7 +73,7 @@ public class MsgCommxml {
      */
     public static Document newDocument() {
         try {
-            return DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+            return XmlSecurityUtils.newDocumentBuilderFactory().newDocumentBuilder().newDocument();
         } catch (Exception e) {
             return null;
         }
@@ -157,7 +159,7 @@ public class MsgCommxml {
         try {
             InputSource is = new InputSource(new StringReader(xmlInput));
 
-            Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(is);
+            Document doc = XmlSecurityUtils.newDocumentBuilderFactory().newDocumentBuilder().parse(is);
 
             return doc;
         } catch (Exception e) {
@@ -182,7 +184,7 @@ public class MsgCommxml {
     public static Document parseXMLFile(String fileName) throws java.io.FileNotFoundException, javax.xml.parsers.ParserConfigurationException, java.io.IOException, org.xml.sax.SAXException {
         InputSource is = new InputSource(new java.io.FileReader(fileName));
 
-        Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(is);
+        Document doc = XmlSecurityUtils.newDocumentBuilderFactory().newDocumentBuilder().parse(is);
 
         return doc;
     }

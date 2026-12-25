@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.lab.ca.all.upload.handlers;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -171,7 +173,7 @@ public class IHAPOIHandler implements MessageHandler {
         NodeList messagesNode = null;
 
         Map<String, String> hl7BodyMap = null;
-        DocumentBuilderFactory docFactory = DocumentBuilderFactory.newInstance();
+        DocumentBuilderFactory docFactory = XmlSecurityUtils.newDocumentBuilderFactory();
         docFactory.setNamespaceAware(true);
         docFactory.setValidating(false);
         DocumentBuilder docBuilder = docFactory.newDocumentBuilder();

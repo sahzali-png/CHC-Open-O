@@ -23,6 +23,10 @@
  */
 package ca.openosp.openo.integration.mcedt.mailbox;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Date;
@@ -55,6 +59,13 @@ public class Resource2Action extends ActionSupport {
 
     @Override
     public String execute() throws Exception {
+        // Require the _admin,_admin.billing privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_admin,_admin.billing", "w", null)) {
+            throw new SecurityException("missing required sec object (_admin,_admin.billing)");
+        }
+
         String method = request.getParameter("method");
         if ("loadDownloadList".equals(method)) {
             return loadDownloadList();

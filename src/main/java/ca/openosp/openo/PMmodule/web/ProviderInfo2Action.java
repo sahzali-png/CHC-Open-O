@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.PMmodule.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -49,6 +51,13 @@ public class ProviderInfo2Action extends ActionSupport {
     private ProviderDao providerDao = SpringUtils.getBean(ProviderDao.class);
 
     public String execute() {
+        // Require the _pmm,_pmm.caseManagement privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_pmm,_pmm.caseManagement", "r", null)) {
+            throw new SecurityException("missing required sec object (_pmm,_pmm.caseManagement)");
+        }
+
         // Default action is to view
         return view();
     }

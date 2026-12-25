@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.casemgmt.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import ca.openosp.openo.casemgmt.dao.*;
 import ca.openosp.openo.casemgmt.model.*;
 import ca.openosp.openo.commn.dao.*;
@@ -97,6 +99,13 @@ public class CaseManagementEntry2Action extends ActionSupport implements Session
     }
 
     public String execute() throws Exception {
+        // Require the _casemgmt.notes privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_casemgmt.notes", "r", null)) {
+            throw new SecurityException("missing required sec object (_casemgmt.notes)");
+        }
+
         LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
         if (loggedInInfo == null) {
             String message = "Illegal operation! Empty user session. LoggedInInfo " + loggedInInfo + " request " + request.getQueryString();

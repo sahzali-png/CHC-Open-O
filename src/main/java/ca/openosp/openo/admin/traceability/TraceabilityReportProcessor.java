@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.admin.traceability;
 
+import ca.openosp.openo.utility.MiscUtils;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.ObjectInputStream;
@@ -71,7 +73,7 @@ public class TraceabilityReportProcessor implements Callable<String> {
         String gitSHA = null;
 
         try (GZIPInputStream gzip = new GZIPInputStream(new FileInputStream(uploadedFile));
-         ObjectInputStream ios = new ObjectInputStream(gzip);
+         ObjectInputStream ios = MiscUtils.newSafeObjectInputStream(gzip);
          PrintWriter pw = new PrintWriter(outputStream)) {
 
             @SuppressWarnings("unchecked")

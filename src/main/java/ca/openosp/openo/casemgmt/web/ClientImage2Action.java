@@ -23,6 +23,9 @@
 
 package ca.openosp.openo.casemgmt.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import org.apache.struts2.ActionSupport;
 
 import org.apache.logging.log4j.Logger;
@@ -66,6 +69,13 @@ public class ClientImage2Action extends ActionSupport implements UploadedFilesAw
 
     // Execute on struts action call
     public String execute() {
+        // Require the _demographic privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_demographic", "w", null)) {
+            throw new SecurityException("missing required sec object (_demographic)");
+        }
+
         return saveImage();
     }
 

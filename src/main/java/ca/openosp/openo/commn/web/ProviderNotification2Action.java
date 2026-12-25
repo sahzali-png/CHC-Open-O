@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.commn.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.util.Date;
@@ -61,6 +63,13 @@ public class ProviderNotification2Action extends ActionSupport {
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     public String execute() throws Exception {
+        // Require the _billing privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_billing", "r", null)) {
+            throw new SecurityException("missing required sec object (_billing)");
+        }
+
         LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
         String providerNo = loggedInInfo.getLoggedInProviderNo();
         String resourceId = request.getParameter("id");

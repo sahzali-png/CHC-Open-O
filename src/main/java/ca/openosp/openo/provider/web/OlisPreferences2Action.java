@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.provider.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -52,6 +54,13 @@ public class OlisPreferences2Action extends ActionSupport {
 
     @Override
     public String execute() {
+        // Require the _pref privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_pref", "w", null)) {
+            throw new SecurityException("missing required sec object (_pref)");
+        }
+
         if ("save".equals(request.getParameter("method"))) {
             return save();
         }

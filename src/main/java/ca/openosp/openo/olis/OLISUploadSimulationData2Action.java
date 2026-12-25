@@ -9,6 +9,9 @@
  */
 package ca.openosp.openo.olis;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.SpringUtils;
+
 import java.io.InputStream;
 import java.io.StringWriter;
 import java.util.List;
@@ -36,6 +39,13 @@ public class OLISUploadSimulationData2Action extends ActionSupport {
 
     @Override
     public String execute() {
+        // Require the _admin privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_admin", "w", null)) {
+            throw new SecurityException("missing required sec object (_admin)");
+        }
+
 
         Logger logger = MiscUtils.getLogger();
 

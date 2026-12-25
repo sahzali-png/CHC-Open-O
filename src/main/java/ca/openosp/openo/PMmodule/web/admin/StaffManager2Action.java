@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.PMmodule.web.admin;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -112,6 +114,13 @@ public class StaffManager2Action extends ActionSupport {
      * @return String result name for Struts 2 result mapping
      */
     public String execute() {
+        // Require the _admin,_admin.caisi,_pmm.staffList privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_admin,_admin.caisi,_pmm.staffList", "w", null)) {
+            throw new SecurityException("missing required sec object (_admin,_admin.caisi,_pmm.staffList)");
+        }
+
         String method = request.getParameter("method");
         if ("add_to_facility".equals(method)) {
             return add_to_facility();

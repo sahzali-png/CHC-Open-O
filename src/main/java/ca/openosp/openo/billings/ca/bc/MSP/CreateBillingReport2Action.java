@@ -2,6 +2,10 @@
 
 package ca.openosp.openo.billings.ca.bc.MSP;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.SQLException;
@@ -59,6 +63,13 @@ public class CreateBillingReport2Action extends ActionSupport {
      * Performs Report Generation Logic based on the supplied parameters form the submitted form
      */
     public String execute() {
+        // Require the _billing,_admin,_admin.billing,_report,_admin.reporting privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_billing,_admin,_admin.billing,_report,_admin.reporting", "r", null)) {
+            throw new SecurityException("missing required sec object (_billing,_admin,_admin.billing,_report,_admin.reporting)");
+        }
+
         request.getSession().getServletContext().getServletContextName();
         if (!System.getProperties().containsKey("jasper.reports.compile.class.path")) {
             String classpath = (String) ServletActionContext.getServletContext().getAttribute("org.apache.catalina.jsp_classpath");

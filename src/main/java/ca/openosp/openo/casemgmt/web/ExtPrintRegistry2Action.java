@@ -26,6 +26,10 @@
 
 package ca.openosp.openo.casemgmt.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -44,6 +48,13 @@ public class ExtPrintRegistry2Action extends ActionSupport {
     private static Logger logger = MiscUtils.getLogger();
 
     public String execute() {
+        // Require the _casemgmt.notes privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_casemgmt.notes", "r", null)) {
+            throw new SecurityException("missing required sec object (_casemgmt.notes)");
+        }
+
         return register();
     }
 

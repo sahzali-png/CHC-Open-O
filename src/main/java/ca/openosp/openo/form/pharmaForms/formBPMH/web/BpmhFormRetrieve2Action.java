@@ -24,6 +24,10 @@
  */
 package ca.openosp.openo.form.pharmaForms.formBPMH.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import org.apache.struts2.ActionSupport;
 import org.apache.struts2.ServletActionContext;
 import ca.openosp.OscarProperties;
@@ -47,6 +51,13 @@ public class BpmhFormRetrieve2Action extends ActionSupport {
     private BpmhForm2Handler bpmhFormHandler;
 
     public String execute() {
+        // Require the _form privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_form", "r", null)) {
+            throw new SecurityException("missing required sec object (_form)");
+        }
+
         String method = request.getParameter("method");
         if ("save".equals(method)) {
             return save();

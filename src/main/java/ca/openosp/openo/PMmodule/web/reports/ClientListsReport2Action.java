@@ -22,6 +22,9 @@
  */
 package ca.openosp.openo.PMmodule.web.reports;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -83,6 +86,13 @@ public class ClientListsReport2Action extends ActionSupport {
      * @return String "form" to display report form, or "report" to show results
      */
     public String execute() {
+        // Require the _report,_admin.reporting,_pmm privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_report,_admin.reporting,_pmm", "r", null)) {
+            throw new SecurityException("missing required sec object (_report,_admin.reporting,_pmm)");
+        }
+
         if ("report".equals(request.getParameter("method"))) {
             return report();
         }

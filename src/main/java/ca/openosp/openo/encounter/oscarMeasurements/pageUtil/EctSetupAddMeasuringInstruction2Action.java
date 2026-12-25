@@ -26,6 +26,10 @@
 
 package ca.openosp.openo.encounter.oscarMeasurements.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import java.util.Collection;
 
 import javax.servlet.http.HttpServletRequest;
@@ -46,6 +50,13 @@ public final class EctSetupAddMeasuringInstruction2Action extends ActionSupport 
 
     public String execute()
             throws Exception {
+        // Require the _admin,_admin.measurements privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_admin,_admin.measurements", "w", null)) {
+            throw new SecurityException("missing required sec object (_admin,_admin.measurements)");
+        }
+
 
         EctTypeDisplayNameBeanHandler typeHd = new EctTypeDisplayNameBeanHandler();
         Collection typeDisplayName = typeHd.getTypeDisplayNameVector();

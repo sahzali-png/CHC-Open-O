@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.billings.ca.bc.administration;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.io.IOException;
 import java.util.Date;
 import java.util.List;
@@ -79,6 +81,13 @@ public class TeleplanCorrectionActionWCB2Action extends ActionSupport {
 
     public String execute()
             throws IOException, ServletException {
+        // Require the _billing privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_billing", "w", null)) {
+            throw new SecurityException("missing required sec object (_billing)");
+        }
+
 
         String where = "success";
 

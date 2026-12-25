@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.decisionSupport.model;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.ArrayList;
@@ -109,7 +111,7 @@ public class DSGuidelineFactory {
      */
     public DSGuideline createGuidelineFromXml(String xml) throws DecisionSupportParseException {
         if (xml == null || xml.equals("")) throw new DecisionSupportParseException("Xml not set");
-        SAXBuilder parser = new SAXBuilder();
+        SAXBuilder parser = XmlSecurityUtils.newSAXBuilder();
         Document doc;
         try {
             doc = parser.build(new StringReader(xml));

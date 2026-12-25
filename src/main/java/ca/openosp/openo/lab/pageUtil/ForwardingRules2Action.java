@@ -35,6 +35,9 @@
 
 package ca.openosp.openo.lab.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -72,6 +75,13 @@ public class ForwardingRules2Action extends ActionSupport {
 
     public String execute()
             throws ServletException, IOException {
+        // Require the _lab,_admin,_admin.misc privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_lab,_admin,_admin.misc", "w", null)) {
+            throw new SecurityException("missing required sec object (_lab,_admin,_admin.misc)");
+        }
+
 
         String providerNo = request.getParameter("providerNo");
         String operation = request.getParameter("operation");

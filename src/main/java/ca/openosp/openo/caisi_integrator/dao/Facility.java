@@ -11,6 +11,7 @@ import org.apache.openjpa.enhance.RedefinitionHelper;
 import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.enhance.PCRegistry;
 import javax.xml.bind.DatatypeConverter;
+import java.security.MessageDigest;
 import java.util.Arrays;
 import ca.openosp.openo.caisi_integrator.util.EncryptionUtils;
 import ca.openosp.openo.caisi_integrator.util.MiscUtils;
@@ -148,11 +149,9 @@ public class Facility extends AbstractModel<Integer> implements Named, Persisten
         if (password == null) {
             throw new IllegalArgumentException("password can't be null");
         }
+        // SHA-1 is kept because the Integrator protocol exchanges this hash (see getPasswordAsBase64()).
+        // Never log the password or its hash.
         pcSetpassword(this, EncryptionUtils.getSha1(password));
-        if (Facility.logger.isDebugEnabled()) {
-            Facility.logger.debug((Object)("setPassword provided pw : " + password));
-            Facility.logger.debug((Object)("setPassword provided pw enc : " + Arrays.toString(EncryptionUtils.getSha1(password))));
-        }
     }
 
     /**
@@ -186,19 +185,15 @@ public class Facility extends AbstractModel<Integer> implements Named, Persisten
      * Verifies if the provided password matches the stored hashed password.
      *
      * <p>This method hashes the provided plain-text password using SHA-1 and compares it
-     * byte-for-byte with the stored password hash. Debug logging is enabled to track
-     * password verification attempts when the logger is in DEBUG mode.</p>
+     * byte-for-byte with the stored password hash. The comparison runs in constant time
+     * and nothing about the password is logged.</p>
      *
      * @param password String the plain-text password to verify
      * @return boolean true if the provided password matches the stored hash, false otherwise
      */
     public boolean checkPassword(final String password) {
-        if (Facility.logger.isDebugEnabled()) {
-            Facility.logger.debug((Object)("provided pw : " + password));
-            Facility.logger.debug((Object)("db pw : " + Arrays.toString(pcGetpassword(this))));
-            Facility.logger.debug((Object)("provided pw enc : " + Arrays.toString(EncryptionUtils.getSha1(password))));
-        }
-        return password != null && Arrays.equals(pcGetpassword(this), EncryptionUtils.getSha1(password));
+        // Constant-time comparison, so response timing does not reveal how much of the hash matched.
+        return password != null && MessageDigest.isEqual(pcGetpassword(this), EncryptionUtils.getSha1(password));
     }
 
     /**

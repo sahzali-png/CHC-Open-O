@@ -24,6 +24,9 @@
  */
 package ca.openosp.openo.dxresearch.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.List;
@@ -57,6 +60,13 @@ public class dxCodeSearchJSON2Action extends ActionSupport {
     private static Logger logger = MiscUtils.getLogger();
 
     public String execute() {
+        // Require the _dxresearch,_eChart privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_dxresearch,_eChart", "r", null)) {
+            throw new SecurityException("missing required sec object (_dxresearch,_eChart)");
+        }
+
         String method = request.getParameter("method");
         if ("searchICD9".equals(method)) {
             return searchICD9();

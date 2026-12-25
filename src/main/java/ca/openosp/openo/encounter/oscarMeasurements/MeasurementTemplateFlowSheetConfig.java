@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.encounter.oscarMeasurements;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -528,7 +530,7 @@ public class MeasurementTemplateFlowSheetConfig implements InitializingBean {
         MeasurementFlowSheet d = new MeasurementFlowSheet();
 
         try {
-            SAXBuilder parser = new SAXBuilder();
+            SAXBuilder parser = XmlSecurityUtils.newSAXBuilder();
             Document doc = parser.build(is);
             Element root = doc.getRootElement();
 
@@ -608,7 +610,7 @@ public class MeasurementTemplateFlowSheetConfig implements InitializingBean {
         MeasurementFlowSheet d = new MeasurementFlowSheet();
 
         try {
-            SAXBuilder parser = new SAXBuilder();
+            SAXBuilder parser = XmlSecurityUtils.newSAXBuilder();
             Document doc = parser.build(is);
             Element root = doc.getRootElement();
 
@@ -906,7 +908,7 @@ public class MeasurementTemplateFlowSheetConfig implements InitializingBean {
         log.debug("->>>" + s);
         FlowSheetItem item = null;
         try {
-            SAXBuilder parser = new SAXBuilder();
+            SAXBuilder parser = XmlSecurityUtils.newSAXBuilder();
             Document doc = parser.build(new StringReader(s));
             Element root = doc.getRootElement();
 

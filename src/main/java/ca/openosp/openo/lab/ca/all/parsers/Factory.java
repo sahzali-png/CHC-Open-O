@@ -35,6 +35,8 @@
 
 package ca.openosp.openo.lab.ca.all.parsers;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
@@ -139,7 +141,7 @@ public final class Factory {
                 type = type.trim();
             }
 
-            SAXBuilder parser = new SAXBuilder();
+            SAXBuilder parser = XmlSecurityUtils.newSAXBuilder();
             doc = parser.build(is);
 
             Element root = doc.getRootElement();

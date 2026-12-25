@@ -24,6 +24,10 @@
  */
 package ca.openosp.openo.integration.mchcv;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -65,6 +69,13 @@ public class ValidateSwipeCard2Action extends ActionSupport {
      */
     @Override
     public String execute() throws Exception {
+        // Require the _demographic,_appointment privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_demographic,_appointment", "r", null)) {
+            throw new SecurityException("missing required sec object (_demographic,_appointment)");
+        }
+
         String magneticStripe = this.getMagneticStripe();
         HCMagneticStripe hcMagneticStripe = new HCMagneticStripe(magneticStripe);
 

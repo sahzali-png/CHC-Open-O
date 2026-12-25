@@ -1,5 +1,7 @@
 package ca.openosp.openo.caisi_integrator.util;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.NodeList;
 import javax.xml.transform.TransformerConfigurationException;
@@ -50,14 +52,14 @@ public class XmlUtils
     }
     
     public static Document toDocument(final InputStream is) throws ParserConfigurationException, SAXException, IOException {
-        final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        final DocumentBuilderFactory factory = XmlSecurityUtils.newDocumentBuilderFactory();
         final DocumentBuilder builder = factory.newDocumentBuilder();
         final Document document = builder.parse(is);
         return document;
     }
     
     public static Document newDocument(final String rootName) throws ParserConfigurationException {
-        final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        final DocumentBuilderFactory factory = XmlSecurityUtils.newDocumentBuilderFactory();
         final DocumentBuilder builder = factory.newDocumentBuilder();
         final Document doc = builder.newDocument();
         doc.appendChild(doc.createElement(rootName));

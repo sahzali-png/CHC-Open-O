@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.report.ClinicalReports;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
@@ -214,7 +216,7 @@ public class ClinicalReportManager {
                 }
 
                 try {
-                    SAXBuilder parser = new SAXBuilder();
+                    SAXBuilder parser = XmlSecurityUtils.newSAXBuilder();
                     Document doc = parser.build(is);
                     Element root = doc.getRootElement();
 

@@ -24,10 +24,22 @@
  */
 package ca.openosp.openo.integration.dhir;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+import org.apache.struts2.ServletActionContext;
+
 import org.apache.struts2.ActionSupport;
 
 public class SubmitImmunization2Action extends ActionSupport {
     public String execute() throws Exception {
+        // Require the _prevention privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_prevention", "w", null)) {
+            throw new SecurityException("missing required sec object (_prevention)");
+        }
+
         return SUCCESS;
     }
 

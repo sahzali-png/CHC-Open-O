@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.prescript.util;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
@@ -120,7 +122,7 @@ public class LimitedUseLookup {
                     }
                 }
 
-                SAXBuilder parser = new SAXBuilder();
+                SAXBuilder parser = XmlSecurityUtils.newSAXBuilder();
                 Document doc = parser.build(is);
                 Element root = doc.getRootElement();
                 Element formulary = root.getChild("formulary");

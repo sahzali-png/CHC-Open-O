@@ -25,6 +25,9 @@
 
 package ca.openosp.openo.encounter.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import java.io.IOException;
 
 import javax.servlet.ServletException;
@@ -43,6 +46,13 @@ public final class EctViewAttachment2Action extends ActionSupport {
 
 
     public String execute() throws IOException, ServletException {
+        // Require the _eChart privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_eChart", "r", null)) {
+            throw new SecurityException("missing required sec object (_eChart)");
+        }
+
         OscarCommLocationsDao dao = SpringUtils.getBean(OscarCommLocationsDao.class);
         for (Object[] o : dao.findFormLocationByMesssageId(mesId)) {
             String thesubject = String.valueOf(o[0]);

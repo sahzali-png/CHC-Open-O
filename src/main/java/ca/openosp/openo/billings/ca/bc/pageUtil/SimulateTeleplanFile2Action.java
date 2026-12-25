@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.billings.ca.bc.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import ca.openosp.openo.managers.DemographicManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.MiscUtils;
@@ -60,6 +62,13 @@ public class SimulateTeleplanFile2Action extends ActionSupport {
     }
 
     public String execute() throws Exception {
+        // Require the _admin,_admin.billing privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_admin,_admin.billing", "r", null)) {
+            throw new SecurityException("missing required sec object (_admin,_admin.billing)");
+        }
+
 
         String dataCenterId = OscarProperties.getInstance().getProperty("dataCenterId");
 

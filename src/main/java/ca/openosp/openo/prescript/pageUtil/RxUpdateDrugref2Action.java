@@ -31,6 +31,10 @@
 
 package ca.openosp.openo.prescript.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import ca.openosp.openo.prescript.util.RxDrugRef;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -51,6 +55,13 @@ public class RxUpdateDrugref2Action extends ActionSupport {
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     public String execute() throws Exception {
+        // Require the _admin,_rx privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_admin,_rx", "w", null)) {
+            throw new SecurityException("missing required sec object (_admin,_rx)");
+        }
+
         if ("updateDB".equals(request.getParameter("method"))) {
             return updateDB();
         } else if ("verify".equals(request.getParameter("method"))) {

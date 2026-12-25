@@ -23,6 +23,9 @@
 
 package ca.openosp.openo.PMmodule.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -40,6 +43,13 @@ public class ProviderSearch2Action extends ActionSupport {
     private ProviderManager providerManager = SpringUtils.getBean(ProviderManager.class);
 
     public String execute() {
+        // Require the _pmm,_pmm.caseManagement privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_pmm,_pmm.caseManagement", "r", null)) {
+            throw new SecurityException("missing required sec object (_pmm,_pmm.caseManagement)");
+        }
+
         String name = request.getParameter("q");
         if (name == null) {
             name = "";

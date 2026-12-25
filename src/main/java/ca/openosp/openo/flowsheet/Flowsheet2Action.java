@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.flowsheet;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 
@@ -97,6 +99,13 @@ public class Flowsheet2Action extends ActionSupport {
     private SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
     public String execute() throws Exception {
+        // Require the _flowsheet,_measurement,_eChart privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_flowsheet,_measurement,_eChart", "r", null)) {
+            throw new SecurityException("missing required sec object (_flowsheet,_measurement,_eChart)");
+        }
+
         String method = request.getParameter("method");
         if ("getTemplateDetails".equals(method)) {
             return getTemplateDetails();

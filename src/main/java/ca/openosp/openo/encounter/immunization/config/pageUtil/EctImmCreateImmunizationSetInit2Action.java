@@ -24,6 +24,10 @@
  */
 package ca.openosp.openo.encounter.immunization.config.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.struts2.ServletActionContext;
@@ -38,6 +42,13 @@ public class EctImmCreateImmunizationSetInit2Action extends ActionSupport {
 
     @Override
     public String execute() {
+        // Require the _prevention,_eChart privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_prevention,_eChart", "w", null)) {
+            throw new SecurityException("missing required sec object (_prevention,_eChart)");
+        }
+
         if (numCols != null) numCols = numCols.trim();
         if (numRows != null) numRows = numRows.trim();
 

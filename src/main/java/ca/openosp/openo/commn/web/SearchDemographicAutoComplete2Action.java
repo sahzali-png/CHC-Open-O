@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.commn.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -65,6 +67,13 @@ public class SearchDemographicAutoComplete2Action extends ActionSupport {
 
 
     public String execute() throws Exception {
+        // Require the _demographic privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_demographic", "r", null)) {
+            throw new SecurityException("missing required sec object (_demographic)");
+        }
+
         String providerNo = LoggedInInfo.getLoggedInInfoFromSession(request).getLoggedInProviderNo();
 
         boolean outOfDomain = false;

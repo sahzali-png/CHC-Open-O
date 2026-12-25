@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.billings.ca.bc.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -75,6 +77,13 @@ public class BillingReProcessBill2Action extends ActionSupport {
     MSPReconcile msp = new MSPReconcile();
 
     public String execute() throws IOException, ServletException {
+        // Require the _billing privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_billing", "w", null)) {
+            throw new SecurityException("missing required sec object (_billing)");
+        }
+
         if (request.getSession().getAttribute("user") == null) {
             return "Logout";
         }

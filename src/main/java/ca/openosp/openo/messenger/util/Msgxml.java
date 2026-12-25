@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.messenger.util;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.StringReader;
 import java.io.StringWriter;
 
@@ -59,7 +61,7 @@ public class Msgxml {
      */
     public static Document newDocument() {
         try {
-            return DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+            return XmlSecurityUtils.newDocumentBuilderFactory().newDocumentBuilder().newDocument();
         } catch (Exception e) {
             return null;
         }
@@ -147,7 +149,7 @@ public class Msgxml {
             InputSource is = new InputSource(new StringReader(xmlInput));
 
             // Parse the XML string into a Document
-            Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(is);
+            Document doc = XmlSecurityUtils.newDocumentBuilderFactory().newDocumentBuilder().parse(is);
 
             return doc;
         } catch (Exception e) {

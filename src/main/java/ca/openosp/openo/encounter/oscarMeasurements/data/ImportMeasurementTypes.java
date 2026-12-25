@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.encounter.oscarMeasurements.data;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.InputStream;
 import java.util.List;
 
@@ -54,7 +56,7 @@ public class ImportMeasurementTypes {
 
 
     public void importMeasurements(InputStream is) throws Exception {
-        SAXBuilder parser = new SAXBuilder();
+        SAXBuilder parser = XmlSecurityUtils.newSAXBuilder();
         Document doc = parser.build(is);
         Element root = doc.getRootElement();
         importMeasurements(root);

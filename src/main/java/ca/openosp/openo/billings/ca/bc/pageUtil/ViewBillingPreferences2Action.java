@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.billings.ca.bc.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import ca.openosp.openo.PMmodule.dao.ProviderDao;
 import ca.openosp.openo.commn.dao.PropertyDao;
 import ca.openosp.openo.commn.model.Property;
@@ -59,6 +61,13 @@ public class ViewBillingPreferences2Action
     private final ProviderDao providerDao = SpringUtils.getBean(ProviderDao.class);
 
     public String execute() {
+        // Require the _billing,_admin,_admin.billing privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_billing,_admin,_admin.billing", "r", null)) {
+            throw new SecurityException("missing required sec object (_billing,_admin,_admin.billing)");
+        }
+
         LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(servletRequest);
         List<Property> propList = propertyDao.findByNameAndProvider(Property.PROPERTY_KEY.invoice_payee_info, this.getProviderNo());
         Property invoicePayeeInfo = propList.isEmpty() ? null : propList.get(0);

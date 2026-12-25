@@ -25,6 +25,9 @@
 
 package ca.openosp.openo.commn.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -46,6 +49,13 @@ public class GroupPreference2Action extends ActionSupport {
 
 
     public String execute() {
+        // Require the _admin,_admin.userAdmin privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_admin,_admin.userAdmin", "w", null)) {
+            throw new SecurityException("missing required sec object (_admin,_admin.userAdmin)");
+        }
+
         if ("save".equals(request.getParameter("method"))) {
             return save();
         }

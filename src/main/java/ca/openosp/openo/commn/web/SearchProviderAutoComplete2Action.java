@@ -26,6 +26,9 @@
 
 package ca.openosp.openo.commn.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import java.util.Hashtable;
 import java.util.List;
 
@@ -54,6 +57,13 @@ public class SearchProviderAutoComplete2Action extends ActionSupport {
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     public String execute() throws Exception {
+        // Require the _demographic,_appointment,_eChart privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_demographic,_appointment,_eChart", "r", null)) {
+            throw new SecurityException("missing required sec object (_demographic,_appointment,_eChart)");
+        }
+
         if ("labSearch".equals(request.getParameter("method"))) {
             return labSearch();
         }

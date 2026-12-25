@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.messenger.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -120,6 +122,13 @@ public class ImportDemographic2Action extends ActionSupport {
      * @return SUCCESS constant indicating successful execution and forward to DisplayMessages.jsp
      */
     public String execute() {
+        // Require the _msg,_demographic privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_msg,_demographic", "w", null)) {
+            throw new SecurityException("missing required sec object (_msg,_demographic)");
+        }
+
         // Extract request parameters for demographic import
         String remoteFacilityId = request.getParameter("remoteFacilityId");
         String remoteDemographicNo = request.getParameter("remoteDemographicNo");

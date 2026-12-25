@@ -74,6 +74,9 @@ public class CxfClientUtilsOld {
     private static long connectionTimeout = Long.parseLong(OscarProperties.getInstance().getProperty("web_service_client.connection_timeout_ms"));
     private static long receiveTimeout = Long.parseLong(OscarProperties.getInstance().getProperty("web_service_client.received_timeout_ms"));
 
+    /**
+     * Trust manager that accepts every certificate. Used only when INTEGRATOR_ALLOW_ALL_SSL_CERTIFICATES is on.
+     */
     public static class TrustAllManager implements X509TrustManager {
         @Override
         public X509Certificate[] getAcceptedIssuers() {
@@ -184,17 +187,35 @@ public class CxfClientUtilsOld {
         httpConduit.setClient(httpClientPolicy);
     }
 
+    /**
+     * Applies TLS settings to the CAISI Integrator client conduit.
+     * <p>
+     * Certificates are verified against the JVM truststore and the host name must match, unless
+     * {@code INTEGRATOR_ALLOW_ALL_SSL_CERTIFICATES=true} is set in the OpenO properties. That switch exists
+     * only so a site with a self-signed Integrator certificate keeps working while it installs a trusted
+     * one; it is logged as a warning on every connection.
+     *
+     * @param httpConduit HTTPConduit the conduit of the Integrator client to configure
+     */
     private static void configureSsl(HTTPConduit httpConduit) {
-        TLSClientParameters tslClientParameters = httpConduit.getTlsClientParameters();
-        if (tslClientParameters == null) tslClientParameters = new TLSClientParameters();
-        tslClientParameters.setDisableCNCheck(true);
-        TrustAllManager[] tam = {new TrustAllManager()};
-        tslClientParameters.setTrustManagers(tam);
+        TLSClientParameters tlsClientParameters = httpConduit.getTlsClientParameters();
+        if (tlsClientParameters == null) tlsClientParameters = new TLSClientParameters();
+
+        boolean allowAll = OscarProperties.getInstance().isPropertyActive("INTEGRATOR_ALLOW_ALL_SSL_CERTIFICATES");
+        if (allowAll) {
+            MiscUtils.getLogger().warn("INTEGRATOR_ALLOW_ALL_SSL_CERTIFICATES is on: the Integrator server certificate is NOT verified");
+            tlsClientParameters.setDisableCNCheck(true);
+            tlsClientParameters.setTrustManagers(new TrustAllManager[]{new TrustAllManager()});
+        } else {
+            tlsClientParameters.setDisableCNCheck(false);
+        }
 
         String sslProtocol = ConfigXmlUtils.getPropertyString("misc", "ws_client_ssl_protocol");
-        tslClientParameters.setSecureSocketProtocol(sslProtocol);
+        if (sslProtocol != null && !sslProtocol.trim().isEmpty()) {
+            tlsClientParameters.setSecureSocketProtocol(sslProtocol.trim());
+        }
 
-        httpConduit.setTlsClientParameters(tslClientParameters);
+        httpConduit.setTlsClientParameters(tlsClientParameters);
     }
 
     public static boolean isConnectionException(Throwable t) {

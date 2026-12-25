@@ -26,6 +26,9 @@
 
 package ca.openosp.openo.billings.ca.bc.MSP;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -81,6 +84,13 @@ public class GenTa2Action extends ActionSupport {
 
     public String execute()
             throws IOException, ServletException, Exception {
+        // Require the _admin,_admin.billing privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_admin,_admin.billing", "w", null)) {
+            throw new SecurityException("missing required sec object (_admin,_admin.billing)");
+        }
+
 
 
         MSPReconcile mspReconcile = new MSPReconcile();

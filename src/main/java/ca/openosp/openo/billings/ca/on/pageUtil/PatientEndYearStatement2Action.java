@@ -19,6 +19,8 @@
 
 package ca.openosp.openo.billings.ca.on.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.Connection;
@@ -68,6 +70,13 @@ public class PatientEndYearStatement2Action extends ActionSupport {
 
 
     public String execute() {
+        // Require the _billing privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_billing", "r", null)) {
+            throw new SecurityException("missing required sec object (_billing)");
+        }
+
 
         List<PatientEndYearStatementInvoiceBean> result = null;
         PatientEndYearStatementBean summary = new PatientEndYearStatementBean("", "", 0, "", "", "", new Date(), new Date(), "", "");

@@ -26,6 +26,10 @@
 
 package ca.openosp.openo.messenger.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import org.apache.struts2.ActionSupport;
 import org.apache.struts2.ServletActionContext;
 
@@ -113,6 +117,13 @@ public class MsgWriteToEncounter2Action extends ActionSupport {
      * @throws ServletException if there's a servlet processing error
      */
     public String execute() throws IOException, ServletException {
+        // Require the _msg,_casemgmt.notes privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_msg,_casemgmt.notes", "w", null)) {
+            throw new SecurityException("missing required sec object (_msg,_casemgmt.notes)");
+        }
+
         // Generate current date for the encounter
         GregorianCalendar now = new GregorianCalendar();
         int curYear = now.get(Calendar.YEAR);

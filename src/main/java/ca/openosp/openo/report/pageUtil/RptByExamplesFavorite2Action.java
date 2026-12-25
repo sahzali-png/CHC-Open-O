@@ -25,6 +25,9 @@
 
 package ca.openosp.openo.report.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import java.io.IOException;
 import java.util.List;
 
@@ -51,6 +54,13 @@ public class RptByExamplesFavorite2Action extends ActionSupport {
     private ReportByExamplesFavoriteDao dao = SpringUtils.getBean(ReportByExamplesFavoriteDao.class);
 
     public String execute() throws ServletException, IOException {
+        // Require the _report,_admin.reporting privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_report,_admin.reporting", "w", null)) {
+            throw new SecurityException("missing required sec object (_report,_admin.reporting)");
+        }
+
         String providerNo = (String) request.getSession().getAttribute("user");
 
         if (!StringUtils.isEmpty(this.getNewQuery())) {

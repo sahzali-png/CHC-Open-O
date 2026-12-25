@@ -26,6 +26,9 @@
 
 package ca.openosp.openo.waitinglist.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.SpringUtils;
+
 import ca.openosp.openo.utility.MiscUtils;
 import org.apache.struts2.ActionSupport;
 import org.apache.logging.log4j.Logger;
@@ -57,6 +60,13 @@ public final class WLSetupDisplayWaitingList2Action extends ActionSupport {
 
     public String execute()
             throws Exception {
+        // Require the _demographic privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_demographic", "r", null)) {
+            throw new SecurityException("missing required sec object (_demographic)");
+        }
+
 
 
         log.debug("\n\nWLSetupDisplayWaitingList2Action/execute(): just entering.");

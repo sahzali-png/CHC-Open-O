@@ -32,6 +32,9 @@
 
 package ca.openosp.openo.prescript.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.SpringUtils;
+
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
@@ -69,6 +72,13 @@ public final class RxManagePharmacy2Action extends ActionSupport {
 
 
     public String execute() throws IOException, ServletException {
+        // Require the _rx privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_rx", "w", null)) {
+            throw new SecurityException("missing required sec object (_rx)");
+        }
+
         String method = request.getParameter("method");
         if ("delete".equals(method)) {
             return delete();

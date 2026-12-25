@@ -1,6 +1,8 @@
 //CHECKSTYLE:OFF
 package ca.openosp.openo.email.action;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.io.IOException;
 import org.owasp.encoder.Encode;
 import java.util.List;
@@ -74,6 +76,13 @@ public class EmailSend2Action extends ActionSupport {
      *         or transaction type name for cancel operations
      */
     public String execute () {
+        // Require the _email privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_email", "w", null)) {
+            throw new SecurityException("missing required sec object (_email)");
+        }
+
         if ("sendDirectEmail".equals(request.getParameter("method"))) {
             return sendDirectEmail();
         } else if ("cancel".equals(request.getParameter("method"))) {

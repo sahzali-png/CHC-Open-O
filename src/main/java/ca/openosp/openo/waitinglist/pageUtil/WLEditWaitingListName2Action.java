@@ -19,6 +19,10 @@
 
 package ca.openosp.openo.waitinglist.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import org.apache.struts2.ActionSupport;
 import org.apache.struts2.ServletActionContext;
 import ca.openosp.openo.commn.model.ProviderPreference;
@@ -42,6 +46,13 @@ public final class WLEditWaitingListName2Action extends ActionSupport {
 
     public String execute()
             throws Exception {
+        // Require the _admin,_admin.misc privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_admin,_admin.misc", "w", null)) {
+            throw new SecurityException("missing required sec object (_admin,_admin.misc)");
+        }
+
 
 
         MiscUtils.getLogger().debug("WLEditWaitingListName2Action/execute(): just entering.");

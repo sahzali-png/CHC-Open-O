@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.vaccine;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
@@ -60,6 +62,13 @@ public class VaccineProviderReport2Action extends ActionSupport {
     }
 
     public String execute() {
+        // Require the _report,_admin.reporting,_prevention privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_report,_admin.reporting,_prevention", "r", null)) {
+            throw new SecurityException("missing required sec object (_report,_admin.reporting,_prevention)");
+        }
+
         return show_report();
     }
 

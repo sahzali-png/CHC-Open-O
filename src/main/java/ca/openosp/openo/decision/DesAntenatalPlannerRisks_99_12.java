@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.decision;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.IOException;
 import java.util.Properties;
 
@@ -92,7 +94,7 @@ public class DesAntenatalPlannerRisks_99_12 {
      */
     public String doStuff(String uri) {
         try {
-            SAXParserFactory factory = SAXParserFactory.newInstance();
+            SAXParserFactory factory = XmlSecurityUtils.newSAXParserFactory();
             SAXParser saxParser = factory.newSAXParser();
             XMLReader reader = saxParser.getXMLReader();
 
@@ -133,7 +135,7 @@ public class DesAntenatalPlannerRisks_99_12 {
      */
     public Properties getRiskName(String uri) {
         try {
-            SAXParserFactory factory = SAXParserFactory.newInstance();
+            SAXParserFactory factory = XmlSecurityUtils.newSAXParserFactory();
             SAXParser saxParser = factory.newSAXParser();
             XMLReader reader = saxParser.getXMLReader();
 

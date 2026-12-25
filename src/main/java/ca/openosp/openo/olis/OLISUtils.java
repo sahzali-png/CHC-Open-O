@@ -1,5 +1,7 @@
 //CHECKSTYLE:OFF
 package ca.openosp.openo.olis;
+
+import ca.openosp.openo.utility.XmlSecurityUtils;
 /**
  * Copyright (c) 2001-2002. Department of Family Medicine, McMaster University. All Rights Reserved.
  * This software is published under the GPL GNU General Public License.
@@ -72,7 +74,7 @@ public class OLISUtils {
         response = response.replaceAll("<Content", "<Content xmlns=\"\" ");
         response = response.replaceAll("<Errors", "<Errors xmlns=\"\" ");
 
-        DocumentBuilderFactory.newInstance().newDocumentBuilder();
+        XmlSecurityUtils.newDocumentBuilderFactory().newDocumentBuilder();
         SchemaFactory factory = SchemaFactory.newInstance("http://www.w3.org/2001/XMLSchema");
 
         InputStream is = OLISPoller.class.getResourceAsStream("/org/oscarehr/olis/response.xsd");

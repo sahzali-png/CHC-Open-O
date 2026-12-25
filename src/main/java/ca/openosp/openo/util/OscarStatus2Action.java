@@ -10,6 +10,10 @@
 
 package ca.openosp.openo.util;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -33,6 +37,13 @@ public class OscarStatus2Action extends ActionSupport {
 
 
     public String execute() {
+        // Require the _admin,_admin.misc privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_admin,_admin.misc", "r", null)) {
+            throw new SecurityException("missing required sec object (_admin,_admin.misc)");
+        }
+
 
         try {
             if (servletRequest.getSession().getAttribute("userrole") == null)

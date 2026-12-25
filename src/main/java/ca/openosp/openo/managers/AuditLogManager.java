@@ -24,6 +24,11 @@
  */
 package ca.openosp.openo.managers;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -96,21 +101,24 @@ public class AuditLogManager {
 
         String filename = outputDirectory + "/OSCAR_AUDIR_LOG_PURGE_FILE_" + formatter3.format(endDateToPurge) + ".sql";
 
-        String vars[] = new String[9];
-        vars[0] = mysqldump;
-        vars[1] = "--user=" + user;
-        vars[2] = "--password=" + password;
-        vars[3] = "-w";
-        vars[4] = "dateTime < '" + formatter2.format(endDateToPurge) + "'";
-        vars[5] = "-t";
-        vars[6] = "--result-file=" + filename;
-        vars[7] = dbName;
-        vars[8] = "log";
-
+        // Pass the credentials in a private option file rather than on the command line, where any local
+        // user could read them from the process list. --defaults-extra-file must be the first option.
+        Path credentialsFile = null;
         Integer exitValue = null;
 
-
         try {
+            credentialsFile = writeMysqlCredentialsFile(user, password);
+
+            String vars[] = new String[8];
+            vars[0] = mysqldump;
+            vars[1] = "--defaults-extra-file=" + credentialsFile.toAbsolutePath();
+            vars[2] = "-w";
+            vars[3] = "dateTime < '" + formatter2.format(endDateToPurge) + "'";
+            vars[4] = "-t";
+            vars[5] = "--result-file=" + filename;
+            vars[6] = dbName;
+            vars[7] = "log";
+
             String s = null;
 
             Process p = Runtime.getRuntime().exec(vars);
@@ -136,6 +144,10 @@ public class AuditLogManager {
         } catch (InterruptedException e) {
             logger.error("Error running mysqldump command. Aborting!", e);
             throw new Exception(e);
+        } finally {
+            if (credentialsFile != null) {
+                Files.deleteIfExists(credentialsFile);
+            }
         }
 
         if (exitValue != 0) {
@@ -153,5 +165,39 @@ public class AuditLogManager {
         logger.info("removed  " + numRecordAffected + " records");
 
         return numRecordAffected;
+    }
+
+    /**
+     * Writes a MySQL/MariaDB client option file that only the current OS user can read.
+     *
+     * @param user String the database user
+     * @param password String the database password
+     * @return Path the temporary option file; the caller must delete it
+     * @throws IOException if the file cannot be created
+     * @since 2026-12-25
+     */
+    static Path writeMysqlCredentialsFile(String user, String password) throws IOException {
+        Path file;
+        try {
+            file = Files.createTempFile("openo-mysqldump-", ".cnf",
+                    PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+        } catch (UnsupportedOperationException e) {
+            // Non-POSIX file system (Windows): fall back to the default temp-file permissions.
+            file = Files.createTempFile("openo-mysqldump-", ".cnf");
+        }
+        String content = "[client]\nuser=" + quoteOptionValue(user) + "\npassword=" + quoteOptionValue(password) + "\n";
+        Files.write(file, content.getBytes(StandardCharsets.UTF_8));
+        return file;
+    }
+
+    /**
+     * Quotes a value for a MySQL option file, escaping backslashes and double quotes.
+     *
+     * @param value String the raw value (may be null)
+     * @return String the quoted value
+     */
+    private static String quoteOptionValue(String value) {
+        String v = value == null ? "" : value;
+        return "\"" + v.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
 }

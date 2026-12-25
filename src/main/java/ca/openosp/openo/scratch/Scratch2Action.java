@@ -25,6 +25,10 @@
 
 package ca.openosp.openo.scratch;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import org.apache.struts2.ServletActionContext;
+
 import ca.openosp.openo.commn.dao.ScratchPadDao;
 import ca.openosp.openo.commn.model.JSONAction;
 import ca.openosp.openo.commn.model.ScratchPad;
@@ -64,6 +68,13 @@ public class Scratch2Action extends JSONAction {
     }
     
     public String execute() throws Exception {
+        // Require the _appointment,_pref privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_appointment,_pref", "w", null)) {
+            throw new SecurityException("missing required sec object (_appointment,_pref)");
+        }
+
 
         if ("showVersion".equals(request.getParameter("method"))) {
             return showVersion();

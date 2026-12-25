@@ -23,6 +23,9 @@
 
 package ca.openosp.openo.PMmodule.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.StringTokenizer;
@@ -52,6 +55,13 @@ public class VacancyClientMatch2Action extends ActionSupport {
 
     @Override
     public String execute() throws Exception {
+        // Require the _pmm,_pmm_editProgram.vacancies privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_pmm,_pmm_editProgram.vacancies", "r", null)) {
+            throw new SecurityException("missing required sec object (_pmm,_pmm_editProgram.vacancies)");
+        }
+
         MatchingManager matchingManager = new MatchingManager();
         double minPercentage = 0.0;
         try {

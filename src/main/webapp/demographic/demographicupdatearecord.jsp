@@ -436,16 +436,16 @@
             <%
                         }
                     } else {
-                        response.sendRedirect("demographiccontrol.jsp?demographic_no=" + request.getParameter("demographic_no") + "&displaymode=edit&dboperation=search_detail");
+                        response.sendRedirect("demographiccontrol.jsp?demographic_no=" + Encode.forUriComponent(request.getParameter("demographic_no")) + "&displaymode=edit&dboperation=search_detail");
                     }
                 } else {
-                    response.sendRedirect("demographiccontrol.jsp?demographic_no=" + request.getParameter("demographic_no") + "&displaymode=edit&dboperation=search_detail");
+                    response.sendRedirect("demographiccontrol.jsp?demographic_no=" + Encode.forUriComponent(request.getParameter("demographic_no")) + "&displaymode=edit&dboperation=search_detail");
                 }
             %>
         </form>
         <%
             } else {
-                response.sendRedirect("demographiccontrol.jsp?demographic_no=" + request.getParameter("demographic_no") + "&displaymode=edit&dboperation=search_detail");
+                response.sendRedirect("demographiccontrol.jsp?demographic_no=" + Encode.forUriComponent(request.getParameter("demographic_no")) + "&displaymode=edit&dboperation=search_detail");
             }
         %>
 

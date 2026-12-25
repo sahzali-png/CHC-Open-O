@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.billings.ca.bc.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -67,6 +69,13 @@ public class ViewWCB2Action extends ActionSupport {
     DemographicManager demographicManager = SpringUtils.getBean(DemographicManager.class);
 
     public String execute() {
+        // Require the _billing privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_billing", "r", null)) {
+            throw new SecurityException("missing required sec object (_billing)");
+        }
+
         String demoNo = request.getParameter("demographic_no");
         String providerNo = request.getParameter("provNo");
         BillingFormData data = new BillingFormData();

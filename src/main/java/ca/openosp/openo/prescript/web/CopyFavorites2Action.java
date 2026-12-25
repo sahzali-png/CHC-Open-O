@@ -18,6 +18,9 @@
 
 package ca.openosp.openo.prescript.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -49,6 +52,13 @@ public class CopyFavorites2Action extends ActionSupport {
     FavoritesDao favoritesDao = SpringUtils.getBean(FavoritesDao.class);
     
     public String execute() {
+        // Require the _rx privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_rx", "w", null)) {
+            throw new SecurityException("missing required sec object (_rx)");
+        }
+
         String method = request.getParameter("dispatch");
         if ("update".equals(method)) {
             return update();

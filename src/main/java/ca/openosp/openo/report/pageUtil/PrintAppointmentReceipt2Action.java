@@ -24,6 +24,8 @@
 
 package ca.openosp.openo.report.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -68,6 +70,13 @@ public class PrintAppointmentReceipt2Action extends ActionSupport {
     }
 
     public String execute() {
+        // Require the _appointment,_billing privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_appointment,_billing", "r", null)) {
+            throw new SecurityException("missing required sec object (_appointment,_billing)");
+        }
+
 
         String classpath = (String) request.getSession().getServletContext().getAttribute("org.apache.catalina.jsp_classpath");
         if (classpath == null) {

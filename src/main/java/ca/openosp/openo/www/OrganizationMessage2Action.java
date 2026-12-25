@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.www;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -57,6 +59,13 @@ public class OrganizationMessage2Action extends ActionSupport {
     private ProgramManager2 programManager2 = SpringUtils.getBean(ProgramManager2.class);
 
     public String execute() {
+        // Require the _admin,_admin.facilityMessage privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_admin,_admin.facilityMessage", "w", null)) {
+            throw new SecurityException("missing required sec object (_admin,_admin.facilityMessage)");
+        }
+
         String mtd = request.getParameter("method");
         if ("edit".equals(mtd)) {
             return edit();

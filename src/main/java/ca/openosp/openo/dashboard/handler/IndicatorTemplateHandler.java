@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.dashboard.handler;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.net.URL;
@@ -251,7 +253,7 @@ public class IndicatorTemplateHandler {
     private final Document byteToDocument(final byte[] bytearray) {
 
         Document document = null;
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        DocumentBuilderFactory factory = XmlSecurityUtils.newDocumentBuilderFactory();
         factory.setNamespaceAware(true);
         factory.setSchema(getSchema());
 

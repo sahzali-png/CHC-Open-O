@@ -23,6 +23,9 @@
 
 package ca.openosp.openo.casemgmt.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -39,6 +42,13 @@ public class ArchiveView2Action extends ActionSupport {
     protected ProgramManager programManager = SpringUtils.getBean(ProgramManager.class);
 
     public String execute() throws Exception {
+        // Require the _casemgmt.notes privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_casemgmt.notes", "r", null)) {
+            throw new SecurityException("missing required sec object (_casemgmt.notes)");
+        }
+
         if ("cmm".equals(request.getParameter("method"))) {
             return cmm();
         }

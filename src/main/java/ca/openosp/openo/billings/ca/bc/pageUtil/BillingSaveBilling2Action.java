@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.billings.ca.bc.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import ca.openosp.openo.appt.ApptStatusData;
 import org.apache.logging.log4j.Logger;
 import ca.openosp.openo.commn.dao.AppointmentArchiveDao;
@@ -66,6 +68,13 @@ public class BillingSaveBilling2Action extends ActionSupport {
     private BillingmasterDAO billingmasterDAO = SpringUtils.getBean(BillingmasterDAO.class);
 
     public String execute() throws IOException, ServletException {
+        // Require the _billing privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_billing", "w", null)) {
+            throw new SecurityException("missing required sec object (_billing)");
+        }
+
         LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
 
         if (request.getSession().getAttribute("user") == null) {

@@ -22,6 +22,8 @@
 
 package ca.openosp.openo.rx;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import ca.openosp.OscarProperties;
 import ca.openosp.openo.PMmodule.service.ProviderManager;
 import ca.openosp.openo.commn.dao.OscarAppointmentDao;
@@ -83,6 +85,13 @@ public class RxPrintPreview2Action extends ActionSupport {
 
     @Override
     public String execute() throws Exception {
+        // Require the _rx privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_rx", "r", null)) {
+            throw new SecurityException("missing required sec object (_rx)");
+        }
+
         return printPreview();
     }
 

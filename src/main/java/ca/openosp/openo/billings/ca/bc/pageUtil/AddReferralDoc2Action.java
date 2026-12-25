@@ -26,6 +26,9 @@
 
 package ca.openosp.openo.billings.ca.bc.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -49,6 +52,13 @@ public class AddReferralDoc2Action extends ActionSupport {
     private BillingreferralDao billingReferralDao = (BillingreferralDao) SpringUtils.getBean(BillingreferralDao.class);
 
     public String execute() {
+        // Require the _admin,_admin.billing privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_admin,_admin.billing", "w", null)) {
+            throw new SecurityException("missing required sec object (_admin,_admin.billing)");
+        }
+
         String af = SUCCESS;
         
         String id = request.getParameter("id");

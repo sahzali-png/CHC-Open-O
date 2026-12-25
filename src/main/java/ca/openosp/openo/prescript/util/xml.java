@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.prescript.util;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.StringReader;
 import java.io.StringWriter;
 
@@ -45,7 +47,7 @@ public class xml {
 
     public static Document newDocument() {
         try {
-            Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+            Document document = XmlSecurityUtils.newDocumentBuilderFactory().newDocumentBuilder().newDocument();
             return document;
         } catch (Exception e) {
             Document document1 = null;
@@ -85,7 +87,7 @@ public class xml {
         Document document;
         try {
             InputSource is = new InputSource(new StringReader(xmlInput));
-            Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(is);
+            Document doc = XmlSecurityUtils.newDocumentBuilderFactory().newDocumentBuilder().parse(is);
             Document document1 = doc;
             return document1;
         } catch (Exception e) {

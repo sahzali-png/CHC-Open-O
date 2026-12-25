@@ -10,6 +10,8 @@
 
 package ca.openosp.openo.casemgmt.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -68,6 +70,13 @@ public class NotePermissions2Action extends ActionSupport {
     }
 
     public String execute() throws Exception {
+        // Require the _casemgmt.notes privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_casemgmt.notes", "u", null)) {
+            throw new SecurityException("missing required sec object (_casemgmt.notes)");
+        }
+
         String method = request.getParameter("method");
         if ("getNoteScope".equals(method)) {
             return getNoteScope();

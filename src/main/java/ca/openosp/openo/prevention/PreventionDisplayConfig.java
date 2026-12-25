@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.prevention;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -116,7 +118,7 @@ public class PreventionDisplayConfig {
 
             List<String> addedSnomeds = new ArrayList<String>();
 
-            SAXBuilder parser = new SAXBuilder();
+            SAXBuilder parser = XmlSecurityUtils.newSAXBuilder();
             Document doc = parser.build(is);
             Element root = doc.getRootElement();
             List items = root.getChildren("item");
@@ -209,7 +211,7 @@ public class PreventionDisplayConfig {
                 is = this.getClass().getClassLoader().getResourceAsStream("oscar/oscarPrevention/PreventionConfigSets.xml");
             }
 
-            SAXBuilder parser = new SAXBuilder();
+            SAXBuilder parser = XmlSecurityUtils.newSAXBuilder();
             Document doc = parser.build(is);
             Element root = doc.getRootElement();
             List items = root.getChildren("set");

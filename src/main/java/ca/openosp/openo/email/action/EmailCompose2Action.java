@@ -1,6 +1,8 @@
 //CHECKSTYLE:OFF
 package ca.openosp.openo.email.action;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -104,6 +106,13 @@ public class EmailCompose2Action extends ActionSupport {
      * @see #prepareComposeEFormMailer()
      */
     public String execute() {
+        // Require the _email privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_email", "w", null)) {
+            throw new SecurityException("missing required sec object (_email)");
+        }
+
         return prepareComposeEFormMailer();
     }
 

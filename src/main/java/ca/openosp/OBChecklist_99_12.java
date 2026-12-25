@@ -26,6 +26,8 @@
 
 package ca.openosp;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Properties;
@@ -81,7 +83,7 @@ public class OBChecklist_99_12 {
         }
 
         try {
-            SAXParserFactory factory = SAXParserFactory.newInstance();
+            SAXParserFactory factory = XmlSecurityUtils.newSAXParserFactory();
             SAXParser saxParser = factory.newSAXParser();
             XMLReader reader = saxParser.getXMLReader();
 

@@ -26,6 +26,10 @@
 
 package ca.openosp.openo.report.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import java.io.IOException;
 
 import javax.servlet.ServletException;
@@ -43,6 +47,13 @@ public class RptFluBilling2Action extends ActionSupport {
 
     public String execute()
             throws ServletException, IOException {
+        // Require the _report,_admin.reporting privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_report,_admin.reporting", "r", null)) {
+            throw new SecurityException("missing required sec object (_report,_admin.reporting)");
+        }
+
 
         request.setAttribute("reqId", requestId);
         return SUCCESS;

@@ -23,6 +23,9 @@
 
 package ca.openosp.openo.PMmodule.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -54,6 +57,13 @@ public class ClientSearchAction22Action extends ActionSupport {
     private CaseManagementNoteDAO caseManagementNoteDao = SpringUtils.getBean(CaseManagementNoteDAO.class);
 
     public String execute() {
+        // Require the _pmm,_pmm.clientSearch privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_pmm,_pmm.clientSearch", "r", null)) {
+            throw new SecurityException("missing required sec object (_pmm,_pmm.clientSearch)");
+        }
+
         String method = request.getParameter("method");
         if ("attachForm".equals(method)) {
             return attachForm();

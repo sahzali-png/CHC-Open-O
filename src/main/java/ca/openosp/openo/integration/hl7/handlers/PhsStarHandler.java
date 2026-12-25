@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.integration.hl7.handlers;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -1251,7 +1253,7 @@ public class PhsStarHandler extends BasePhsStarHandler {
             is = new FileInputStream(new File(filename));
 
             if (is != null) {
-                SAXBuilder parser = new SAXBuilder();
+                SAXBuilder parser = XmlSecurityUtils.newSAXBuilder();
                 Document doc = null;
                 try {
                     doc = parser.build(is);

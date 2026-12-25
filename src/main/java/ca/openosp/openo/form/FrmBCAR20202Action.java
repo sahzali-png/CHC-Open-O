@@ -86,6 +86,13 @@ public class FrmBCAR20202Action extends ActionSupport {
     }
 
     public String execute() throws Exception {
+        // Require the _form privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_form", "w", null)) {
+            throw new SecurityException("missing required sec object (_form)");
+        }
+
         if ("saveAndExit".equals(request.getParameter("method"))) {
             return saveAndExit();
         }

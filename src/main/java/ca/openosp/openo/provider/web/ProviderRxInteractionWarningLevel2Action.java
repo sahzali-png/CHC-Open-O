@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.provider.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.io.IOException;
 
 import javax.servlet.http.HttpServletRequest;
@@ -51,6 +53,13 @@ public class ProviderRxInteractionWarningLevel2Action extends ActionSupport {
     private UserPropertyDAO propertyDao = (UserPropertyDAO) SpringUtils.getBean(UserPropertyDAO.class);
 
     public String execute() {
+        // Require the _pref,_rx privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_pref,_rx", "w", null)) {
+            throw new SecurityException("missing required sec object (_pref,_rx)");
+        }
+
         return update();
     }
 

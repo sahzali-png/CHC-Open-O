@@ -23,6 +23,11 @@
 
 package ca.openosp.openo.PMmodule.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+import org.apache.struts2.ServletActionContext;
+
 /**
  * @author AnooshTech
  */
@@ -32,6 +37,13 @@ public class AllWaitingList2Action extends ActionSupport {
 
     @Override
     public String execute() throws Exception {
+        // Require the _pmm,_pmm.programList,_pmm.caseManagement privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_pmm,_pmm.programList,_pmm.caseManagement", "r", null)) {
+            throw new SecurityException("missing required sec object (_pmm,_pmm.programList,_pmm.caseManagement)");
+        }
+
         return "waitList";
     }
 }

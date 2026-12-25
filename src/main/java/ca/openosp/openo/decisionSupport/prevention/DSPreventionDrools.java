@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.decisionSupport.prevention;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -53,7 +55,7 @@ public class DSPreventionDrools {
         RuleBaseCreator rbc = new RuleBaseCreator();
         ResourceBundle oscarResource = ResourceBundle.getBundle("oscarResources");
 
-        SAXBuilder parser = new SAXBuilder();
+        SAXBuilder parser = XmlSecurityUtils.newSAXBuilder();
         Document doc = parser.build(new ByteArrayInputStream(ruleSet));
         Element root = doc.getRootElement();
         int count = 0;

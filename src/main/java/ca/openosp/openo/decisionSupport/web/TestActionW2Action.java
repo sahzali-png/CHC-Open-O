@@ -31,6 +31,9 @@
 
 package ca.openosp.openo.decisionSupport.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.SpringUtils;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -55,6 +58,13 @@ public class TestActionW2Action extends ActionSupport {
 
 
     public String execute() throws Exception {
+        // Require the _admin privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_admin", "w", null)) {
+            throw new SecurityException("missing required sec object (_admin)");
+        }
+
         LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
 
         String demographic_no = request.getParameter("demographic_no");

@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.renal.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import ca.openosp.OscarProperties;
 import ca.openosp.openo.utility.*;
 
@@ -83,6 +85,13 @@ public class Renal2Action extends ActionSupport {
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     public String execute() throws Exception {
+        // Require the _eChart,_measurement privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_eChart,_measurement", "r", null)) {
+            throw new SecurityException("missing required sec object (_eChart,_measurement)");
+        }
+
         String method = request.getParameter("method");
         if ("checkForDx".equals(method)) {
             return checkForDx();

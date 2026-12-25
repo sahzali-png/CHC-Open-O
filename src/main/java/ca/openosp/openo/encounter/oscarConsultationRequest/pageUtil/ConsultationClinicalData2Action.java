@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.encounter.oscarConsultationRequest.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.io.IOException;
 import java.util.List;
 
@@ -68,6 +70,13 @@ public class ConsultationClinicalData2Action extends ActionSupport {
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     public String execute() {
+        // Require the _con privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_con", "r", null)) {
+            throw new SecurityException("missing required sec object (_con)");
+        }
+
         String method = request.getParameter("method");
         if ("fetchLongTermMedications".equals(method)) {
             return fetchLongTermMedications();

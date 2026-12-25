@@ -26,6 +26,10 @@
 
 package ca.openosp.openo.encounter.oscarConsultationRequest.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import java.io.File;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -61,6 +65,13 @@ public class EConsult2Action extends ActionSupport {
     private final String backendEconsultUrl = oscarProperties.getProperty("backendEconsultUrl");
 
     public String execute() {
+        // Require the _con privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_con", "r", null)) {
+            throw new SecurityException("missing required sec object (_con)");
+        }
+
         if ("backend".equals(request.getParameter("method"))) {
             return backend();
         } else if ("login".equals(request.getParameter("method"))) {

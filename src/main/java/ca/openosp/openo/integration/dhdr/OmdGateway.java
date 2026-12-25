@@ -277,7 +277,8 @@ public class OmdGateway {
 
 			TLSClientParameters tlsParams = new TLSClientParameters();
 			tlsParams.setSSLSocketFactory(sslcontext.getSocketFactory());
-			tlsParams.setDisableCNCheck(true);
+			// Keep host-name verification on: the gateway certificate must match the configured host.
+			tlsParams.setDisableCNCheck(false);
 
 			return tlsParams;
 		}

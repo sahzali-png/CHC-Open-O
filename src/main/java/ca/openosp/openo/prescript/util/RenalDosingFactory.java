@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.prescript.util;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Hashtable;
@@ -68,7 +70,7 @@ public class RenalDosingFactory {
             InputStream is = rdf.getClass().getClassLoader().getResourceAsStream(dosing);
 
             try {
-                SAXBuilder parser = new SAXBuilder();
+                SAXBuilder parser = XmlSecurityUtils.newSAXBuilder();
                 Document doc = parser.build(is);
                 Element root = doc.getRootElement();
 

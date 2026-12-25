@@ -1,6 +1,8 @@
 //CHECKSTYLE:OFF
 package ca.openosp.openo.contactRegistry;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import org.apache.struts2.ActionSupport;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.apache.struts2.ServletActionContext;
@@ -59,6 +61,13 @@ public class ProfessionalSpecialist2Action extends ActionSupport {
      * @return String always returns null as this action writes directly to the response stream
      */
     public String execute() {
+        // Require the _demographic privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_demographic", "r", null)) {
+            throw new SecurityException("missing required sec object (_demographic)");
+        }
+
 
         /*
          * Designed for backwards compatibility.

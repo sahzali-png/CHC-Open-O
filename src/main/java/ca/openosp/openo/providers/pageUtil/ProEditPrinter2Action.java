@@ -23,6 +23,8 @@
  */
 package ca.openosp.openo.providers.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import javax.servlet.http.HttpServletRequest;
 
 import ca.openosp.openo.commn.dao.UserPropertyDAO;
@@ -38,6 +40,13 @@ public class ProEditPrinter2Action extends ActionSupport {
     private UserPropertyDAO propertyDao = SpringUtils.getBean(UserPropertyDAO.class);
 
     public String execute() throws Exception {
+        // Require the _pref privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_pref", "w", null)) {
+            throw new SecurityException("missing required sec object (_pref)");
+        }
+
         String forward;
         LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
         String providerNo = loggedInInfo.getLoggedInProviderNo();

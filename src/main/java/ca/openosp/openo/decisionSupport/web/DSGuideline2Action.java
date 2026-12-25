@@ -31,6 +31,8 @@
 
 package ca.openosp.openo.decisionSupport.web;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -68,6 +70,13 @@ public class DSGuideline2Action extends ActionSupport {
 
 
     public String execute() throws Exception {
+        // Require the _eChart privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_eChart", "r", null)) {
+            throw new SecurityException("missing required sec object (_eChart)");
+        }
+
         if ("detail".equals(request.getParameter("method"))) {
             return detail();
         }

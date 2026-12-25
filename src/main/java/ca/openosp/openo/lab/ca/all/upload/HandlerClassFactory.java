@@ -34,6 +34,8 @@
  */
 package ca.openosp.openo.lab.ca.all.upload;
 
+import ca.openosp.openo.utility.XmlSecurityUtils;
+
 import org.apache.logging.log4j.Logger;
 import org.jdom2.Document;
 import org.jdom2.Element;
@@ -70,7 +72,7 @@ public final class HandlerClassFactory {
         try (InputStream is = HandlerClassFactory.class.getClassLoader().getResourceAsStream("ca/openosp/openo/lab/ca/all/upload/message_config.xml")) {
             logger.info("HandlerClassFactory.getHandler: Loading config from ca/openosp/openo/lab/ca/all/upload/message_config.xml, stream is: " + (is != null ? "valid" : "null"));
 
-            SAXBuilder parser = new SAXBuilder();
+            SAXBuilder parser = XmlSecurityUtils.newSAXBuilder();
             doc = parser.build(is);
             Element root = doc.getRootElement();
 

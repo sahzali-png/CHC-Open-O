@@ -26,6 +26,9 @@
 
 package ca.openosp.openo.billings.ca.bc.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.SpringUtils;
+
 import ca.openosp.openo.commn.model.Demographic;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.Logger;
@@ -65,6 +68,13 @@ public class BillingCreateBilling2Action extends ActionSupport {
     private ArrayList<String> patientDX = new ArrayList<String>(); //List of disease codes for current patient
 
     public String execute() throws IOException, ServletException {
+        // Require the _billing privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_billing", "w", null)) {
+            throw new SecurityException("missing required sec object (_billing)");
+        }
+
         List<String> errors = new ArrayList<>();
         BillingBillingManager bmanager = new BillingBillingManager();
 

@@ -26,6 +26,10 @@
 
 package ca.openosp.openo.prescript.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import java.io.IOException;
 
 import javax.servlet.ServletException;
@@ -43,6 +47,13 @@ public final class RxClearPending2Action extends ActionSupport {
 
     public String execute()
             throws IOException, ServletException {
+        // Require the _rx privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_rx", "w", null)) {
+            throw new SecurityException("missing required sec object (_rx)");
+        }
+
 
 
         // Setup variables

@@ -24,6 +24,10 @@
 
 package ca.openosp.openo.report.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.SpringUtils;
+
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -62,6 +66,13 @@ public class printLabDaySheet2Action extends ActionSupport {
 
     @Override
     public String execute() {
+        // Require the _report,_admin.reporting,_lab privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_report,_admin.reporting,_lab", "r", null)) {
+            throw new SecurityException("missing required sec object (_report,_admin.reporting,_lab)");
+        }
+
 
         String classpath = (String) request.getSession().getServletContext().getAttribute("org.apache.catalina.jsp_classpath");
         if (classpath == null)

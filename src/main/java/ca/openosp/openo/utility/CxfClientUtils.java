@@ -25,8 +25,6 @@
 
 package ca.openosp.openo.utility;
 
-import java.security.cert.X509Certificate;
-import javax.net.ssl.X509TrustManager;
 
 import org.apache.cxf.configuration.jsse.TLSClientParameters;
 import org.apache.cxf.endpoint.Client;
@@ -75,16 +73,13 @@ public class CxfClientUtils {
         } catch (Throwable var3) {
         }
 
-        boolean allowAllSsl = Boolean.parseBoolean(ConfigXmlUtils.getPropertyString("misc", "allow_all_ssl_certificates"));
-        if (allowAllSsl) {
-            try {
-                MiscUtils.setJvmDefaultSSLSocketFactoryAllowAllCertificates();
-            } catch (Exception var2) {
-                logger.error("Unexpected error", var2);
-            }
+        if (Boolean.parseBoolean(ConfigXmlUtils.getPropertyString("misc", "allow_all_ssl_certificates"))) {
+            // The JVM-wide "accept every certificate" switch was removed in the December 2026 security review.
+            logger.warn("misc.allow_all_ssl_certificates is set but no longer supported; certificates are always verified. "
+                    + "Import any private CA certificate into the Java truststore instead.");
         }
 
-        logger.info("CxfClientUtils using : connectionTimeout=" + connectionTimeout + ", receiveTimeout=" + receiveTimeout + ", useGZip=" + useGZip + ", gZipThreshold=" + gZipThreshold + ", allowAllSsl=" + allowAllSsl);
+        logger.info("CxfClientUtils using : connectionTimeout=" + connectionTimeout + ", receiveTimeout=" + receiveTimeout + ", useGZip=" + useGZip + ", gZipThreshold=" + gZipThreshold);
     }
 
     public static void configureClientConnection(Object wsPort) {
@@ -112,17 +107,22 @@ public class CxfClientUtils {
         httpConduit.setClient(httpClientPolicy);
     }
 
+    /**
+     * Applies TLS settings to a CXF HTTP conduit.
+     * <p>
+     * Server certificates are checked against the JVM truststore and the host name must match the
+     * certificate. The JVM picks the protocol, so only modern TLS versions are negotiated.
+     *
+     * @param httpConduit HTTPConduit the conduit of the CXF client to configure
+     */
     public static void configureSsl(HTTPConduit httpConduit) {
-        TLSClientParameters tslClientParameters = httpConduit.getTlsClientParameters();
-        if (tslClientParameters == null) {
-            tslClientParameters = new TLSClientParameters();
+        TLSClientParameters tlsClientParameters = httpConduit.getTlsClientParameters();
+        if (tlsClientParameters == null) {
+            tlsClientParameters = new TLSClientParameters();
         }
 
-        tslClientParameters.setDisableCNCheck(true);
-        CxfClientUtils.TrustAllManager[] tam = new CxfClientUtils.TrustAllManager[]{new CxfClientUtils.TrustAllManager()};
-        tslClientParameters.setTrustManagers(tam);
-        tslClientParameters.setSecureSocketProtocol("SSLv3");
-        httpConduit.setTlsClientParameters(tslClientParameters);
+        tlsClientParameters.setDisableCNCheck(false);
+        httpConduit.setTlsClientParameters(tlsClientParameters);
     }
 
     public static void addWSS4JAuthentication(Object user, String password, Object wsPort) {
@@ -134,18 +134,4 @@ public class CxfClientUtils {
         initialiseFromConfigXml();
     }
 
-    public static class TrustAllManager implements X509TrustManager {
-        public TrustAllManager() {
-        }
-
-        public X509Certificate[] getAcceptedIssuers() {
-            return new X509Certificate[0];
-        }
-
-        public void checkClientTrusted(X509Certificate[] certs, String authType) {
-        }
-
-        public void checkServerTrusted(X509Certificate[] certs, String authType) {
-        }
-    }
 }

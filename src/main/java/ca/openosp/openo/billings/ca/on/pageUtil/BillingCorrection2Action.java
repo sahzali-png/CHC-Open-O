@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.billings.ca.on.pageUtil;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
@@ -74,6 +76,13 @@ public class BillingCorrection2Action extends ActionSupport {
     private final BillingPaymentTypeDao billingPaymentTypeDao = SpringUtils.getBean(BillingPaymentTypeDao.class);
 
     public String execute() {
+        // Require the _billing privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_billing", "w", null)) {
+            throw new SecurityException("missing required sec object (_billing)");
+        }
+
         if ("add3rdPartyPayment".equals(request.getParameter("method"))) {
             return add3rdPartyPayment();
         }

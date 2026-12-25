@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.report.reportByTemplate.actions;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,6 +55,13 @@ public class RBTGetTemplatesInGroup2Action extends ActionSupport {
     private ReportManager reportManager = new ReportManager();
 
     public String execute() {
+        // Require the _report,_admin,_admin.reporting privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_report,_admin,_admin.reporting", "r", null)) {
+            throw new SecurityException("missing required sec object (_report,_admin,_admin.reporting)");
+        }
+
 
         LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
         String groupName = request.getParameter("groupName");

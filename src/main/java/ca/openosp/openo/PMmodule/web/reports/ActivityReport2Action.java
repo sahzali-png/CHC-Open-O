@@ -23,6 +23,9 @@
 
 package ca.openosp.openo.PMmodule.web.reports;
 
+import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.LoggedInInfo;
+
 import java.text.SimpleDateFormat;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -58,6 +61,13 @@ public class ActivityReport2Action extends ActionSupport {
     private ClientManager clientManager = SpringUtils.getBean(ClientManager.class);
 
     public String execute() {
+        // Require the _report,_admin.reporting,_pmm privilege before doing any work for this request.
+        SecurityInfoManager privilegeChecker = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!privilegeChecker.hasPrivilege(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_report,_admin.reporting,_pmm", "r", null)) {
+            throw new SecurityException("missing required sec object (_report,_admin.reporting,_pmm)");
+        }
+
         if ("generate".equals(request.getParameter("method"))) {
             return generate();
         }
