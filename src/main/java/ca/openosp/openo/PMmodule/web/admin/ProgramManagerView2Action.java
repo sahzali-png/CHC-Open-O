@@ -107,12 +107,19 @@ public class ProgramManagerView2Action extends ActionSupport {
         String method = request.getParameter("method");
 
         // Admitting, discharging, re-teaming or changing a client's queue entry changes the record:
-        // these methods need write access, not just the read access checked above.
-        if (java.util.Arrays.asList("remove_remote_queue", "admit", "override_restriction", "assign_team_client",
-                "assign_status_client", "batch_discharge", "reject_from_queue").contains(method)
-                && !privilegeChecker.hasPrivilege(LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()),
-                        "_admin,_admin.caisi,_pmm,_pmm_editProgram.clients,_pmm_editProgram.queue", "w", null)) {
-            throw new SecurityException("missing required sec object (_pmm_editProgram.clients/_pmm_editProgram.queue write)");
+        // these methods need write access on the matching object, not just the read access checked above.
+        String writeObject = null;
+        if (java.util.Arrays.asList("remove_remote_queue", "admit", "override_restriction", "reject_from_queue").contains(method)) {
+            writeObject = "_pmm_editProgram.queue";
+        } else if (java.util.Arrays.asList("assign_team_client", "assign_status_client", "batch_discharge").contains(method)) {
+            writeObject = "_pmm_editProgram.clients";
+        }
+        if (writeObject != null) {
+            LoggedInInfo writer = LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest());
+            if (!privilegeChecker.hasPrivilege(writer, writeObject, "w", null)
+                    && !privilegeChecker.hasPrivilege(writer, "_admin", "w", null)) {
+                throw new SecurityException("missing required sec object (" + writeObject + " write)");
+            }
         }
 
         if ("remove_remote_queue".equals(method)) {

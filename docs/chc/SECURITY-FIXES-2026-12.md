@@ -141,8 +141,11 @@ should also check that patient, for example `ConsultationClinicalData2Action` (`
 before this change too; they need a patient-level `hasPrivilege(..., demographicNo)` plus
 `isAllowedAccessToPatientRecord()` per action, and are left for a separate pass.
 
-`ProgramManagerView2Action` now requires write access for admit, discharge, team, status and queue changes,
-and read access only for viewing.
+`ProgramManagerView2Action` now requires write on `_pmm_editProgram.queue` for admit, override, reject and
+remote-queue removal, write on `_pmm_editProgram.clients` for team, status and batch discharge (or `_admin`
+write for either), and read access only for viewing. It does not yet check that the admission or queue entry
+belongs to a program the user works in, or that a submitted queue entry matches the submitted client and
+program; that belongs in the same follow-up pass.
 
 ## 4. Open decisions
 
