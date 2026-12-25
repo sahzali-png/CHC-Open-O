@@ -105,6 +105,16 @@ public class ProgramManagerView2Action extends ActionSupport {
         }
 
         String method = request.getParameter("method");
+
+        // Admitting, discharging, re-teaming or changing a client's queue entry changes the record:
+        // these methods need write access, not just the read access checked above.
+        if (java.util.Arrays.asList("remove_remote_queue", "admit", "override_restriction", "assign_team_client",
+                "assign_status_client", "batch_discharge", "reject_from_queue").contains(method)
+                && !privilegeChecker.hasPrivilege(LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()),
+                        "_admin,_admin.caisi,_pmm,_pmm_editProgram.clients,_pmm_editProgram.queue", "w", null)) {
+            throw new SecurityException("missing required sec object (_pmm_editProgram.clients/_pmm_editProgram.queue write)");
+        }
+
         if ("remove_remote_queue".equals(method)) {
             return remove_remote_queue();
         } else if ("admit".equals(method)) {

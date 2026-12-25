@@ -132,6 +132,18 @@ New modern tests: `XmlSecurityUtilsTest`, `SafeDeserializationTest`, `AuditLogMa
 
 The remaining failures are the known ones listed in `JAVA-25-TEST-GUIDE.md`; none is new.
 
+### 2.9 Known gaps in the new permission checks
+
+The new checks are role-level: they ask "may this user use this feature at all", not "may this user see
+this patient". A follow-up review found actions that take a patient or record id from the request and
+should also check that patient, for example `ConsultationClinicalData2Action` (`demographicNo`),
+`ViewWCB2Action` (the WCB form's patient) and `ClientManager2Action` (the client id). These were open
+before this change too; they need a patient-level `hasPrivilege(..., demographicNo)` plus
+`isAllowedAccessToPatientRecord()` per action, and are left for a separate pass.
+
+`ProgramManagerView2Action` now requires write access for admit, discharge, team, status and queue changes,
+and read access only for viewing.
+
 ## 4. Open decisions
 
 - **MCEDT certificate checking.** `EdtClientBuilder.configureSsl` still trusts every certificate and skips
