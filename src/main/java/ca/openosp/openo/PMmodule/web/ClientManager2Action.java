@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.PMmodule.web;
 
+import ca.openosp.openo.PMmodule.dao.ProgramClientRestrictionDAO;
+import ca.openosp.openo.utility.PatientAccessGuard;
 import ca.openosp.openo.managers.SecurityInfoManager;
 
 import java.io.IOException;
@@ -151,6 +153,8 @@ public class ClientManager2Action extends ActionSupport {
             throw new SecurityException("missing required sec object (_pmm,_pmm.caseManagement)");
         }
 
+        requireAccessToEveryClientInRequest();
+
         String method = request.getParameter("method");
         if ("admit".equals(method)) {
             return admit();
@@ -208,6 +212,73 @@ public class ClientManager2Action extends ActionSupport {
         this.setView(new ClientManagerFormBean());
 
         return edit();
+    }
+
+    /**
+     * Checks every client (patient) this request can read or change, wherever its number comes from.
+     *
+     * <p>The methods of this action take a client number from the {@code id}, {@code clientId},
+     * {@code headClientId} or {@code dependentClientId} parameters, from the submitted admission, referral or
+     * service restriction form fields, or indirectly from a stored referral, admission or restriction looked up
+     * by {@code referralId}, {@code admissionId}, {@code admission.id} or {@code restrictionId}. Every one that
+     * is present must belong to a patient the user is allowed to see.</p>
+     *
+     * @throws SecurityException if any referenced client may not be accessed, or a referenced record is missing
+     */
+    private void requireAccessToEveryClientInRequest() {
+        LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
+        java.util.Set<Integer> clientIds = new java.util.LinkedHashSet<>();
+
+        for (String name : new String[]{"id", "clientId", "headClientId", "dependentClientId"}) {
+            Integer clientId = PatientAccessGuard.parseDemographicNo(request.getParameter(name));
+            if (clientId != null) {
+                clientIds.add(clientId);
+            }
+        }
+
+        if (admission != null && admission.getClientId() != null && admission.getClientId() > 0) {
+            clientIds.add(admission.getClientId());
+        }
+        if (referral != null && referral.getClientId() != null && referral.getClientId() > 0) {
+            clientIds.add(referral.getClientId().intValue());
+        }
+        if (serviceRestriction != null && serviceRestriction.getDemographicNo() > 0) {
+            clientIds.add(serviceRestriction.getDemographicNo());
+        }
+
+        String referralId = request.getParameter("referralId");
+        if (referralId != null && !referralId.trim().isEmpty()) {
+            ClientReferral stored = clientManager.getClientReferral(referralId.trim());
+            if (stored == null || stored.getClientId() == null) {
+                throw new SecurityException("referral not found");
+            }
+            clientIds.add(stored.getClientId().intValue());
+        }
+
+        for (String name : new String[]{"admissionId", "admission.id"}) {
+            Integer admissionId = PatientAccessGuard.parseDemographicNo(request.getParameter(name));
+            if (admissionId != null) {
+                Admission stored = admissionDao.find(admissionId);
+                if (stored == null || stored.getClientId() == null) {
+                    throw new SecurityException("admission not found");
+                }
+                clientIds.add(stored.getClientId());
+            }
+        }
+
+        Integer restrictionId = PatientAccessGuard.parseDemographicNo(request.getParameter("restrictionId"));
+        if (restrictionId != null) {
+            ProgramClientRestriction stored =
+                    SpringUtils.<ProgramClientRestrictionDAO>getBean(ProgramClientRestrictionDAO.class).find(restrictionId);
+            if (stored == null) {
+                throw new SecurityException("service restriction not found");
+            }
+            clientIds.add(stored.getDemographicNo());
+        }
+
+        for (Integer clientId : clientIds) {
+            PatientAccessGuard.requirePatientAccess(loggedInInfo, clientId);
+        }
     }
 
     public String admit() {

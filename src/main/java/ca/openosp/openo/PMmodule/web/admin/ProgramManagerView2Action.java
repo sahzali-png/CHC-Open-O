@@ -23,6 +23,7 @@
 
 package ca.openosp.openo.PMmodule.web.admin;
 
+import ca.openosp.openo.utility.PatientAccessGuard;
 import ca.openosp.openo.managers.SecurityInfoManager;
 
 import java.net.MalformedURLException;
@@ -120,6 +121,7 @@ public class ProgramManagerView2Action extends ActionSupport {
                     && !privilegeChecker.hasPrivilege(writer, "_admin", "w", null)) {
                 throw new SecurityException("missing required sec object (" + writeObject + " write)");
             }
+            requireRecordAccess(method, writer);
         }
 
         if ("remove_remote_queue".equals(method)) {
@@ -142,6 +144,89 @@ public class ProgramManagerView2Action extends ActionSupport {
             return select_client_for_reject();
         }
         return view();
+    }
+
+    /**
+     * Checks that the queue entry or admissions a write method changes are ones this user may change.
+     *
+     * <p>The record ids come from the request, so they are checked against the stored records: the queue entry
+     * must belong to the submitted program and client, the user must be on the staff of the record's program
+     * (or hold {@code _admin} write), and the user must be allowed to see the client.</p>
+     *
+     * @param method String the write method about to run
+     * @param loggedInInfo LoggedInInfo the current user's session information
+     * @throws SecurityException if a record is missing, does not match the request, or may not be changed
+     */
+    private void requireRecordAccess(String method, LoggedInInfo loggedInInfo) {
+        SecurityInfoManager securityInfoManager = SpringUtils.getBean(SecurityInfoManager.class);
+        boolean isAdmin = securityInfoManager.hasPrivilege(loggedInInfo, "_admin", "w", null);
+
+        if ("admit".equals(method) || "override_restriction".equals(method)) {
+            String programId = "admit".equals(method) ? request.getParameter("id")
+                    : (String) request.getSession().getAttribute("programId");
+            Integer clientId = PatientAccessGuard.parseDemographicNo(request.getParameter("clientId"));
+            ProgramQueue queue = programQueueManager.getProgramQueue(request.getParameter("queueId"));
+            if (queue == null || clientId == null || programId == null
+                    || !String.valueOf(queue.getProgramId()).equals(programId.trim())
+                    || queue.getClientId() == null || queue.getClientId().intValue() != clientId) {
+                throw new SecurityException("queue entry does not match the program and client");
+            }
+            requireProgramStaff(loggedInInfo, programId.trim(), isAdmin);
+            PatientAccessGuard.requirePatientAccess(loggedInInfo, clientId);
+        } else if ("reject_from_queue".equals(method)) {
+            String programId = request.getParameter("id");
+            Integer clientId = PatientAccessGuard.parseDemographicNo(request.getParameter("clientId"));
+            if (programId == null || clientId == null) {
+                throw new SecurityException("program and client are required");
+            }
+            requireProgramStaff(loggedInInfo, programId.trim(), isAdmin);
+            PatientAccessGuard.requirePatientAccess(loggedInInfo, clientId);
+        } else if ("assign_team_client".equals(method) || "assign_status_client".equals(method)) {
+            requireAdmissionAccess(loggedInInfo, request.getParameter("admissionId"), isAdmin);
+        } else if ("batch_discharge".equals(method)) {
+            java.util.Enumeration<String> names = request.getParameterNames();
+            while (names.hasMoreElements()) {
+                String name = names.nextElement();
+                if (name.startsWith("checked_") && "on".equals(request.getParameter(name))) {
+                    requireAdmissionAccess(loggedInInfo, name.substring(8), isAdmin);
+                }
+            }
+        }
+    }
+
+    /**
+     * Requires the admission to exist, the user to be staff of its program, and the client to be accessible.
+     *
+     * @param loggedInInfo LoggedInInfo the current user's session information
+     * @param admissionId String the admission id from the request
+     * @param isAdmin boolean whether the user holds {@code _admin} write, which replaces the staff check
+     * @throws SecurityException if the admission is missing or may not be changed
+     */
+    private void requireAdmissionAccess(LoggedInInfo loggedInInfo, String admissionId, boolean isAdmin) {
+        Integer id = PatientAccessGuard.parseDemographicNo(admissionId);
+        Admission admission = id == null ? null : admissionManager.getAdmission(Long.valueOf(id));
+        if (admission == null || admission.getProgramId() == null || admission.getClientId() == null) {
+            throw new SecurityException("admission not found");
+        }
+        requireProgramStaff(loggedInInfo, String.valueOf(admission.getProgramId()), isAdmin);
+        PatientAccessGuard.requirePatientAccess(loggedInInfo, admission.getClientId());
+    }
+
+    /**
+     * Requires the user to be on the staff of the program, unless they are an administrator.
+     *
+     * @param loggedInInfo LoggedInInfo the current user's session information
+     * @param programId String the program id
+     * @param isAdmin boolean whether the user holds {@code _admin} write
+     * @throws SecurityException if the user is not staff of the program
+     */
+    private void requireProgramStaff(LoggedInInfo loggedInInfo, String programId, boolean isAdmin) {
+        if (isAdmin) {
+            return;
+        }
+        if (programManager.getProgramProvider(loggedInInfo.getLoggedInProviderNo(), programId) == null) {
+            throw new SecurityException("not staff of this program");
+        }
     }
 
     @SuppressWarnings("unchecked")

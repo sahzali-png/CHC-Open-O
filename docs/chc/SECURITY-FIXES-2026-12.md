@@ -123,32 +123,39 @@ No code read them.
 
 `demographicupdatearecord.jsp`: the patient number in three redirects is now URL-encoded.
 
+### 2.9 Patient- and record-level checks
+
+The checks in 2.2 are role-level: they ask "may this user use this feature at all". Four actions also took a
+patient or record number from the request, so a user with the feature could read or change a patient the
+clinic had locked away from them by editing that number. These now check the patient too, through the new
+helper `ca.openosp.openo.utility.PatientAccessGuard`. It requires `_demographic` read for that patient and
+refuses patients marked "no access" for the user on `_demographic$<id>` or `_eChart$<id>`.
+
+| Action | What is checked now |
+|---|---|
+| `ConsultationClinicalData2Action` | The `demographicNo` patient, plus `_con` read for that patient. A request with no patient is refused. |
+| `ViewWCB2Action` | New form: the `demographic_no` patient. Existing form: the patient the stored form belongs to, plus `_billing` read. |
+| `ClientManager2Action` (CAISI) | Every client the request names: the `id`, `clientId`, `headClientId` and `dependentClientId` parameters, the submitted admission, referral and restriction fields, and the clients of any referral, admission or restriction looked up by id. |
+| `ProgramManagerView2Action` (CAISI) | Admit and override: the queue entry must belong to the submitted program and client. Admit, override, reject, team, status and batch discharge: the user must be on the staff of the program (or hold `_admin` write), and the client must be accessible. |
+
+Not covered: `remove_remote_queue` removes a referral held on the remote Integrator, not a local record. It
+keeps only the role-level check.
+
+**Before deploying:** CAISI program staff are now checked against the program's staff list (Program >
+Staff). A case manager who could change a program's clients without being on its staff list will be
+refused until they are added.
+
 ## 3. Tests
 
 New modern tests: `XmlSecurityUtilsTest`, `SafeDeserializationTest`, `AuditLogManagerCredentialsFileTest`,
-`ActionPrivilegeCheckTest` (11 tests, all passing).
+`ActionPrivilegeCheckTest` (11 tests), and `PatientAccessGuardTest` (9 tests) for section 2.9. All pass.
 
 | Suite | Before these fixes | After |
 |---|---|---|
-| Modern (JUnit 5) | 282 run, 2 failures, 7 errors | 293 run, 2 failures, 7 errors |
+| Modern (JUnit 5) | 282 run, 2 failures, 7 errors | 302 run, 2 failures, 7 errors |
 | Legacy (JUnit 4) | 3154 run, 8 failures | 3154 run, 8 failures |
 
 The remaining failures are the known ones listed in `JAVA-25-TEST-GUIDE.md`; none is new.
-
-### 2.9 Known gaps in the new permission checks
-
-The new checks are role-level: they ask "may this user use this feature at all", not "may this user see
-this patient". A follow-up review found actions that take a patient or record id from the request and
-should also check that patient, for example `ConsultationClinicalData2Action` (`demographicNo`),
-`ViewWCB2Action` (the WCB form's patient) and `ClientManager2Action` (the client id). These were open
-before this change too; they need a patient-level `hasPrivilege(..., demographicNo)` plus
-`isAllowedAccessToPatientRecord()` per action, and are left for a separate pass.
-
-`ProgramManagerView2Action` now requires write on `_pmm_editProgram.queue` for admit, override, reject and
-remote-queue removal, write on `_pmm_editProgram.clients` for team, status and batch discharge (or `_admin`
-write for either), and read access only for viewing. It does not yet check that the admission or queue entry
-belongs to a program the user works in, or that a submitted queue entry matches the submitted client and
-program; that belongs in the same follow-up pass.
 
 ## 4. Deployment check for MCEDT
 

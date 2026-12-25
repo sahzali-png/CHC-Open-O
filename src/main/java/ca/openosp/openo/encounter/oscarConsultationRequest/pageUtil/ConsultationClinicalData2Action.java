@@ -77,6 +77,13 @@ public class ConsultationClinicalData2Action extends ActionSupport {
             throw new SecurityException("missing required sec object (_con)");
         }
 
+        // Every method returns one patient's medications, allergies or notes: the user must be allowed to see
+        // that particular patient, not only to use consultations.
+        ca.openosp.openo.utility.PatientAccessGuard.requirePatientAccess(
+                LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()),
+                ca.openosp.openo.utility.PatientAccessGuard.parseDemographicNo(request.getParameter("demographicNo")),
+                "_con", "r");
+
         String method = request.getParameter("method");
         if ("fetchLongTermMedications".equals(method)) {
             return fetchLongTermMedications();

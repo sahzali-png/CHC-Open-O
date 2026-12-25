@@ -87,6 +87,10 @@ public class ViewWCB2Action extends ActionSupport {
             this.setFormNeeded("1");
             Demographic demographic = demographicManager.getDemographic(LoggedInInfo.getLoggedInInfoFromSession(request), demoNo);
 
+            ca.openosp.openo.utility.PatientAccessGuard.requirePatientAccess(
+                    LoggedInInfo.getLoggedInInfoFromSession(request),
+                    ca.openosp.openo.utility.PatientAccessGuard.parseDemographicNo(demoNo), "_billing", "r");
+
             if (demographic != null) {
                 this.setDemographic(demographic.getDemographicNo().toString());
                 this.setW_fname(demographic.getFirstName());
@@ -138,7 +142,14 @@ public class ViewWCB2Action extends ActionSupport {
             WebApplicationContext ctx = WebApplicationContextUtils.getRequiredWebApplicationContext(request.getSession().getServletContext());
             BillingmasterDAO billingmasterDAO = (BillingmasterDAO) ctx.getBean(BillingmasterDAO.class);
 
-            this.setWCBForms(billingmasterDAO.getWCBForm(formId));
+            ca.openosp.openo.entities.WCB wcb = billingmasterDAO.getWCBForm(formId);
+            if (wcb == null) {
+                throw new SecurityException("WCB form not found");
+            }
+            // The form id comes from the request: check the patient the stored form belongs to.
+            ca.openosp.openo.utility.PatientAccessGuard.requirePatientAccess(
+                    LoggedInInfo.getLoggedInInfoFromSession(request), wcb.getDemographic_no(), "_billing", "r");
+            this.setWCBForms(wcb);
         }
         return SUCCESS;
     }
