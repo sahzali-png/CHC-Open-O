@@ -25,6 +25,7 @@
 
 package ca.openosp.openo.report.oscarMeasurements.pageUtil;
 
+import ca.openosp.openo.utility.TextArgs;
 import org.apache.struts2.ActionSupport;
 import org.apache.struts2.ServletActionContext;
 import ca.openosp.openo.commn.dao.MeasurementDao;
@@ -198,15 +199,15 @@ public class RptInitializeFrequencyOfRelevantTestsCDMReport2Action extends Actio
                             }
 
                             String[] param0 = {startDate, endDate, measurementType, mInstrc, Double.toString(nbExact) + "/" + Double.toString(nbPatients) + " (" + Double.toString(exactPercentage) + "%)", Integer.toString(exact)};
-                            String msg = getText("oscarReport.CDMReport.msgFrequencyOfRelevantTestsExact", param0);
+                            String msg = getText("oscarReport.CDMReport.msgFrequencyOfRelevantTestsExact", TextArgs.of(param0));
                             MiscUtils.getLogger().debug(msg);
                             percentageMsg.add(msg);
                             String[] param1 = {startDate, endDate, measurementType, mInstrc, Double.toString(nbMore) + "/" + Double.toString(nbPatients) + " (" + Double.toString(morePercentage) + "%)", Integer.toString(more)};
-                            msg = getText("oscarReport.CDMReport.msgFrequencyOfRelevantTestsMoreThan", param1);
+                            msg = getText("oscarReport.CDMReport.msgFrequencyOfRelevantTestsMoreThan", TextArgs.of(param1));
                             MiscUtils.getLogger().debug(msg);
                             percentageMsg.add(msg);
                             String[] param2 = {startDate, endDate, measurementType, mInstrc, Double.toString(nbLess) + "/" + Double.toString(nbPatients) + " (" + Double.toString(lessPercentage) + "%)", Integer.toString(less)};
-                            msg = getText("oscarReport.CDMReport.msgFrequencyOfRelevantTestsLessThan", param2);
+                            msg = getText("oscarReport.CDMReport.msgFrequencyOfRelevantTestsLessThan", TextArgs.of(param2));
                             MiscUtils.getLogger().debug(msg);
                             percentageMsg.add(msg);
                             percentageMsg.add("");

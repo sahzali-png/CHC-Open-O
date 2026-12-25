@@ -23,6 +23,7 @@
 
 package ca.openosp.openo.PMmodule.web.admin;
 
+import ca.openosp.openo.utility.TextArgs;
 import ca.openosp.openo.utility.PatientAccessGuard;
 import ca.openosp.openo.managers.SecurityInfoManager;
 
@@ -541,10 +542,10 @@ public class ProgramManagerView2Action extends ActionSupport {
         } catch (ProgramFullException e) {
             addActionMessage(getText("admit.full"));
         } catch (AdmissionException e) {
-            addActionMessage(getText("admit.error", e.getMessage()));
+            addActionMessage(getText("admit.error", TextArgs.of(e.getMessage())));
             logger.error("Error", e);
         } catch (ServiceRestrictionException e) {
-            addActionMessage(getText("admit.service_restricted", e.getRestriction().getComments(), e.getRestriction().getProvider().getFormattedName()));
+            addActionMessage(getText("admit.service_restricted", new String[]{e.getRestriction().getComments(), e.getRestriction().getProvider().getFormattedName()}));
             // store this for display
             this.setServiceRestriction(e.getRestriction());
 
@@ -590,7 +591,7 @@ public class ProgramManagerView2Action extends ActionSupport {
             addActionMessage(getText("admit.full"));
             logger.error("Error", e);
         } catch (AdmissionException e) {
-            addActionMessage(getText("admit.error", e.getMessage()));
+            addActionMessage(getText("admit.error", TextArgs.of(e.getMessage())));
             logger.error("Error", e);
         } catch (ServiceRestrictionException e) {
             throw new RuntimeException(e);
@@ -612,7 +613,7 @@ public class ProgramManagerView2Action extends ActionSupport {
         ad.setTeamId(Integer.valueOf(teamId));
 
         admissionManager.saveAdmission(ad);
-        addActionMessage(getText("program.saved", programName));
+        addActionMessage(getText("program.saved", TextArgs.of(programName)));
 
         LogAction.log("write", "edit program - assign client to team", "", request);
         return view();
@@ -627,7 +628,7 @@ public class ProgramManagerView2Action extends ActionSupport {
         ad.setClientStatusId(Integer.valueOf(statusId));
 
         admissionManager.saveAdmission(ad);
-        addActionMessage(getText("program.saved", programName));
+        addActionMessage(getText("program.saved", TextArgs.of(programName)));
 
         LogAction.log("write", "edit program - assign client to status", "", request);
         return view();
@@ -713,7 +714,7 @@ public class ProgramManagerView2Action extends ActionSupport {
                 }
             }
         }
-        addActionMessage(getText("errors.detail", message));
+        addActionMessage(getText("errors.detail", TextArgs.of(message)));
 
         return view();
     }

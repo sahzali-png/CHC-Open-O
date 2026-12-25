@@ -25,6 +25,7 @@
 
 package ca.openosp.openo.billings.ca.bc.pageUtil;
 
+import ca.openosp.openo.utility.TextArgs;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 
@@ -135,17 +136,17 @@ public class SupServiceCodeAssoc2Action extends ActionSupport {
         if (MODE_EDIT.equals(this.actionMode)) {
             if (primaryCode == null || "".equals(primaryCode)) {
                 test = false;
-                addActionError(getText("oscar.billing.CA.BC.billingBC.error.nullservicecode", primaryCode));
+                addActionError(getText("oscar.billing.CA.BC.billingBC.error.nullservicecode", TextArgs.of(primaryCode)));
             } else if (!per.serviceCodeExists(primaryCode)) {
                 test = false;
-                addActionError(getText("oscar.billing.CA.BC.billingBC.error.invalidsvccode", primaryCode));
+                addActionError(getText("oscar.billing.CA.BC.billingBC.error.invalidsvccode", TextArgs.of(primaryCode)));
             }
             if (secondaryCode == null || "".equals(secondaryCode)) {
                 test = false;
-                addActionError(getText("oscar.billing.CA.BC.billingBC.error.nullservicecode", secondaryCode));
+                addActionError(getText("oscar.billing.CA.BC.billingBC.error.nullservicecode", TextArgs.of(secondaryCode)));
             } else if (!per.serviceCodeExists(secondaryCode)) {
                 test = false;
-                addActionError(getText("oscar.billing.CA.BC.billingBC.error.invalidsvccode", secondaryCode));
+                addActionError(getText("oscar.billing.CA.BC.billingBC.error.invalidsvccode", TextArgs.of(secondaryCode)));
             }
         }
         return test;

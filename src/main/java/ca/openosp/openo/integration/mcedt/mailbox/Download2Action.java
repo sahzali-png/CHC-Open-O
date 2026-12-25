@@ -24,6 +24,7 @@
  */
 package ca.openosp.openo.integration.mcedt.mailbox;
 
+import ca.openosp.openo.utility.TextArgs;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.SpringUtils;
@@ -443,12 +444,12 @@ public class Download2Action extends ActionSupport {
                 } else if (result.getResultSize() == null) {
                     request.getSession().removeAttribute("resourceListDL");
                     // if a result is returned with no size, meaning you are accessing a list that is not permitted, one response will be returned holding the error message
-                    addActionError(getText("resourceAction.getResourceList.fault", result.getData().get(0).getResult().getMsg()));
+                    addActionError(getText("resourceAction.getResourceList.fault", TextArgs.of(result.getData().get(0).getResult().getMsg())));
 
                 }
             } catch (Exception e) {
                 logger.error("Unable to load resource list ", e);
-                addActionError(getText("resourceAction.getResourceList.fault", result.getData().get(0).getResult().getMsg()));
+                addActionError(getText("resourceAction.getResourceList.fault", TextArgs.of(result.getData().get(0).getResult().getMsg())));
             }
         }
         return resourceList;

@@ -23,6 +23,7 @@
 
 package ca.openosp.openo.PMmodule.web;
 
+import ca.openosp.openo.utility.TextArgs;
 import ca.openosp.openo.PMmodule.dao.ProgramClientRestrictionDAO;
 import ca.openosp.openo.utility.PatientAccessGuard;
 import ca.openosp.openo.managers.SecurityInfoManager;
@@ -320,7 +321,7 @@ public class ClientManager2Action extends ActionSupport {
         } catch (ProgramFullException e) {
             addActionMessage(getText("admit.error", "Program is full."));
         } catch (AdmissionException e) {
-            addActionMessage(getText("admit.error", e.getMessage()));
+            addActionMessage(getText("admit.error", TextArgs.of(e.getMessage())));
         } catch (ServiceRestrictionException e) {
             addActionMessage(getText("admit.service_restricted", new String[]{e.getRestriction().getComments(), e.getRestriction().getProvider().getFormattedName()}));
         }
@@ -366,7 +367,7 @@ public class ClientManager2Action extends ActionSupport {
         try {
             admissionManager.processDischarge(p.getId(), Integer.valueOf(id), admission.getDischargeNotes(), admission.getRadioDischargeReason(), dischargeDate, dependents, false, false);
         } catch (AdmissionException e) {
-            addActionMessage(getText("discharge.failure", e.getMessage()));
+            addActionMessage(getText("discharge.failure", TextArgs.of(e.getMessage())));
             success = false;
         }
 
@@ -394,7 +395,7 @@ public class ClientManager2Action extends ActionSupport {
             LogAction.log("write", "discharge", clientId, request);
             addActionMessage(getText("discharge.success"));
         } catch (AdmissionException e) {
-            addActionMessage(getText("discharge.failure", e.getMessage()));
+            addActionMessage(getText("discharge.failure", TextArgs.of(e.getMessage())));
         }
 
         setEditAttributes(request, clientId);

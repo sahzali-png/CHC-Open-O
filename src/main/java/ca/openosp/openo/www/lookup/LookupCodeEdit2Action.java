@@ -21,6 +21,7 @@
  */
 package ca.openosp.openo.www.lookup;
 
+import ca.openosp.openo.utility.TextArgs;
 import java.sql.SQLException;
 import java.util.Calendar;
 import java.util.List;
@@ -119,28 +120,28 @@ public class LookupCodeEdit2Action extends ActionSupport {
                     if (fdv.getGenericIdx() == 3) isInActive = "0".equals(fdv.getVal());
                     if ("D".equals(fdv.getFieldType())) {
                         if (!Utility.IsDate(fdv.getVal())) {
-                            addActionMessage(getText("error.lookup.date", fdv.getFieldDesc()));
+                            addActionMessage(getText("error.lookup.date", TextArgs.of(fdv.getFieldDesc())));
                         }
                     } else if ("N".equals(fdv.getFieldType())) {
                         if (!(fdv.isAuto() && isNew)) {
                             if (!Utility.IsInt(fdv.getVal())) {
-                                addActionMessage(getText("error.lookup.integer", fdv.getFieldDesc()));
+                                addActionMessage(getText("error.lookup.integer", TextArgs.of(fdv.getFieldDesc())));
                             } else if (Utility.IsIntLessThanZero(fdv.getVal())) {
-                                addActionMessage(getText("error.lookup.integer_eq0", fdv.getFieldDesc()));
+                                addActionMessage(getText("error.lookup.integer_eq0", TextArgs.of(fdv.getFieldDesc())));
                             } else if (!Utility.IsIntBiggerThanZero(fdv.getVal())) {
                                 if (fdv.getGenericIdx() == 1) {
-                                    addActionMessage(getText("error.lookup.integer_gt0", fdv.getFieldDesc()));
+                                    addActionMessage(getText("error.lookup.integer_gt0", TextArgs.of(fdv.getFieldDesc())));
                                 }
                             }
                         }
                     } else if ("S".equals(fdv.getFieldType())) {
                         if (Utility.IsEmpty(fdv.getVal()) && fdv.getGenericIdx() == 1) {
-                            addActionMessage(getText("error.lookup.empty", fdv.getFieldDesc()));
+                            addActionMessage(getText("error.lookup.empty", TextArgs.of(fdv.getFieldDesc())));
                         }
                     }
                 } else {
                     if (fdv.getGenericIdx() == 1) {
-                        addActionMessage(getText("error.lookup.empty", fdv.getFieldDesc()));
+                        addActionMessage(getText("error.lookup.empty", TextArgs.of(fdv.getFieldDesc())));
                     }
                     fdv.setVal("");
                 }
@@ -150,7 +151,7 @@ public class LookupCodeEdit2Action extends ActionSupport {
             if ("SHL,OGN".indexOf(tableDef.getTableId()) >= 0) {
                 int clientCount = lookupManager.getCountOfActiveClient(tableDef.getTableId().substring(0, 1) + code);
                 if (clientCount > 0)
-                    addActionMessage(getText("error.lookup.client", tableDef.getDescription()));
+                    addActionMessage(getText("error.lookup.client", TextArgs.of(tableDef.getDescription())));
             }
         }
         if (!getActionMessages().isEmpty()) {

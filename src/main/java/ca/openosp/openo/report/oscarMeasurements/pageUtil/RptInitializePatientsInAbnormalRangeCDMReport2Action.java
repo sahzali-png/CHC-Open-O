@@ -25,6 +25,7 @@
 
 package ca.openosp.openo.report.oscarMeasurements.pageUtil;
 
+import ca.openosp.openo.utility.TextArgs;
 import org.apache.struts2.ActionSupport;
 import org.apache.struts2.ServletActionContext;
 import ca.openosp.openo.commn.dao.MeasurementDao;
@@ -117,12 +118,12 @@ public class RptInitializePatientsInAbnormalRangeCDMReport2Action extends Action
                 String lowerMsg = "The lower bound value of " + measurementType;
 
                 if (!ectValidation.isDate(startDate)) {
-                    addActionError(getText("errors.invalidDate", measurementType));
+                    addActionError(getText("errors.invalidDate", TextArgs.of(measurementType)));
 
                     valid = false;
                 }
                 if (!ectValidation.isDate(endDate)) {
-                    addActionError(getText("errors.invalidDate", measurementType));
+                    addActionError(getText("errors.invalidDate", TextArgs.of(measurementType)));
 
                     valid = false;
                 }
@@ -155,7 +156,7 @@ public class RptInitializePatientsInAbnormalRangeCDMReport2Action extends Action
 
                             valid = false;
                         } else if (!ectValidation.matchRegExp(regExp, lower)) {
-                            addActionError(getText("errors.invalid", lowerMsg));
+                            addActionError(getText("errors.invalid", TextArgs.of(lowerMsg)));
 
                             valid = false;
                         } else if (!ectValidation.isValidBloodPressure(regExp, upper)) {
@@ -235,7 +236,7 @@ public class RptInitializePatientsInAbnormalRangeCDMReport2Action extends Action
                                 }
 
                                 String[] param = {startDate, endDate, measurementType, mInstrc, lower, upper, "(" + nbMetGL + "/" + nbGeneral + ")" + Double.toString(metGLPercentage)};
-                                String msg = getText("oscarReport.CDMReport.msgNbOfPatientsInAbnormalRange", param);
+                                String msg = getText("oscarReport.CDMReport.msgNbOfPatientsInAbnormalRange", TextArgs.of(param));
                                 MiscUtils.getLogger().debug(msg);
                                 metGLPercentageMsg.add(msg);
                             } else if (checkGuideline.getValidation(measurementType) == 1) {
@@ -257,7 +258,7 @@ public class RptInitializePatientsInAbnormalRangeCDMReport2Action extends Action
                                 }
 
                                 String[] param = {startDate, endDate, measurementType, mInstrc, lower, upper, "(" + nbMetGL + "/" + nbGeneral + ")" + Double.toString(metGLPercentage)};
-                                String msg = getText("oscarReport.CDMReport.msgNbOfPatientsInAbnormalRange", param);
+                                String msg = getText("oscarReport.CDMReport.msgNbOfPatientsInAbnormalRange", TextArgs.of(param));
                                 MiscUtils.getLogger().debug(msg);
                                 metGLPercentageMsg.add(msg);
                             } else {
@@ -277,7 +278,7 @@ public class RptInitializePatientsInAbnormalRangeCDMReport2Action extends Action
                                     metGLPercentage = Math.round(nbMetGL / nbGeneral * 100);
                                 }
                                 String[] param = {startDate, endDate, measurementType, mInstrc, upper, "(" + nbMetGL + "/" + nbGeneral + ")" + Double.toString(metGLPercentage)};
-                                String msg = getText("oscarReport.CDMReport.msgNbOfPatientsIs", param);
+                                String msg = getText("oscarReport.CDMReport.msgNbOfPatientsIs", TextArgs.of(param));
                                 MiscUtils.getLogger().debug(msg);
                                 metGLPercentageMsg.add(msg);
                             }
@@ -309,7 +310,7 @@ public class RptInitializePatientsInAbnormalRangeCDMReport2Action extends Action
                             metGLPercentage = Math.round(nbMetGL / nbGeneral * 100);
                         }
                         String[] param = {startDate, endDate, measurementType, "", lower, upper, "(" + nbMetGL + "/" + nbGeneral + ")" + Double.toString(metGLPercentage)};
-                        String msg = getText("oscarReport.CDMReport.msgNbOfPatientsInAbnormalRange", param);
+                        String msg = getText("oscarReport.CDMReport.msgNbOfPatientsInAbnormalRange", TextArgs.of(param));
                         MiscUtils.getLogger().debug(msg);
                         metGLPercentageMsg.add(msg);
                     } else if (checkGuideline.getValidation(measurementType) == 1) {
@@ -327,7 +328,7 @@ public class RptInitializePatientsInAbnormalRangeCDMReport2Action extends Action
                             metGLPercentage = Math.round(nbMetGL / nbGeneral * 100);
                         }
                         String[] param = {startDate, endDate, measurementType, "", lower, upper, "(" + nbMetGL + "/" + nbGeneral + ")" + Double.toString(metGLPercentage)};
-                        String msg = getText("oscarReport.CDMReport.msgNbOfPatientsInAbnormalRange", param);
+                        String msg = getText("oscarReport.CDMReport.msgNbOfPatientsInAbnormalRange", TextArgs.of(param));
                         MiscUtils.getLogger().debug(msg);
                         metGLPercentageMsg.add(msg);
                     } else {
@@ -346,7 +347,7 @@ public class RptInitializePatientsInAbnormalRangeCDMReport2Action extends Action
                             metGLPercentage = Math.round(nbMetGL / nbGeneral * 100);
                         }
                         String[] param = {startDate, endDate, measurementType, "", upper, "(" + nbMetGL + "/" + nbGeneral + ")" + Double.toString(metGLPercentage)};
-                        String msg = getText("oscarReport.CDMReport.msgNbOfPatientsIs", param);
+                        String msg = getText("oscarReport.CDMReport.msgNbOfPatientsIs", TextArgs.of(param));
                         MiscUtils.getLogger().debug(msg);
                         metGLPercentageMsg.add(msg);
                     }

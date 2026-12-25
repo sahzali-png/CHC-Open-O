@@ -26,6 +26,7 @@
 
 package ca.openosp.openo.encounter.oscarMeasurements.pageUtil;
 
+import ca.openosp.openo.utility.TextArgs;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -77,7 +78,7 @@ public class EctAddMeasurementStyleSheet2Action extends ActionSupport implements
                 return NONE;
             } else {
                 write2Database(fileName);
-                String msg = getText("oscarEncounter.oscarMeasurement.msgAddedStyleSheet", fileName);
+                String msg = getText("oscarEncounter.oscarMeasurement.msgAddedStyleSheet", TextArgs.of(fileName));
                 messages.add(msg);
                 request.setAttribute("messages", messages);
                 return SUCCESS;

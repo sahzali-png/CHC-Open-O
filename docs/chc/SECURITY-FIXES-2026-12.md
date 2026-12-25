@@ -145,10 +145,23 @@ active restriction on the target program is skipped with a message, before being
 Staff). A case manager who could change a program's clients without being on its staff list will be
 refused until they are added.
 
+### 2.10 Struts message text (OGNL)
+
+Code migrated from Struts 1 called `getText(key, value)` expecting `value` to fill `{0}`. In Struts 2 that
+overload treats `value` as the default message, and Struts evaluates `${...}` in default messages as OGNL. A
+client, program or facility name containing an expression could reach the evaluator. 82 calls in 13 actions now
+pass their values as message arguments: through the new `ca.openosp.openo.utility.TextArgs`, or as a
+`String[]` where there were two values. Calls whose default is a fixed text were left alone.
+
+The CAISI and admin messages (`program.*`, `facility.*`, `admit.*`, `errors.detail` and others) live in
+`MessageResources_program.properties`, which Struts 2 never loaded. Those pages showed the bare value (for
+example, only the facility name after "facility saved"). That bundle is now listed in `struts.xml`, so they show
+their full sentences.
+
 ## 3. Tests
 
 New modern tests: `XmlSecurityUtilsTest`, `SafeDeserializationTest`, `AuditLogManagerCredentialsFileTest`,
-`ActionPrivilegeCheckTest` (11 tests), and `PatientAccessGuardTest` (9 tests) for section 2.9. All pass.
+`ActionPrivilegeCheckTest` (11 tests), and `PatientAccessGuardTest` (9 tests) for section 2.9, and `TextArgsTest` (3 tests) for section 2.10. All pass.
 
 | Suite | Before these fixes | After |
 |---|---|---|

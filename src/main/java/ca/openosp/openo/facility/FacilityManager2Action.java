@@ -26,6 +26,7 @@
 
 package ca.openosp.openo.facility;
 
+import ca.openosp.openo.utility.TextArgs;
 import ca.openosp.openo.managers.SecurityInfoManager;
 
 import java.util.List;
@@ -142,7 +143,7 @@ public class FacilityManager2Action extends ActionSupport {
             request.getSession().setAttribute(SessionConstants.CURRENT_FACILITY, facility);
             loggedInInfo.setCurrentFacility(facility);
         }
-        addActionMessage(getText("facility.saved", facility.getName()));
+        addActionMessage(getText("facility.saved", TextArgs.of(facility.getName())));
         request.setAttribute("id", facility.getId());
 
         integratorControlDao.saveRemoveDemographicIdentity(facility.getId(), rdid);

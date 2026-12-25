@@ -25,6 +25,7 @@
 
 package ca.openosp.openo.report.oscarMeasurements.pageUtil;
 
+import ca.openosp.openo.utility.TextArgs;
 import org.apache.struts2.ActionSupport;
 import org.apache.struts2.ServletActionContext;
 import ca.openosp.openo.commn.dao.MeasurementDao;
@@ -116,11 +117,11 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
                 int iNumMInstrc = Integer.parseInt(sNumMInstrc);
 
                 if (!ectValidation.isDate(startDate)) {
-                    addActionError(getText("errors.invalidDate", measurementType));
+                    addActionError(getText("errors.invalidDate", TextArgs.of(measurementType)));
                     valid = false;
                 }
                 if (!ectValidation.isDate(endDate)) {
-                    addActionError(getText("errors.invalidDate", measurementType));
+                    addActionError(getText("errors.invalidDate", TextArgs.of(measurementType)));
                     valid = false;
                 }
                 for (int j = 0; j < iNumMInstrc; j++) {
@@ -143,7 +144,7 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
                             addActionError(getText("errors.range", new String[]{measurementType, Double.toString(dMin), Double.toString(dMax)}));
                             valid = false;
                         } else if (!ectValidation.matchRegExp(regExp, guideline)) {
-                            addActionError(getText("errors.invalid", measurementType));
+                            addActionError(getText("errors.invalid", TextArgs.of(measurementType)));
                             valid = false;
                         } else if (!ectValidation.isValidBloodPressure(regExp, guideline)) {
                             addActionError(getText("error.bloodPressure"));
@@ -214,7 +215,7 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
                             metGLPercentage = Math.round((nbMetGL / nbGeneral) * 100);
                         }
                         String[] param = {startDate, endDate, measurementType, mInstrc, "(" + nbMetGL + "/" + nbGeneral + ") " + Double.toString(metGLPercentage), aboveBelow, guideline};
-                        String msg = getText("oscarReport.CDMReport.msgNbOfPatientsMetGuideline", param);
+                        String msg = getText("oscarReport.CDMReport.msgNbOfPatientsMetGuideline", TextArgs.of(param));
                         MiscUtils.getLogger().debug(msg);
                         metGLPercentageMsg.add(msg);
                     } else if (checkGuideline.getValidation(measurementType) == 1) {
@@ -241,7 +242,7 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
                         }
                         String[] param = {startDate, endDate, measurementType, mInstrc, "(" + nbMetGL + "/" + nbGeneral + ") " + Double.toString(metGLPercentage), aboveBelow, guideline};
 
-                        String msg = getText("oscarReport.CDMReport.msgNbOfPatientsMetGuideline", param);
+                        String msg = getText("oscarReport.CDMReport.msgNbOfPatientsMetGuideline", TextArgs.of(param));
                         MiscUtils.getLogger().debug(msg);
                         metGLPercentageMsg.add(msg);
                     } else {
@@ -261,7 +262,7 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
                             metGLPercentage = Math.round((nbMetGL / nbGeneral) * 100);
                         }
                         String[] param = {startDate, endDate, measurementType, mInstrc, guideline, "(" + nbMetGL + "/" + nbGeneral + ") " + Double.toString(metGLPercentage)};
-                        String msg = getText("oscarReport.CDMReport.msgNbOfPatientsIs", param);
+                        String msg = getText("oscarReport.CDMReport.msgNbOfPatientsIs", TextArgs.of(param));
                         MiscUtils.getLogger().debug(msg);
                         metGLPercentageMsg.add(msg);
                     }
@@ -294,7 +295,7 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
                 }
 
                 String[] param = {startDate, endDate, measurementType, "", "(" + nbMetGL + "/" + nbGeneral + ") " + Double.toString(metGLPercentage), aboveBelow, guideline};
-                String msg = getText("oscarReport.CDMReport.msgNbOfPatientsMetGuideline", param);
+                String msg = getText("oscarReport.CDMReport.msgNbOfPatientsMetGuideline", TextArgs.of(param));
                 MiscUtils.getLogger().debug(msg);
                 metGLPercentageMsg.add(msg);
             } else if (checkGuideline.getValidation(measurementType) == 1) {
@@ -318,7 +319,7 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
                     metGLPercentage = Math.round((nbMetGL / nbGeneral) * 100);
                 }
                 String[] param = {startDate, endDate, measurementType, "", "(" + nbMetGL + "/" + nbGeneral + ") " + Double.toString(metGLPercentage), aboveBelow, guideline};
-                String msg = getText("oscarReport.CDMReport.msgNbOfPatientsMetGuideline", param);
+                String msg = getText("oscarReport.CDMReport.msgNbOfPatientsMetGuideline", TextArgs.of(param));
                 MiscUtils.getLogger().debug(msg);
                 metGLPercentageMsg.add(msg);
             } else {
@@ -338,7 +339,7 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
                     metGLPercentage = Math.round((nbMetGL / nbGeneral) * 100);
                 }
                 String[] param = {startDate, endDate, measurementType, "", guideline, "(" + nbMetGL + "/" + nbGeneral + ") " + Double.toString(metGLPercentage)};
-                String msg = getText("oscarReport.CDMReport.msgNbOfPatientsIs", param);
+                String msg = getText("oscarReport.CDMReport.msgNbOfPatientsIs", TextArgs.of(param));
                 MiscUtils.getLogger().debug(msg);
                 metGLPercentageMsg.add(msg);
             }

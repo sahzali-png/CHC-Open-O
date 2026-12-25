@@ -23,6 +23,7 @@
 
 package ca.openosp.openo.PMmodule.web.admin;
 
+import ca.openosp.openo.utility.TextArgs;
 import ca.openosp.openo.managers.SecurityInfoManager;
 
 import java.util.ArrayList;
@@ -260,7 +261,7 @@ public class FacilityManager2Action extends ActionSupport {
                 loggedInInfo.setCurrentFacility(facility);
             }
 
-            addActionMessage(getText("facility.saved", facility.getName()));
+            addActionMessage(getText("facility.saved", TextArgs.of(facility.getName())));
 
             request.setAttribute("id", facility.getId());
 
@@ -268,7 +269,7 @@ public class FacilityManager2Action extends ActionSupport {
 
             return list();
         } catch (Exception e) {
-            addActionMessage(getText("duplicateKey", "The name " + facility.getName()));
+            addActionMessage(getText("duplicateKey", TextArgs.of("The name " + facility.getName())));
             return FORWARD_EDIT;
         }
     }

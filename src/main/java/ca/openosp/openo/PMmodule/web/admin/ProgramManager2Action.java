@@ -23,6 +23,7 @@
 
 package ca.openosp.openo.PMmodule.web.admin;
 
+import ca.openosp.openo.utility.TextArgs;
 import ca.openosp.openo.managers.SecurityInfoManager;
 
 import java.io.IOException;
@@ -483,7 +484,7 @@ public class ProgramManager2Action extends ActionSupport {
         pp.setRoleId(provider.getRoleId());
 
         programManager.saveProgramProvider(pp);
-        addActionMessage(getText("program.saved", program.getName()));
+        addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
 
         LogAction.log("write", "edit program - assign role", String.valueOf(program.getId()), request);
         this.setProvider(new ProgramProvider());
@@ -506,7 +507,7 @@ public class ProgramManager2Action extends ActionSupport {
         }
 
         programManager.saveProgramProvider(pp);
-        addActionMessage(getText("program.saved", program.getName()));
+        addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
 
         LogAction.log("write", "edit program - assign team", String.valueOf(program.getId()), request);
         this.setProvider(new ProgramProvider());
@@ -525,7 +526,7 @@ public class ProgramManager2Action extends ActionSupport {
         ad.setTeamId(admission.getTeamId());
 
         admissionManager.saveAdmission(ad);
-        addActionMessage(getText("program.saved", program.getName()));
+        addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
 
         LogAction.log("write", "edit program - assign client to team", String.valueOf(program.getId()), request);
 
@@ -547,26 +548,26 @@ public class ProgramManager2Action extends ActionSupport {
          */
         Program program = programManager.getProgram(id);
         if (program == null) {
-            addActionMessage(getText("program.missing", name));
+            addActionMessage(getText("program.missing", TextArgs.of(name)));
             return list();
         }
 
         int numAdmissions = admissionManager.getCurrentAdmissionsByProgramId(id).size();
         if (numAdmissions > 0) {
-            addActionMessage(getText("program.delete.admission", name, String.valueOf(numAdmissions)));
+            addActionMessage(getText("program.delete.admission", new String[]{name, String.valueOf(numAdmissions)}));
             return list();
         }
 
         int numQueue = programQueueManager.getActiveProgramQueuesByProgramId(Long.valueOf(id)).size();
         if (numQueue > 0) {
-            addActionMessage(getText("program.delete.queue", name, String.valueOf(numQueue)));
+            addActionMessage(getText("program.delete.queue", new String[]{name, String.valueOf(numQueue)}));
             return list();
         }
 
         programManager.removeProgram(id);
         programManager.deleteProgramProviderByProgramId(Long.valueOf(id));
 
-        addActionMessage(getText("program.deleted", name));
+        addActionMessage(getText("program.deleted", TextArgs.of(name)));
 
         LogAction.log("write", "delete program", String.valueOf(program.getId()), request);
 
@@ -578,7 +579,7 @@ public class ProgramManager2Action extends ActionSupport {
         ProgramAccess access = this.getAccess();
 
         programManager.deleteProgramAccess(String.valueOf(access.getId()));
-        addActionMessage(getText("program.saved", program.getName()));
+        addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
 
         LogAction.log("write", "edit program - delete access", String.valueOf(program.getId()), request);
 
@@ -595,7 +596,7 @@ public class ProgramManager2Action extends ActionSupport {
         ProgramFunctionalUser function = this.getFunction();
 
         programManager.deleteFunctionalUser(String.valueOf(function.getId()));
-        addActionMessage(getText("program.saved", program.getName()));
+        addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
         LogAction.log("write", "edit program - delete function user", String.valueOf(program.getId()), request);
 
         this.setEditAttributes(request, String.valueOf(program.getId()));
@@ -609,7 +610,7 @@ public class ProgramManager2Action extends ActionSupport {
 
         if (pp.getId() != null && pp.getId() >= 0) {
             programManager.deleteProgramProvider(String.valueOf(pp.getId()));
-            addActionMessage(getText("program.saved", program.getName()));
+            addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
 
             LogAction.log("write", "edit program - delete providers", String.valueOf(program.getId()), request);
         }
@@ -624,13 +625,13 @@ public class ProgramManager2Action extends ActionSupport {
         ProgramTeam team = this.getTeam();
 
         if (programManager.getAllProvidersInTeam(program.getId(), team.getId()).size() > 0 || programManager.getAllClientsInTeam(program.getId(), team.getId()).size() > 0) {
-            addActionMessage(getText("program.team.not_empty", program.getName()));
+            addActionMessage(getText("program.team.not_empty", TextArgs.of(program.getName())));
             this.setEditAttributes(request, String.valueOf(program.getId()));
             return edit();
         }
 
         programManager.deleteProgramTeam(String.valueOf(team.getId()));
-        addActionMessage(getText("program.saved", program.getName()));
+        addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
 
         this.setEditAttributes(request, String.valueOf(program.getId()));
         this.setFunction(new ProgramFunctionalUser());
@@ -774,7 +775,7 @@ public class ProgramManager2Action extends ActionSupport {
 
             programManager.saveProgramProvider(pp);
         }
-        addActionMessage(getText("program.saved", program.getName()));
+        addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
 
         LogAction.log("write", "edit program - assign team (removal)", String.valueOf(program.getId()), request);
         this.setProvider(new ProgramProvider());
@@ -789,7 +790,7 @@ public class ProgramManager2Action extends ActionSupport {
         Program realProgram = programManager.getProgram(program.getId());
 
         if (program.getMaxAllowed() < program.getNumOfMembers()) {
-            addActionMessage(getText("program.max_too_small", program.getName()));
+            addActionMessage(getText("program.max_too_small", TextArgs.of(program.getName())));
             setEditAttributes(request, String.valueOf(program.getId()));
 
             return edit();
@@ -798,7 +799,7 @@ public class ProgramManager2Action extends ActionSupport {
         Integer maxRestrictionDays = program.getMaximumServiceRestrictionDays();
         int defaultRestrictionDays = program.getDefaultServiceRestrictionDays();
         if (maxRestrictionDays != null && maxRestrictionDays != 0 && defaultRestrictionDays > maxRestrictionDays) {
-            addActionMessage(getText("program.default_restriction_exceeds_maximum", defaultRestrictionDays+"", ""+maxRestrictionDays));
+            addActionMessage(getText("program.default_restriction_exceeds_maximum", new String[]{defaultRestrictionDays + "", "" + maxRestrictionDays}));
             setEditAttributes(request, String.valueOf(program.getId()));
 
             return edit();
@@ -823,7 +824,7 @@ public class ProgramManager2Action extends ActionSupport {
         programSignature.setUpdateDate(now);
         programManager.saveProgramSignature(programSignature);
 
-        addActionMessage(getText("program.saved", program.getName()));
+        addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
         LogAction.log("write", "edit program", String.valueOf(program.getId()), request);
 
         setEditAttributes(request, String.valueOf(program.getId()));
@@ -871,13 +872,13 @@ public class ProgramManager2Action extends ActionSupport {
                 // Admission ad = admissionManager.getAdmission(Long.valueOf(request.getParameter("id")));
                 List admissions = admissionManager.getCurrentAdmissionsByProgramId(String.valueOf(program.getId()));
                 if (admissions.size() > 0) {
-                    addActionMessage(getText("program.client_in_the_program", program.getName()));
+                    addActionMessage(getText("program.client_in_the_program", TextArgs.of(program.getName())));
                     setEditAttributes(request, String.valueOf(program.getId()));
                     return "edit";
                 }
                 int numQueue = programQueueManager.getActiveProgramQueuesByProgramId((long) program.getId()).size();
                 if (numQueue > 0) {
-                    addActionMessage(getText("program.client_in_the_queue", program.getName(), String.valueOf(numQueue)));
+                    addActionMessage(getText("program.client_in_the_queue", new String[]{program.getName(), String.valueOf(numQueue)}));
                     setEditAttributes(request, String.valueOf(program.getId()));
                     return "edit";
                 }
@@ -891,7 +892,7 @@ public class ProgramManager2Action extends ActionSupport {
         }
 
         saveProgram(request, program);
-        addActionMessage(getText("program.saved", program.getName()));
+        addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
 
         ProgramAccessCache.setAccessMap(program.getId());
 
@@ -1227,7 +1228,7 @@ public class ProgramManager2Action extends ActionSupport {
         access.setProgramId(program.getId().longValue());
 
         if (programManager.getProgramAccess(String.valueOf(access.getProgramId()), access.getAccessTypeId()) != null) {
-            addActionMessage(getText("program.duplicate_access", program.getName()));
+            addActionMessage(getText("program.duplicate_access", TextArgs.of(program.getName())));
             this.setAccess(new ProgramAccess());
             setEditAttributes(request, String.valueOf(program.getId()));
             return "edit";
@@ -1247,7 +1248,7 @@ public class ProgramManager2Action extends ActionSupport {
         programManager.saveProgramAccess(access);
 
         LogAction.log("write", "access", String.valueOf(program.getId()), request);
-        addActionMessage(getText("program.saved", program.getName()));
+        addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
         this.setAccess(new ProgramAccess());
         setEditAttributes(request, String.valueOf(program.getId()));
 
@@ -1264,13 +1265,13 @@ public class ProgramManager2Action extends ActionSupport {
         Long pid = programManager.getFunctionalUserByUserType(program.getId().longValue(), function.getUserTypeId());
 
         if (pid != null && function.getId().longValue() != pid.longValue()) {
-            addActionMessage(getText("program_function.duplicate", program.getName()));
+            addActionMessage(getText("program_function.duplicate", TextArgs.of(program.getName())));
             this.setFunction(new ProgramFunctionalUser());
             setEditAttributes(request, String.valueOf(program.getId()));
             return "edit";
         }
         programManager.saveFunctionalUser(function);
-        addActionMessage(getText("program.saved", program.getName()));
+        addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
 
         LogAction.log("write", "edit program - save function user", String.valueOf(program.getId()), request);
 
@@ -1294,7 +1295,7 @@ public class ProgramManager2Action extends ActionSupport {
         }
 
         programManager.saveProgramProvider(provider);
-        addActionMessage(getText("program.saved", program.getName()));
+        addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
 
         LogAction.log("write", "edit program - save providers", String.valueOf(program.getId()), request);
         this.setProvider(new ProgramProvider());
@@ -1310,7 +1311,7 @@ public class ProgramManager2Action extends ActionSupport {
         team.setProgramId(program.getId());
 
         if (programManager.teamNameExists(program.getId(), team.getName())) {
-            addActionMessage(getText("program_team.duplicate", team.getName()));
+            addActionMessage(getText("program_team.duplicate", TextArgs.of(team.getName())));
             this.setTeam(new ProgramTeam());
             setEditAttributes(request, String.valueOf(program.getId()));
             return "edit";
@@ -1319,7 +1320,7 @@ public class ProgramManager2Action extends ActionSupport {
         programManager.saveProgramTeam(team);
 
         LogAction.log("write", "edit program - save team", String.valueOf(program.getId()), request);
-        addActionMessage(getText("program.saved", program.getName()));
+        addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
         this.setTeam(new ProgramTeam());
         setEditAttributes(request, String.valueOf(program.getId()));
 
@@ -1445,14 +1446,14 @@ public class ProgramManager2Action extends ActionSupport {
         ProgramClientStatus status = this.getClient_status();
 
         if (programManager.getAllClientsInStatus(program.getId(), status.getId()).size() > 0) {
-            addActionMessage(getText("program.status.not_empty", program.getName()));
+            addActionMessage(getText("program.status.not_empty", TextArgs.of(program.getName())));
 
             this.setEditAttributes(request, String.valueOf(program.getId()));
             return edit();
         }
 
         programManager.deleteProgramClientStatus(String.valueOf(status.getId()));
-        addActionMessage(getText("program.saved", program.getName()));
+        addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
 
         this.setEditAttributes(request, String.valueOf(program.getId()));
         this.setFunction(new ProgramFunctionalUser());
@@ -1484,7 +1485,7 @@ public class ProgramManager2Action extends ActionSupport {
         status.setProgramId(program.getId());
 
         if (programManager.clientStatusNameExists(program.getId(), status.getName())) {
-            addActionMessage(getText("program_status.duplicate", status.getName()));
+            addActionMessage(getText("program_status.duplicate", TextArgs.of(status.getName())));
             this.setClient_status(new ProgramClientStatus());
             setEditAttributes(request, String.valueOf(program.getId()));
             return "edit";
@@ -1494,7 +1495,7 @@ public class ProgramManager2Action extends ActionSupport {
 
         LogAction.log("write", "edit program - save status", String.valueOf(program.getId()), request);
 
-        addActionMessage(getText("program.saved", program.getName()));
+        addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
         this.setClient_status(new ProgramClientStatus());
         setEditAttributes(request, String.valueOf(program.getId()));
 
@@ -1510,7 +1511,7 @@ public class ProgramManager2Action extends ActionSupport {
         ad.setClientStatusId(admission.getClientStatusId());
 
         admissionManager.saveAdmission(ad);
-        addActionMessage(getText("program.saved", program.getName()));
+        addActionMessage(getText("program.saved", TextArgs.of(program.getName())));
 
         LogAction.log("write", "edit program - assign client to status", String.valueOf(program.getId()), request);
 

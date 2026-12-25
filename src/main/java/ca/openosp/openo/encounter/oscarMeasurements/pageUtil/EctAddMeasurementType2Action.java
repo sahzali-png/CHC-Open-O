@@ -26,6 +26,7 @@
 
 package ca.openosp.openo.encounter.oscarMeasurements.pageUtil;
 
+import ca.openosp.openo.utility.TextArgs;
 import java.io.IOException;
 import java.util.LinkedList;
 import java.util.List;
@@ -105,7 +106,7 @@ public class EctAddMeasurementType2Action extends ActionSupport {
 
         String errorField = "The type " + type;
         if (!validate.matchRegExp(regExp, type)) {
-            addActionError(getText("errors.invalid", errorField));
+            addActionError(getText("errors.invalid", TextArgs.of(errorField)));
             isValid = false;
         }
         if (!validate.maxLength(50, type)) {
@@ -115,7 +116,7 @@ public class EctAddMeasurementType2Action extends ActionSupport {
 
         errorField = "The type description " + typeDesc;
         if (!validate.matchRegExp(regExp, typeDesc)) {
-            addActionError(getText("errors.invalid", errorField));
+            addActionError(getText("errors.invalid", TextArgs.of(errorField)));
             isValid = false;
         }
         if (!validate.maxLength(255, type)) {
@@ -125,7 +126,7 @@ public class EctAddMeasurementType2Action extends ActionSupport {
 
         errorField = "The display name " + typeDisplayName;
         if (!validate.matchRegExp(regExp, typeDisplayName)) {
-            addActionError(getText("errors.invalid", errorField));
+            addActionError(getText("errors.invalid", TextArgs.of(errorField)));
             isValid = false;
         }
         if (!validate.maxLength(255, type)) {
@@ -135,7 +136,7 @@ public class EctAddMeasurementType2Action extends ActionSupport {
 
         errorField = "The measuring instruction " + measuringInstrc;
         if (!validate.matchRegExp(regExp, measuringInstrc)) {
-            addActionError(getText("errors.invalid", errorField));
+            addActionError(getText("errors.invalid", TextArgs.of(errorField)));
             isValid = false;
         }
         if (!validate.maxLength(255, type)) {
