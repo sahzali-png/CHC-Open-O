@@ -26,7 +26,7 @@
                 Fix: Redefine defaultStack locally, removing the "fileUpload" ref entirely and keeping
                 only "actionFileUpload". The interceptor name remap above is retained as a safety net
                 in case any action config explicitly references "fileUpload" by name.
-                This stack mirrors struts-default.xml from Struts 6.8.0 — must be reviewed on upgrade.
+                This stack mirrors struts-default.xml from Struts 6.8.0 through 6.13.0 (re-checked 2026-12, identical) — must be reviewed on upgrade.
 
                 Additional mitigation: all 30 upload actions implement UploadedFilesAware, old File
                 setters are removed, and PathValidationUtils.toFile() centralizes extraction.

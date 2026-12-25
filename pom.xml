@@ -27,20 +27,20 @@
         <!-- SonarCloud -->
         <sonar.organization>openo-beta1</sonar.organization>
         <!-- Log4j Version -->
-        <log4j2.version>2.25.3</log4j2.version>
+        <log4j2.version>2.25.5</log4j2.version>
         <!-- Slf4j Version -->
         <slf4j.version>2.0.17</slf4j.version>
         <!-- Hapi Fhir Version -->
         <hapifhir.version>6.10.5</hapifhir.version>
         <!-- HL7 FHIR Core Version (org.hl7.fhir.core transitive overrides for CVE fix) -->
-        <hl7.fhir.core.version>6.4.0</hl7.fhir.core.version>
+        <hl7.fhir.core.version>6.9.10</hl7.fhir.core.version>
         <hapi.structures.version>2.3</hapi.structures.version>
         <!-- Apache CXF Version -->
-        <cxf.version>3.6.9</cxf.version>
+        <cxf.version>3.6.12</cxf.version>
         <!-- Netty Version (for transitive dependency security fixes) -->
-        <netty.version>4.1.129.Final</netty.version>
+        <netty.version>4.1.137.Final</netty.version>
         <!-- Jackson Version -->
-        <jackson.version>2.21.1</jackson.version>
+        <jackson.version>2.21.7</jackson.version>
         <struts.devMode>false</struts.devMode>
         <!-- Test properties -->
         <skipModernTests>false</skipModernTests>
@@ -204,6 +204,85 @@
                 <groupId>jakarta.persistence</groupId>
                 <artifactId>jakarta.persistence-api</artifactId>
                 <version>2.2.3</version>
+            </dependency>
+            <!-- CHC security review (2026-12): pin transitive libraries to releases that fix published CVEs.
+                 See the "OpenO security review (December 2026)" doc for the CVE list. -->
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>ca.uhn.hapi.fhir</groupId>
+                <artifactId>org.hl7.fhir.r4</artifactId>
+                <version>${hl7.fhir.core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk18on</artifactId>
+                <version>1.85</version>
+            </dependency>
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcutil-jdk18on</artifactId>
+                <version>1.85</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.httpcomponents.client5</groupId>
+                <artifactId>httpclient5</artifactId>
+                <version>5.6.4</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.httpcomponents.core5</groupId>
+                <artifactId>httpcore5</artifactId>
+                <version>5.4.3</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.httpcomponents.core5</groupId>
+                <artifactId>httpcore5-h2</artifactId>
+                <version>5.4.3</version>
+            </dependency>
+            <dependency>
+                <groupId>org.freemarker</groupId>
+                <artifactId>freemarker</artifactId>
+                <version>2.3.35</version>
+            </dependency>
+            <dependency>
+                <groupId>xalan</groupId>
+                <artifactId>xalan</artifactId>
+                <version>2.7.3</version>
+            </dependency>
+            <dependency>
+                <groupId>xalan</groupId>
+                <artifactId>serializer</artifactId>
+                <version>2.7.3</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.neethi</groupId>
+                <artifactId>neethi</artifactId>
+                <version>3.2.2</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nimbusds</groupId>
+                <artifactId>nimbus-jose-jwt</artifactId>
+                <version>9.37.4</version>
+            </dependency>
+            <!-- OpenTelemetry API arrives with org.hl7.fhir.utilities 6.9.x; 1.67.0 fixes CVE-2026-118259 and CVE-2026-45292 -->
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-bom</artifactId>
+                <version>1.67.0</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.security</groupId>
+                <artifactId>spring-security-bom</artifactId>
+                <version>6.5.11</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
             <dependency>
                 <groupId>io.projectreactor</groupId>
@@ -542,14 +621,14 @@
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-crypto</artifactId>
-            <version>6.3.9</version>
+            <version>6.5.11</version>
         </dependency>
 
         <!-- Source: https://mvnrepository.com/artifact/org.springframework.security/spring-security-oauth2-client -->
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-oauth2-client</artifactId>
-            <version>6.3.9</version>
+            <version>6.5.11</version>
             <scope>compile</scope>
         </dependency>
 
@@ -642,6 +721,13 @@
             <groupId>org.glassfish.web</groupId>
             <artifactId>javax.servlet.jsp.jstl</artifactId>
             <version>1.2.5</version>
+        </dependency>
+        <!-- CHC security review: xalan 2.7.3 (CVE-2022-34169 fix, pinned in dependencyManagement) no longer
+             declares its serializer jar, which JSTL's XML tags need at runtime. -->
+        <dependency>
+            <groupId>xalan</groupId>
+            <artifactId>serializer</artifactId>
+            <version>2.7.3</version>
         </dependency>
 
         <!-- XMLBeans for AR2005 and CKD - using existing 3.1.0 version below -->
@@ -900,7 +986,7 @@
         <dependency>
             <groupId>org.jsoup</groupId>
             <artifactId>jsoup</artifactId>
-            <version>1.17.2</version>
+            <version>1.23.2</version>
         </dependency>
 
         <!-- janino - CRITICAL: Must stay on version 2.x -->
@@ -932,7 +1018,7 @@
         <dependency>
             <groupId>org.bouncycastle</groupId>
             <artifactId>bcpkix-jdk18on</artifactId>
-            <version>1.79</version>
+            <version>1.85</version>
         </dependency>
 
         <!-- AXIS2 (for OLIS) -->
@@ -1051,6 +1137,35 @@
                 <exclusion>
                     <groupId>org.apache.geronimo.specs</groupId>
                     <artifactId>geronimo-servlet_3.0_spec</artifactId>
+                </exclusion>
+                <!-- CHC security review: unused CXF module with unfixed CVEs on the 3.6 line (or pulls ActiveMQ) -->
+                <exclusion>
+                    <groupId>org.apache.cxf</groupId>
+                    <artifactId>cxf-rt-rs-security-oauth2</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.cxf</groupId>
+                    <artifactId>cxf-rt-rs-security-oauth2-saml</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.cxf</groupId>
+                    <artifactId>cxf-rt-rs-security-jose-jaxrs</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.cxf</groupId>
+                    <artifactId>cxf-rt-ws-transfer</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.cxf.services.wsn</groupId>
+                    <artifactId>cxf-services-wsn-core</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.cxf.services.wsn</groupId>
+                    <artifactId>cxf-services-wsn-api</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.cxf</groupId>
+                    <artifactId>cxf-testutils</artifactId>
                 </exclusion>
                 <exclusion>
                     <groupId>org.apache.cxf.services.ws-discovery</groupId>
@@ -1374,7 +1489,7 @@
         <dependency>
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
-            <version>3.24.2</version>
+            <version>3.27.7</version>
             <scope>test</scope>
         </dependency>
 
@@ -1413,7 +1528,7 @@
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
-            <version>33.4.8-jre</version>
+            <version>33.7.2-jre</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.xhtmlrenderer/flying-saucer-pdf -->
@@ -1524,12 +1639,12 @@
         <dependency>
             <groupId>org.apache.struts</groupId>
             <artifactId>struts2-core</artifactId>
-            <version>6.8.0</version>
+            <version>6.13.0</version>
         </dependency>
         <dependency>
             <groupId>org.apache.struts</groupId>
             <artifactId>struts2-spring-plugin</artifactId>
-            <version>6.8.0</version>
+            <version>6.13.0</version>
         </dependency>
         <!-- Required for Struts 6.x caching -->
         <dependency>
