@@ -138,8 +138,8 @@ refuses patients marked "no access" for the user on `_demographic$<id>` or `_eCh
 | `ClientManager2Action` (CAISI) | Every client the request names: the `id`, `clientId`, `headClientId` and `dependentClientId` parameters, the submitted admission, referral and restriction fields, the clients of any referral, admission or restriction looked up by id (including a submitted referral or restriction that carries an id), and every dependent of those clients. |
 | `ProgramManagerView2Action` (CAISI) | Admit and override: the queue entry must belong to the submitted program and client. Admit, override, reject, team, status and batch discharge: the user must be on the staff of the program (or hold `_admin` write), and the client and their dependents must be accessible. Batch community discharge: the target must be a community program. Remote-queue removal: the referral must be queued on the Integrator for a program the user staffs. Any other write method is refused. |
 
-Not changed: batch community discharge still creates the new community admission directly rather than through
-the admission service, so service restrictions on the community program are not applied to it.
+Batch community discharge now applies the same service-restriction rule as a normal admission: a client with an
+active restriction on the target program is skipped with a message, before being discharged.
 
 **Before deploying:** CAISI program staff are now checked against the program's staff list (Program >
 Staff). A case manager who could change a program's clients without being on its staff list will be

@@ -685,6 +685,13 @@ public class ProgramManagerView2Action extends ActionSupport {
                         message += "Program Full. Cannot admit " + admission.getClient().getFormattedName() + "\n";
                         continue;
                     }
+                    // Same rule as a normal admission: a client with a service restriction on the target program
+                    // is not admitted. Checked before the discharge, so the client is not left without a program.
+                    if (clientRestrictionManager.checkClientRestriction(programToAdmit.getId(), admission.getClientId(), new Date()) != null) {
+                        message += "Service restriction in place. Cannot admit " + admission.getClient().getFormattedName()
+                                + " to " + programToAdmit.getName() + "\n";
+                        continue;
+                    }
                 }
                 admission.setDischargeDate(new Date());
                 admission.setDischargeNotes("Batch discharge");
