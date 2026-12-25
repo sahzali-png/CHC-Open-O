@@ -19,8 +19,8 @@ public class MdsZRGDaoImpl extends AbstractDaoImpl<MdsZRG> implements MdsZRGDao 
 
     @Override
     public List<Object[]> findById(Integer id) {
-        String sql = "SELECT zrg.reportGroupDesc, zrg.reportGroupId, count(zrg.reportGroupID), zrg.reportGroupHeading, zrg.reportSequence " +
-                "FROM MdsZRG zrg where zrg.id = :id group by zrg.reportGroupDesc, zrg.reportGroupID " +
+        String sql = "SELECT zrg.reportGroupsDesc, zrg.reportGroupId, count(zrg.reportGroupId), zrg.reportGroupHeading, zrg.reportSequence " +
+                "FROM MdsZRG zrg where zrg.id = :id group by zrg.reportGroupsDesc, zrg.reportGroupId " +
                 "ORDER BY zrg.reportSequence";
         Query query = entityManager.createQuery(sql);
         query.setParameter("id", id);

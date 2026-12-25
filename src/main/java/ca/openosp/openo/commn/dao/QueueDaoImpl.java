@@ -79,8 +79,9 @@ public class QueueDaoImpl extends AbstractDaoImpl<Queue> implements QueueDao {
 
     @Override
     public String getQueueid(String name) {
-        String q = "select q from Queue q where q.name=" + name;
-        Query query = entityManager.createQuery(q);
+        // Bound as a parameter: the name used to be concatenated into the query text
+        Query query = entityManager.createQuery("select q from Queue q where q.name = ?1");
+        query.setParameter(1, name);
         try {
             Queue result = (Queue) query.getSingleResult();
             return result.getId().toString();

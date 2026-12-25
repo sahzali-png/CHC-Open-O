@@ -47,7 +47,7 @@
 <%@ page import="ca.openosp.openo.form.FrmRourke2009Record" %>
 <%@ page import="ca.openosp.openo.form.data.FrmData" %>
 <%@ page import="org.owasp.encoder.Encode" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 <%
     String formClass = "Rourke2009";
     LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);

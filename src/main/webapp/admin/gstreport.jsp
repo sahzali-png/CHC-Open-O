@@ -25,7 +25,7 @@
 <%@ page import="ca.openosp.openo.billings.ca.on.administration.GstReport" %>
 <%@ page import="ca.openosp.openo.util.DateUtils" %>
 <%@ page import="org.owasp.encoder.Encode" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 
 <%@ taglib uri="/WEB-INF/security.tld" prefix="security" %>

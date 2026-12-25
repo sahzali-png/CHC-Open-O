@@ -96,9 +96,11 @@ public class DiagnosticCodeDaoImpl extends AbstractDaoImpl<DiagnosticCode> imple
 
 
     public List<DiagnosticCode> findByRegionAndType(String billRegion, String serviceType) {
-        Query query = entityManager.createQuery("FROM DiagnosticCode d, CtlDiagCode c " +
-                "WHERE d.id = c.diagnosticCode " +
-                "AND d.region = ?1" +
+        // Selects the codes only (callers read DiagnosticCode objects) and joins on the code. The old query
+        // joined d.id to the code text and returned [DiagnosticCode, CtlDiagCode] pairs, so it never matched.
+        Query query = entityManager.createQuery("SELECT d FROM DiagnosticCode d, CtlDiagCode c " +
+                "WHERE d.diagnosticCode = c.diagnosticCode " +
+                "AND d.region = ?1 " +
                 "AND c.serviceType = ?2");
         query.setParameter(1, billRegion);
         query.setParameter(2, serviceType);
@@ -106,9 +108,9 @@ public class DiagnosticCodeDaoImpl extends AbstractDaoImpl<DiagnosticCode> imple
     }
 
     public List<Object[]> findDiagnosictsAndCtlDiagCodesByServiceType(String serviceType) {
-        String sql = "FROM DiagnosticCode d, CtlDiagCode c " +
+        String sql = "SELECT d, c FROM DiagnosticCode d, CtlDiagCode c " +
                 "WHERE c.diagnosticCode = d.diagnosticCode " +
-                "AND c.serviceType = ?1" +
+                "AND c.serviceType = ?1 " +
                 "ORDER BY d.description";
 
         Query query = entityManager.createQuery(sql);

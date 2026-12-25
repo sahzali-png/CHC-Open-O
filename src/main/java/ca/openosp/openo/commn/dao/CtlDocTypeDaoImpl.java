@@ -21,7 +21,7 @@ public class CtlDocTypeDaoImpl extends AbstractDaoImpl<CtlDocType> implements Ct
 
     public void changeDocType(String docType, String module, String status) {
         List<String> modules = EDocUtil.getModulesForQuery(module);
-        String sql = "UPDATE CtlDocType SET status =?1 WHERE module in (?2) AND doctype =?3";
+        String sql = "UPDATE CtlDocType SET status =?1 WHERE module in (?2) AND docType =?3";
         Query query = entityManager.createQuery(sql);
         query.setParameter(1, status);
         query.setParameter(2, modules);

@@ -194,7 +194,7 @@ public class BillingmasterDAO {
 
 
     public List<Object[]> findByStatus(String status) {
-        Query query = entityManager.createQuery("FROM Billing b, Billingmaster bm " +
+        Query query = entityManager.createQuery("SELECT b, bm FROM Billing b, Billingmaster bm " +
                 "WHERE b.id = bm.billingNo " +
                 "AND bm.billingstatus = :st");
         query.setParameter("st", status);
@@ -291,18 +291,19 @@ public class BillingmasterDAO {
         String sql = "FROM Billingmaster bm " +
                 "WHERE bm.demographicNo = :demoNo " +
                 "AND bm.billingCode = :billingCode " +
-                "AND YEAR(bm.serviceDate) = YEAR(:date) " +
+                "AND substring(bm.serviceDate, 1, 4) = :year " +
                 "AND bm.billingstatus != 'D'";
 
         Query query = entityManager.createQuery(sql);
         query.setParameter("demoNo", demoNo);
-        query.setParameter("date", date);
+        // service_date is stored as text (yyyyMMdd), so compare its first four characters with the year
+        query.setParameter("year", new java.text.SimpleDateFormat("yyyy").format(date));
         query.setParameter("billingCode", billingCode);
         return query.getResultList();
     }
 
     public List<Object[]> getRecentReferralDoctors(Integer demographicNo) {
-        Query query = entityManager.createQuery("SELECT referralNo1, referralNo2 FROM Billingmaster WHERE demographic_no = ?1 AND (referralNo1!='' OR referralNo2!='') ORDER BY billingmasterNo DESC");
+        Query query = entityManager.createQuery("SELECT referralNo1, referralNo2 FROM Billingmaster WHERE demographicNo = ?1 AND (referralNo1!='' OR referralNo2!='') ORDER BY billingmasterNo DESC");
         query.setParameter(1, demographicNo);
         return query.setMaxResults(3).getResultList();
     }

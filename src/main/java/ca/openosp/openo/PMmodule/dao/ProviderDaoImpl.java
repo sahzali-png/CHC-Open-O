@@ -572,12 +572,12 @@ public class ProviderDaoImpl extends HibernateDaoSupport implements ProviderDao 
     @Override
     public List<Provider> getProvidersWithNonEmptyOhip() {
         return (List<Provider>) getHibernateTemplate()
-                .find("FROM Provider WHERE ohip_no != '' order by last_name, first_name");
+                .find("FROM Provider p WHERE p.OhipNo != '' order by p.LastName, p.FirstName");
     }
 
     @Override
     public List<Provider> getCurrentTeamProviders(String providerNo) {
-        String hql = "SELECT p FROM Provider p WHERE p.Status='1' and p.OhipNo != '' AND (p.ProviderNo=?0 or team=(SELECT p2.Team FROM Provider p2 where p2.ProviderNo=?1)) ORDER BY p.LastName, p.FirstName";
+        String hql = "SELECT p FROM Provider p WHERE p.Status='1' and p.OhipNo != '' AND (p.ProviderNo=?0 or p.Team=(SELECT p2.Team FROM Provider p2 where p2.ProviderNo=?1)) ORDER BY p.LastName, p.FirstName";
 
         return (List<Provider>) this.getHibernateTemplate().find(hql, providerNo, providerNo);
     }

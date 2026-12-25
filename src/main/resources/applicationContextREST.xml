@@ -134,9 +134,8 @@
             <bean class="org.apache.cxf.jaxrs.provider.FormEncodingProvider"/>
         </jaxrs:providers>
 
-        <jaxrs:features>
-            <cxf:logging/>
-        </jaxrs:features>
+        <!-- CXF 4 removed <cxf:logging/>. It logged whole request and response bodies (patient data) at INFO;
+             the root logger is at ERROR, so it never wrote anything by default. Left out on purpose. -->
 
         <jaxrs:extensionMappings>
             <entry key="xml"  value="application/xml"/>

@@ -43,7 +43,7 @@ public class Hl7MessageDao extends AbstractDaoImpl<Hl7Message> {
 
     public List<Object[]> findByDemographicAndLabType(Integer demographicNo, String labType) {
         String sql =
-                "FROM Hl7Message m, " + PatientLabRouting.class.getSimpleName() + " patientLabRouting " +
+                "SELECT m, patientLabRouting FROM Hl7Message m, " + PatientLabRouting.class.getSimpleName() + " patientLabRouting " +
                         "WHERE patientLabRouting.labNo = m.id " +
                         "AND patientLabRouting.labType = ?1 " +
                         "AND patientLabRouting.demographicNo = ?2 " +

@@ -51,7 +51,7 @@
 <%@ page import="ca.openosp.openo.commn.dao.ProviderDataDao" %>
 <%@ page import="org.owasp.encoder.Encode" %>
 
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 
 <jsp:useBean id="patientBean" class="ca.openosp.AppointmentMainBean" scope="page"/>

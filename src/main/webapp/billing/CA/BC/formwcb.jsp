@@ -50,8 +50,8 @@
 <%@ page import="ca.openosp.openo.billings.ca.bc.Teleplan.WCBCodes" %>
 <%@ page import="ca.openosp.openo.billings.ca.bc.MSP.WcbHelper" %>
 <%@ page import="org.owasp.encoder.Encode" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
 
 <%@ taglib uri="/WEB-INF/rewrite-tag.tld" prefix="rewrite" %>
 

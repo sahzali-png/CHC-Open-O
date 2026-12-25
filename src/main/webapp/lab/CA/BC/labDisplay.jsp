@@ -41,7 +41,7 @@
 
 <%@ page
         import="java.util.*, ca.openosp.openo.mds.data.*,ca.openosp.openo.lab.ca.bc.PathNet.*,ca.openosp.openo.lab.ca.on.CML.*" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 <%@ taglib uri="/WEB-INF/oscar-tag.tld" prefix="oscar" %>
 <%
 

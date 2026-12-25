@@ -65,7 +65,7 @@ public class ValidationsDaoImpl extends AbstractDaoImpl<Validations> implements 
 
     @SuppressWarnings("unchecked")
     public List<Object[]> findValidationsBy(Integer demo, String type, Integer validationId) {
-        String sql = "FROM Validations v, Measurement m " +
+        String sql = "SELECT v, m FROM Validations v, Measurement m " +
                 "WHERE " +
                 "m.demographicId = ?1 " +
                 "AND m.type = ?2 " +

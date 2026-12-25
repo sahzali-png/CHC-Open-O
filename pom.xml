@@ -694,6 +694,12 @@
                 <artifactId>hibernate-core</artifactId>
                 <version>${hibernate.version}</version>
             </dependency>
+            <dependency>
+                <!-- Hibernate 7 moved persistence.xml class scanning out of hibernate-core; without it no @Entity is found -->
+                <groupId>org.hibernate.orm</groupId>
+                <artifactId>hibernate-scan-jandex</artifactId>
+                <version>${hibernate.version}</version>
+            </dependency>
 
         <!--  pdfbox -->
         <dependency>
@@ -1419,23 +1425,8 @@
         </dependency>
 
 
-      <dependency>
-        <groupId>io.jsonwebtoken</groupId>
-        <artifactId>jjwt-api</artifactId>
-        <version>0.13.0</version>
-      </dependency>
-      <dependency>
-        <groupId>io.jsonwebtoken</groupId>
-        <artifactId>jjwt-impl</artifactId>
-        <version>0.13.0</version>
-        <scope>runtime</scope>
-      </dependency>
-      <dependency>
-        <groupId>io.jsonwebtoken</groupId>
-        <artifactId>jjwt-jackson</artifactId>
-        <version>0.13.0</version>
-        <scope>runtime</scope>
-      </dependency>
+      <!-- jjwt (io.jsonwebtoken) removed 2026-12-25: nothing in OpenO or its libraries uses it, and 0.13.0
+           has an unfixed advisory (GHSA-j78m-9g88-c867, JWE decompression memory exhaustion). -->
         
         <!-- Selenium test dependencies -->
         <!-- Detected as "Unused dependency" but don't remove it, it's using actually -->
@@ -2187,7 +2178,15 @@
                     <plugin>
                         <groupId>io.leonard.maven.plugins</groupId>
                         <artifactId>jspc-maven-plugin</artifactId>
-                        <version>3.0.0</version>
+                        <!-- 5.x compiles jakarta.* JSPs; Jasper pinned to the Tomcat version the app runs on -->
+                        <version>5.0.0</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.apache.tomcat</groupId>
+                                <artifactId>tomcat-jasper</artifactId>
+                                <version>11.0.30</version>
+                            </dependency>
+                        </dependencies>
                         <executions>
                             <execution>
                                 <id>jspc</id>

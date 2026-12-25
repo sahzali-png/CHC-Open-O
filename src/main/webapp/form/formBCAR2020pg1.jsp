@@ -48,7 +48,7 @@
 <%@ page import="ca.openosp.openo.form.FrmRecord" %>
 <%@ page import="ca.openosp.openo.form.FrmBCAR2020Record" %>
 <%@ page import="ca.openosp.openo.form.FrmRecordFactory" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 
 
@@ -175,7 +175,7 @@
     <body bgproperties="fixed">
     <div id="maincontent" class="flex-container">
 
-        <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+        <%@ taglib uri="jakarta.tags.core" prefix="c" %>
 
         <c:if test="${param.warning eq 'history'}">
             <script type="text/javascript">

@@ -120,8 +120,8 @@ review", item 4.
 **B. `java -version` still shows 21.** The container wasn't rebuilt. Use "Dev Containers: Rebuild
 Container", not "Reopen".
 
-**C. Docker can't find `tomcat:9.0.124-jdk25-temurin-noble`.** Check your internet connection to
-Docker Hub. The tag existed on 2026-11-25. If it has been withdrawn, tell the engineer.
+**C. Docker can't find `tomcat:11.0.30-jdk25-temurin-noble`.** Check your internet connection to
+Docker Hub. The tag existed on 2026-12-25. If it has been withdrawn, tell the engineer.
 
 **D. Login works but a screen shows "HTTP Status 500".** Save the log (command in Part 4) and report
 it. That's exactly the kind of problem this test is meant to find.

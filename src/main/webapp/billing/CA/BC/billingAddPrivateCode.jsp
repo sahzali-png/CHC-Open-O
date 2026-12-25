@@ -25,7 +25,7 @@
 
 --%>
 
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 <%@ page import="java.util.*,ca.openosp.openo.billing.ca.bc.pageUtil.*" %>
 <%@ page import="org.owasp.encoder.Encode" %>

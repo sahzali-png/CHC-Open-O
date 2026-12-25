@@ -46,7 +46,7 @@
 %>
 <%@ page import="java.util.*, ca.openosp.*, ca.openosp.openo.util.*"
          errorPage="/errorpage.jsp" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 <%@page import="ca.openosp.openo.commn.dao.AppointmentArchiveDao" %>
 <%@page import="ca.openosp.openo.commn.dao.OscarAppointmentDao" %>

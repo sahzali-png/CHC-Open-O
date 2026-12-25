@@ -278,7 +278,7 @@ public class DemographicDaoImpl extends HibernateDaoSupport implements Applicati
         Iterator iter = results.iterator();
         while (iter.hasNext()) {
             Object[] result = (Object[]) iter.next();
-            if (((BigInteger) result[3]).intValue() == 0) {
+            if (((Number) result[3]).intValue() == 0) {
                 Demographic d = new Demographic();
                 d.setDemographicNo((Integer) result[0]);
                 d.setFirstName((String) result[1]);
@@ -357,11 +357,11 @@ public class DemographicDaoImpl extends HibernateDaoSupport implements Applicati
 
         String[] parts = searchStr.split(",");
         if (searchStr.indexOf(",") != -1 && searchStr.trim().indexOf(",") != (searchStr.trim().length() - 1)) {
-            hql += "last_name like ?0 and first_name like ?1";
+            hql += "d.LastName like ?0 and d.FirstName like ?1";
             params.add(parts[0].trim() + "%");
             params.add(parts[1].trim() + "%");
         } else {
-            hql += "last_name like ?0";
+            hql += "d.LastName like ?0";
             params.add(parts[0].trim() + "%");
         }
 
@@ -2696,7 +2696,7 @@ public class DemographicDaoImpl extends HibernateDaoSupport implements Applicati
                 }
                 MiscUtils.getLogger().warn(key + "=" + val);
             }
-            Integer result = ((BigInteger) sqlQuery.uniqueResult()).intValue();
+            Integer result = ((Number) sqlQuery.uniqueResult()).intValue();
             return result;
         } finally {
             // this.releaseSession(session);

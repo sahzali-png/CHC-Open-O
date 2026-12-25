@@ -43,7 +43,7 @@
         import="ca.openosp.openo.util.*, ca.openosp.openo.form.*, ca.openosp.openo.form.data.*,java.util.*,ca.openosp.openo.prevention.*" %>
 <%@ page
         import="ca.openosp.openo.providers.data.*,ca.openosp.openo.workflow.*,ca.openosp.openo.encounter.oscarMeasurements.bean.*" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 <%@page import="ca.openosp.openo.utility.LoggedInInfo" %>
 
 <%--

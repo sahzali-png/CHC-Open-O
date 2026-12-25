@@ -1,6 +1,6 @@
 <%@ page
         import="ca.openosp.openo.form.*, ca.openosp.openo.form.data.*, java.util.*, ca.openosp.openo.util.*" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 <%@page import="ca.openosp.openo.utility.LoggedInInfo" %>
 <%@ page import="ca.openosp.openo.util.UtilDateUtilities" %>
 <%@ page import="ca.openosp.openo.form.FrmRecord" %>

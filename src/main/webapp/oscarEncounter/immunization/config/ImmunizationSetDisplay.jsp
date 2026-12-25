@@ -28,7 +28,7 @@
 <%@ page import="ca.openosp.openo.encounter.immunization.config.data.EctImmImmunizationSetData" %>
 <%@ page import="ca.openosp.openo.util.UtilXML" %>
 <%@ page import="org.owasp.encoder.Encode" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 
 <%@ taglib uri="/WEB-INF/security.tld" prefix="security" %>

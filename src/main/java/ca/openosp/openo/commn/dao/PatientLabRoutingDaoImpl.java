@@ -121,7 +121,7 @@ public class PatientLabRoutingDaoImpl extends AbstractDaoImpl<PatientLabRouting>
     @SuppressWarnings("unchecked")
     @Override
     public List<Object[]> findTests(Integer demoId, String labType) {
-        String sql = "FROM " + MdsOBX.class.getName() + " x, " + MdsMSH.class.getName() + " m, PatientLabRouting p " +
+        String sql = "SELECT x, m, p FROM " + MdsOBX.class.getName() + " x, " + MdsMSH.class.getName() + " m, PatientLabRouting p " +
                 "WHERE p.demographicNo = ?1 " +
                 "AND m.id = p.labNo " +
                 "AND x.id = m.id " +
@@ -184,7 +184,7 @@ public class PatientLabRoutingDaoImpl extends AbstractDaoImpl<PatientLabRouting>
     @SuppressWarnings("unchecked")
     @Override
     public List<Object[]> findRoutingsAndTests(Integer demoNo, String labType, String testName) {
-        String sql = "FROM PatientLabRouting p, " + LabTestResults.class.getSimpleName() + " ltr, "
+        String sql = "SELECT p, ltr, lpp FROM PatientLabRouting p, " + LabTestResults.class.getSimpleName() + " ltr, "
                 + LabPatientPhysicianInfo.class.getSimpleName() + " lpp WHERE " +
                 "p.labType = ?1 " +
                 "AND p.demographicNo = ?2 " +
@@ -210,7 +210,7 @@ public class PatientLabRoutingDaoImpl extends AbstractDaoImpl<PatientLabRouting>
     @SuppressWarnings("unchecked")
     @Override
     public List<Object[]> findRoutingsAndTests(Integer demoNo, String labType) {
-        String sql = "FROM PatientLabRouting p, LabTestResults ltr, LabPatientPhysicianInfo lpp WHERE " +
+        String sql = "SELECT p, ltr, lpp FROM PatientLabRouting p, LabTestResults ltr, LabPatientPhysicianInfo lpp WHERE " +
                 "p.labType = ?1 " +
                 "AND p.demographicNo = ?2 " +
                 "AND p.labNo = ltr.labPatientPhysicianInfoId " +
@@ -227,7 +227,7 @@ public class PatientLabRoutingDaoImpl extends AbstractDaoImpl<PatientLabRouting>
     @SuppressWarnings("unchecked")
     @Override
     public List<Object[]> findMdsRoutings(Integer demoNo, String testName, String labType) {
-        String sql = "FROM MdsOBX x, MdsMSH m, PatientLabRouting p " +
+        String sql = "SELECT x, m, p FROM MdsOBX x, MdsMSH m, PatientLabRouting p " +
                 "WHERE p.labType = ?1 " +
                 "AND p.demographicNo = ?2 " +
                 "AND x.observationIdentifier like ?3 " +
@@ -245,7 +245,7 @@ public class PatientLabRoutingDaoImpl extends AbstractDaoImpl<PatientLabRouting>
     @SuppressWarnings("unchecked")
     @Override
     public List<Object[]> findHl7InfoForRoutingsAndTests(Integer demoNo, String labType, String testName) {
-        String sql = "FROM PatientLabRouting p, Hl7Msh m, Hl7Pid pi, Hl7Obr r, Hl7Obx x, Hl7Orc c " +
+        String sql = "SELECT p, m, pi, r, x, c FROM PatientLabRouting p, Hl7Msh m, Hl7Pid pi, Hl7Obr r, Hl7Obx x, Hl7Orc c " +
                 "WHERE p.labType = ?1 " +
                 "AND p.demographicNo = ?2 " +
                 "AND x.observationIdentifier like ?3 " +
@@ -265,7 +265,7 @@ public class PatientLabRoutingDaoImpl extends AbstractDaoImpl<PatientLabRouting>
     @SuppressWarnings("unchecked")
     @Override
     public List<Object[]> findRoutingsAndConsultDocsByRequestId(Integer reqId, String docType) {
-        String sql = "FROM PatientLabRouting p, ConsultDocs c " +
+        String sql = "SELECT p, c FROM PatientLabRouting p, ConsultDocs c " +
                 "WHERE p.id = c.documentNo " +
                 "AND c.requestId = ?1 " +
                 "AND c.docType = ?2 " +
@@ -279,7 +279,7 @@ public class PatientLabRoutingDaoImpl extends AbstractDaoImpl<PatientLabRouting>
     @SuppressWarnings("unchecked")
     @Override
     public List<Object[]> findResultsByDemographicAndLabType(Integer demographicNo, String labType) {
-        String sql = "FROM " +
+        String sql = "SELECT p, msh, zrg FROM " +
                 "PatientLabRouting p, " + MdsMSH.class.getName() + " msh, " + MdsZRG.class.getName() + " zrg " +
                 "WHERE p.labNo = msh.id " +
                 "AND p.labNo = zrg.id " +
@@ -293,7 +293,7 @@ public class PatientLabRoutingDaoImpl extends AbstractDaoImpl<PatientLabRouting>
 
     @Override
     public List<Object[]> findRoutingAndPhysicianInfoByTypeAndDemoNo(String labType, Integer demographicNo) {
-        String sql = "FROM PatientLabRouting p , LabPatientPhysicianInfo l " +
+        String sql = "SELECT p, l FROM PatientLabRouting p , LabPatientPhysicianInfo l " +
                 "WHERE p.labType = ?1 " +
                 "AND p.labNo = l.id " +
                 "AND p.demographicNo = ?2";
@@ -305,7 +305,7 @@ public class PatientLabRoutingDaoImpl extends AbstractDaoImpl<PatientLabRouting>
 
     @Override
     public List<Object[]> findRoutingsAndMdsMshByDemoNo(Integer demographicNo) {
-        String sql = "FROM PatientLabRouting p, MdsMSH m " +
+        String sql = "SELECT p, m FROM PatientLabRouting p, MdsMSH m " +
                 "WHERE p.labType = 'MDS' " +
                 "AND p.labNo = m.id " +
                 "AND p.demographicNo = ?1";

@@ -34,7 +34,7 @@
 <%@ page import="ca.openosp.openo.waitinglist.bean.WLWaitingListNameBeanHandler" %>
 <%@ page import="ca.openosp.openo.waitinglist.bean.WLWaitingListNameBean" %>
 <%@ page import="org.owasp.encoder.Encode" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 <html>
     <head>
         <script src="${pageContext.request.contextPath}/js/global.js"></script>

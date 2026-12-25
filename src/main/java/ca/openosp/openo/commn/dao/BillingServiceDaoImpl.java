@@ -292,7 +292,7 @@ public class BillingServiceDaoImpl extends AbstractDaoImpl<BillingService> imple
 
 
     public List<Object[]> findSomethingByBillingId(Integer billingNo) {
-        String sql = "FROM BillingService bs, Wcb w, Billing b " +
+        String sql = "SELECT bs, w, b FROM BillingService bs, Wcb w, Billing b " +
                 "WHERE w.billingNo = b.id " +
                 "AND w.billingNo = ?1 " +
                 "AND w.status = 'O' " +
@@ -348,7 +348,7 @@ public class BillingServiceDaoImpl extends AbstractDaoImpl<BillingService> imple
     }
 
     public List<Object[]> findBillingServiceAndCtlBillingServiceByMagic(String serviceType, String serviceGroup, Date billReferenceDate) {
-        String sql = "FROM BillingService b, CtlBillingService c " +
+        String sql = "SELECT b, c FROM BillingService b, CtlBillingService c " +
                 "WHERE c.serviceCode = b.serviceCode " +
                 "AND c.status='A' " +
                 "AND c.serviceType = ?1" +

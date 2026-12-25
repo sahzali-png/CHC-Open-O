@@ -185,9 +185,8 @@
 		
 	
 
-		<jaxrs:features>
-			<cxf:logging />
-		</jaxrs:features>
+		<!-- CXF 4 removed <cxf:logging/>. It logged whole request and response bodies (patient data) at INFO;
+		     the root logger is at ERROR, so it never wrote anything by default. Left out on purpose. -->
 
 		<jaxrs:serviceBeans>
 			<bean class="ca.openosp.openo.webserv.csrf.CsrfTokenService" autowire="byName" />

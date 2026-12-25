@@ -17,7 +17,7 @@
 ## Core Context
 
 **Domain**: Canadian healthcare EMR system with multi-jurisdictional compliance (BC, ON, generic)
-**Stack**: Java 25 runtime (code compiled to Java 21 bytecode, `<release>21</release>`, because Spring 5.3 cannot read Java 25 class files), Spring 5.3.39, Hibernate 5.x, Maven 3, Tomcat 9.0.124, MariaDB/MySQL
+**Stack**: Java 25 runtime (code still compiled to Java 21 bytecode, `<release>21</release>`), Jakarta EE 11, Spring 7.1, Spring Security 7.2, Hibernate 7.4, Struts 7.5, CXF 4.2, Maven 3, Tomcat 11.0.30, MariaDB/MySQL
 **Regulatory**: HIPAA/PIPEDA compliance REQUIRED - PHI protection is CRITICAL
 
 ## Essential Commands
@@ -250,16 +250,16 @@ private SomeManager someManager = SpringUtils.getBean(SomeManager.class);
 ## Technology Stack Details
 
 ### Core Technologies
-- **Java 25** runtime; source/bytecode level Java 21 until the Spring 6 upgrade (see `docs/chc/JAVA-25-UPGRADE.md`)
-- **Spring Framework 5.3.39**: IoC container, MVC, AOP, Security, transaction management
-- **Hibernate 5.6.15**: ORM framework with custom MySQL dialect (`OscarMySQL5Dialect`)
+- **Java 25** runtime; source/bytecode level still Java 21; Spring 7 can read Java 25 class files, so this can now be raised (see `docs/chc/SPRING-7-MIGRATION.md`)
+- **Spring Framework 7.1.1**: IoC container, MVC, AOP, Security, transaction management
+- **Hibernate 7.4.18**: ORM framework (hbm.xml mappings still read by the legacy binder) with custom MySQL dialect (`OscarMySQL5Dialect`)
 - **Maven 3**: Build management with 200+ healthcare-specific dependencies
-- **Apache Tomcat 9.0.124**: Web application server with debugging enabled
+- **Apache Tomcat 11.0.30**: Web application server (Jakarta EE 11; see `docs/chc/SPRING-7-MIGRATION.md`) with debugging enabled
 - **MariaDB/MySQL**: Database with custom connection tracking (`OscarTrackingBasicDataSource`)
 
 ### Web Technologies
-- **Struts 2.5.33**: Modern actions (2Action pattern) coexisting with legacy Struts 1.x
-- **Apache CXF 3.6.9**: Web services framework for healthcare integrations
+- **Struts 7.5.1**: Modern actions (2Action pattern) coexisting with legacy Struts 1.x
+- **Apache CXF 4.2.5**: Web services framework for healthcare integrations
 - **JSP/JSTL**: View layer with extensive medical form templates
 - **Bootstrap 5.3.0**: Modern UI framework loaded from CDN for responsive design
 - **JavaScript/CSS/jQuery**: Frontend with healthcare-specific UI components

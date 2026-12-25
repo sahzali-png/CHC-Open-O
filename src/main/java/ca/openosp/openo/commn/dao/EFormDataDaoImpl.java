@@ -236,7 +236,7 @@ public class EFormDataDaoImpl extends AbstractDaoImpl<EFormData> implements EFor
     public List<EFormData> findByFormId(Integer formId) {
 
         Query query = entityManager.createQuery(
-                "select x from " + modelClass.getSimpleName() + " x where x.formId = ?1 and x.current = 1");
+                "select x from " + modelClass.getSimpleName() + " x where x.formId = ?1 and x.current = true");
         query.setParameter(1, formId);
 
         @SuppressWarnings("unchecked")
@@ -249,7 +249,7 @@ public class EFormDataDaoImpl extends AbstractDaoImpl<EFormData> implements EFor
     public List<Integer> findDemographicNosByFormId(Integer formId) {
 
         Query query = entityManager.createQuery("select x.demographicId from " + modelClass.getSimpleName()
-                + " x where x.formId = ?1 and x.current = 1");
+                + " x where x.formId = ?1 and x.current = true");
         query.setParameter(1, formId);
 
         @SuppressWarnings("unchecked")
@@ -290,7 +290,7 @@ public class EFormDataDaoImpl extends AbstractDaoImpl<EFormData> implements EFor
     public List<Integer> findAllCurrentFdidByFormId(Integer formId) {
 
         Query query = entityManager.createQuery(
-                "select distinct x.id from " + modelClass.getSimpleName() + " x where x.formId = ?1 and x.current = 1");
+                "select distinct x.id from " + modelClass.getSimpleName() + " x where x.formId = ?1 and x.current = true");
         query.setParameter(1, formId);
 
         @SuppressWarnings("unchecked")
@@ -303,7 +303,7 @@ public class EFormDataDaoImpl extends AbstractDaoImpl<EFormData> implements EFor
     public List<EFormData> findByFormIdProviderNo(List<String> providerNo, Integer formId) {
 
         Query query = entityManager.createQuery("select x from " + modelClass.getSimpleName()
-                + " x where x.formId = ?1 and x.providerNo in (?2) and x.current = 1");
+                + " x where x.formId = ?1 and x.providerNo in (?2) and x.current = true");
         // query.setParameter(1,fid);
         query.setParameter(1, formId);
         query.setParameter(2, providerNo);
@@ -325,7 +325,7 @@ public class EFormDataDaoImpl extends AbstractDaoImpl<EFormData> implements EFor
     @SuppressWarnings("unchecked")
     @Override
     public List<EFormData> findByDemographicIdAndFormName(Integer demographicNo, String formName) {
-        String queryString = "FROM EFormData e WHERE e.demographicId = ?1 AND e.formName LIKE ?2 and status = '1' ORDER BY e.formDate, e.formTime DESC";
+        String queryString = "FROM EFormData e WHERE e.demographicId = ?1 AND e.formName LIKE ?2 and e.current = true ORDER BY e.formDate, e.formTime DESC";
         Query query = entityManager.createQuery(queryString);
         query.setParameter(1, demographicNo);
         query.setParameter(2, formName);
@@ -335,7 +335,7 @@ public class EFormDataDaoImpl extends AbstractDaoImpl<EFormData> implements EFor
     @SuppressWarnings("unchecked")
     @Override
     public List<EFormData> findByDemographicIdAndFormId(Integer demographicNo, Integer fid) {
-        String queryString = "FROM EFormData e WHERE e.demographicId = ?1 AND e.formId = ?2 and status = '1' ORDER BY e.formDate DESC, e.formTime DESC";
+        String queryString = "FROM EFormData e WHERE e.demographicId = ?1 AND e.formId = ?2 and e.current = true ORDER BY e.formDate DESC, e.formTime DESC";
         Query query = entityManager.createQuery(queryString);
         query.setParameter(1, demographicNo);
         query.setParameter(2, fid);
@@ -348,7 +348,7 @@ public class EFormDataDaoImpl extends AbstractDaoImpl<EFormData> implements EFor
             return null;
 
         Query query = entityManager.createQuery("select x from " + modelClass.getSimpleName()
-                + " x where x.current=1 and x.formId in (?1) and x.formDate>=?2 and x.formDate<?3");
+                + " x where x.current=true and x.formId in (?1) and x.formDate>=?2 and x.formDate<?3");
         query.setParameter(1, fids);
         query.setParameter(2, dateStart);
         query.setParameter(3, dateEnd);
@@ -497,7 +497,7 @@ public class EFormDataDaoImpl extends AbstractDaoImpl<EFormData> implements EFor
     @Override
     public Integer getLatestFdid(Integer fid, Integer demographicNo) {
         Query query = entityManager.createQuery("select max(x.id) from " + modelClass.getSimpleName()
-                + " x where x.current=1 and x.formId = ?1 and x.demographicId = ?2");
+                + " x where x.current=true and x.formId = ?1 and x.demographicId = ?2");
         query.setParameter(1, fid);
         query.setParameter(2, demographicNo);
 

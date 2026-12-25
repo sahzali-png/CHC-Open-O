@@ -25,7 +25,7 @@
 
 
 <%@ page import="org.owasp.encoder.Encode" %>
-<%@ taglib uri="https://www.owasp.org/index.php/OWASP_Java_Encoder_Project" prefix="e" %>
+<%@ taglib uri="owasp.encoder.jakarta" prefix="e" %>
 <%
     String topic = request.getParameter("topic");
 %>

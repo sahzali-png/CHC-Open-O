@@ -782,7 +782,7 @@ public class ProgramDaoImpl extends AbstractDaoImpl<Program> implements ProgramD
      */
     @Override
     public List<String> getRecordsAddedAndUpdatedSinceTime(Date date) {
-        String queryStr = "SELECT DISTINCT p.providerNo FROM Provider p WHERE p.lastUpdateDate > ?1";
+        String queryStr = "SELECT DISTINCT p.ProviderNo FROM Provider p WHERE p.lastUpdateDate > ?1";
         TypedQuery<String> query = entityManager.createQuery(queryStr, String.class);
         query.setParameter(1, date);
 

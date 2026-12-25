@@ -45,8 +45,8 @@ public class ProviderLabRoutingDaoImpl extends AbstractDaoImpl<ProviderLabRoutin
     private List<ProviderLabRoutingModel> getProviderLabRoutings(Integer labNo, String labType, String providerNo,
                                                                  String status) {
         Query q = entityManager.createQuery("select x from " + modelClass.getName() + " x "
-                    + "where x.labNo LIKE ?1 and x.labType LIKE ?2 and x.providerNo LIKE ?3 and x.status LIKE ?4");
-        q.setParameter(1, labNo != null ? labNo : "%");
+                    + "where str(x.labNo) LIKE ?1 and x.labType LIKE ?2 and x.providerNo LIKE ?3 and x.status LIKE ?4");
+        q.setParameter(1, labNo != null ? String.valueOf(labNo) : "%");
         q.setParameter(2, labType != null ? labType : "%");
         q.setParameter(3, providerNo != null ? providerNo : "%");
         q.setParameter(4, status != null ? status : "%");
@@ -134,7 +134,7 @@ public class ProviderLabRoutingDaoImpl extends AbstractDaoImpl<ProviderLabRoutin
      */
     @Override
     public List<Object[]> getProviderLabRoutings(Integer labNo, String labType) {
-        Query query = entityManager.createQuery("FROM " + Provider.class.getSimpleName() + " p, " + modelClass.getName() 
+        Query query = entityManager.createQuery("SELECT p, r FROM " + Provider.class.getSimpleName() + " p, " + modelClass.getName() 
                     + " r WHERE p.id = r.providerNo AND r.labNo = ?1 AND r.labType = ?2");
         query.setParameter(1, labNo);
         query.setParameter(2, labType);
@@ -170,7 +170,7 @@ public class ProviderLabRoutingDaoImpl extends AbstractDaoImpl<ProviderLabRoutin
     @Override
     public List<Integer> findLastRoutingIdGroupedByProviderAndCreatedByDocCreator(String docCreator) {
         Query query = entityManager.createQuery("SELECT max(r.id) FROM ProviderLabRoutingModel r, Document d "+
-        "WHERE d.documentNo=r.labNo AND d.doccreator= ?1 AND r.providerNo!=0 AND r.providerNo!=-1 " +
+        "WHERE d.documentNo=r.labNo AND d.doccreator= ?1 AND r.providerNo!='0' AND r.providerNo!='-1' " +
                 "AND r.providerNo IS NOT NULL group by r.providerNo");
         query.setParameter(1, docCreator);
         return query.getResultList();
@@ -178,7 +178,7 @@ public class ProviderLabRoutingDaoImpl extends AbstractDaoImpl<ProviderLabRoutin
 
     @Override
     public List<Object[]> findProviderAndLabRoutingById(Integer id) {
-        String sql = "FROM Provider provider, ProviderLabRoutingModel providerLabRouting "
+        String sql = "SELECT provider, providerLabRouting FROM Provider provider, ProviderLabRoutingModel providerLabRouting "
                 + "WHERE provider.ProviderNo = providerLabRouting.providerNo "
                 + "AND providerLabRouting.id = ?1 ";
         Query query = entityManager.createQuery(sql);
@@ -283,7 +283,7 @@ public class ProviderLabRoutingDaoImpl extends AbstractDaoImpl<ProviderLabRoutin
 
     @Override
     public List<Object[]> findProviderAndLabRoutingByIdAndLabType(Integer id, String labType) {
-        String sql = "FROM Provider provider, ProviderLabRoutingModel providerLabRouting " +
+        String sql = "SELECT provider, providerLabRouting FROM Provider provider, ProviderLabRoutingModel providerLabRouting " +
                 "WHERE provider.ProviderNo = providerLabRouting.providerNo " +
                 "AND providerLabRouting.labNo = ?1 " +
                 "AND providerLabRouting.labType = ?2";

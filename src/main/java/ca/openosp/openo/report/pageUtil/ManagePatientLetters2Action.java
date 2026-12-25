@@ -89,6 +89,13 @@ public class ManagePatientLetters2Action extends ActionSupport implements Upload
                 return SUCCESS;
             }
 
+            // A JRXML template contains Java expressions that the server compiles and runs when a letter
+            // is generated, so uploading one is equivalent to running code on the server. Reading reports
+            // is not enough; only administrators with write rights may add templates.
+            if (!securityInfoManager.hasPrivilege(LoggedInInfo.getLoggedInInfoFromSession(request), "_admin", "w", null)) {
+                throw new SecurityException("missing required sec object (_admin)");
+            }
+
             // Use PathValidationUtils to validate the uploaded file is in temp directory
             if (!PathValidationUtils.isInAllowedTempDirectory(reportFileOnDisk)) {
                 log.error("Attempted path traversal attack detected for file: " + reportFileOnDisk.getPath());

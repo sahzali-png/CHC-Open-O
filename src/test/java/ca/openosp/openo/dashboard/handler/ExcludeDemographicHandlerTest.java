@@ -64,7 +64,9 @@ public class ExcludeDemographicHandlerTest extends DaoTestFixtures {
             demographic = new Demographic();
             EntityDataGenerator.generateTestDataForModelClass(demographic);
             demographic.setDemographicNo(null);
-            demographic.setProvider(provider);
+            // The provider association is read-only (insert="false"); provider_no comes from ProviderNo.
+            // Hibernate 7 also rejects a reference to a provider that is not in the database.
+            demographic.setProviderNo(providerNo);
             demographicDao.save(demographic);
             demoNos.add(demographic.getDemographicNo());
         }

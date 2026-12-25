@@ -62,10 +62,10 @@ public class CVCImmunizationDaoImpl extends AbstractDaoImpl<CVCImmunization> imp
         String segment = "";
 
         if (includeBrands && !includeGenerics) {
-            segment = " AND generic=0 ";
+            segment = " AND x.generic = false ";
         }
         if (!includeBrands && includeGenerics) {
-            segment = " AND generic=1 ";
+            segment = " AND x.generic = true ";
         }
 
         Query query = entityManager.createQuery(

@@ -30,7 +30,7 @@
 <%@page import="ca.openosp.openo.PMmodule.dao.ProviderDao" %>
 <%@page import="ca.openosp.openo.commn.model.DemographicContact" %>
 <%@ page import="org.owasp.encoder.Encode" %>
-<%@ taglib uri="https://www.owasp.org/index.php/OWASP_Java_Encoder_Project" prefix="e" %>
+<%@ taglib uri="owasp.encoder.jakarta" prefix="e" %>
 <%
     String id = request.getParameter("id");
     StringUtils.trimToEmpty(id);

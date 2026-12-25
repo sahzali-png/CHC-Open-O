@@ -41,7 +41,7 @@
 
 <%@ page import="java.util.*, ca.openosp.openo.form.*, ca.openosp.OscarProperties" %>
 <%@ page import="org.owasp.encoder.Encode" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 
 

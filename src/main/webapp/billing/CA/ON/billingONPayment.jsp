@@ -26,7 +26,7 @@
 --%>
 
 <%@ taglib uri="/WEB-INF/security.tld" prefix="security" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 <%@page import="ca.openosp.openo.utility.SpringUtils,ca.openosp.openo.utility.LocaleUtils,ca.openosp.openo.utility.MiscUtils, ca.openosp.openo.util.DateUtils" %>
 <%@page import="ca.openosp.openo.commn.model.Demographic, ca.openosp.openo.commn.model.BillingONItem, ca.openosp.openo.commn.model.BillingOnItemPayment, ca.openosp.openo.commn.model.RaDetail" %>

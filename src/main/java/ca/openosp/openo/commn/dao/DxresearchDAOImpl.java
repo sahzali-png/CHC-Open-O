@@ -320,7 +320,7 @@ public class DxresearchDAOImpl extends AbstractDaoImpl<Dxresearch> implements Dx
     }
 
     public void removeAllAssociationEntries() {
-        String hql = "DELETE from Dxresearch dx WHERE dx.association='1'";
+        String hql = "DELETE from Dxresearch dx WHERE dx.association=1";
         Query query = entityManager.createQuery(hql);
 
         query.executeUpdate();
@@ -336,7 +336,7 @@ public class DxresearchDAOImpl extends AbstractDaoImpl<Dxresearch> implements Dx
     }
 
     public List<Object[]> getDataForInrReport(Date fromDate, Date toDate) {
-        String sql = "FROM Demographic d, Measurement m, Dxresearch dx " +
+        String sql = "SELECT d, m, dx FROM Demographic d, Measurement m, Dxresearch dx " +
                 "wHERE m.demographicId = dx.demographicNo " +
                 "AND dx.status != 'D' " +
                 "AND dx.codingSystem = 'icd9' " +

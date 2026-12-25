@@ -95,7 +95,7 @@ public class AppointmentStatusDaoImpl extends AbstractDaoImpl<AppointmentStatus>
             q.setParameter(1, apptStatus.getStatus() + "%");
             Object result = q.getSingleResult();
 
-            iUsuage = ((BigInteger) result).intValue();
+            iUsuage = ((Number) result).intValue();
             if (iUsuage > 0) {
                 iUsuage = i;
                 break;

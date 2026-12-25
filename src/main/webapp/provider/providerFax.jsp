@@ -24,7 +24,7 @@
 
 --%>
 
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 <%@ page import="ca.openosp.openo.providers.data.*" %>
 <%@ page import="ca.openosp.openo.commn.dao.UserPropertyDAO" %>

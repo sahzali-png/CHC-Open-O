@@ -47,7 +47,7 @@ public class EFormDocsDaoImpl extends AbstractDaoImpl<EFormDocs> implements EFor
     }
 
     public List<Object[]> findLabs(Integer fdid) {
-        String sql = "FROM EFormDocs cd, PatientLabRouting plr " +
+        String sql = "SELECT cd, plr FROM EFormDocs cd, PatientLabRouting plr " +
                 "WHERE plr.labNo = cd.documentNo " +
                 "AND cd.fdid = ?1" +
                 "AND cd.docType = ?2" +

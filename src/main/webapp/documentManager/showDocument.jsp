@@ -44,12 +44,12 @@
         import="ca.openosp.openo.utility.WebUtils" %>
 <%@page import="org.apache.commons.text.StringEscapeUtils" %>
 <%@ page import="java.util.*" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 <%@page import="org.owasp.encoder.Encode"%>
 <%@ taglib uri="/WEB-INF/rewrite-tag.tld" prefix="rewrite" %>
 <%@ taglib uri="/WEB-INF/oscar-tag.tld" prefix="oscar" %>
-<%@ taglib uri="https://www.owasp.org/index.php/OWASP_Java_Encoder_Project" prefix="e" %>
+<%@ taglib uri="owasp.encoder.jakarta" prefix="e" %>
 <%@ page import="ca.openosp.openo.log.*" %>
 <%@ page import="ca.openosp.openo.util.ConversionUtils" %>
 <%@page import="ca.openosp.openo.PMmodule.dao.ProviderDao" %>

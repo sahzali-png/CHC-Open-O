@@ -42,7 +42,7 @@
 <%@ page import="java.util.*,ca.openosp.openo.report.data.*" %>
 <%@ page import="ca.openosp.openo.report.data.RptLabReportData" %>
 <%@ page import="org.owasp.encoder.Encode" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 
 <link rel="stylesheet" type="text/css"

@@ -21,9 +21,9 @@
     Centre for Research on Inner City Health, St. Michael's Hospital,
     Toronto, Ontario, Canada
 
---%><%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+--%><%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 <%@ taglib uri="/WEB-INF/oscar-tag.tld" prefix="oscar" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <%@ page import="ca.openosp.openo.encounter.data.*, ca.openosp.openo.providers.data.*, ca.openosp.openo.util.UtilDateUtilities" %>
 <%@ page import="ca.openosp.openo.utility.MiscUtils"%>
 <%@ page import="java.net.URLEncoder"%>

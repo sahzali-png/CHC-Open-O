@@ -48,7 +48,7 @@
 <%@ page import="ca.openosp.openo.report.data.DemographicSets" %>
 <%@ page import="ca.openosp.openo.commn.model.Demographic" %>
 <%@ page import="org.owasp.encoder.Encode" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 <%@ taglib uri="/WEB-INF/oscar-tag.tld" prefix="oscar" %>
 <jsp:useBean id="providerBean" class="java.util.Properties"

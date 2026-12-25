@@ -20,7 +20,7 @@
 <%@ page import="java.util.*,ca.openosp.openo.commn.model.*" %>
 <%@ page import="ca.openosp.openo.commn.model.AppointmentStatus" %>
 <%@ page import="org.owasp.encoder.Encode" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 <%@ taglib uri="/WEB-INF/security.tld" prefix="security" %>
 <%@ taglib uri="/WEB-INF/oscar-tag.tld" prefix="oscar" %>

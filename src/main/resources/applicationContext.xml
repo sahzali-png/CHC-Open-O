@@ -39,6 +39,11 @@
 		load properties from additional property files; oscar.properties is
 		already loaded
 	-->
+	<!-- Declared before any annotation-config/component-scan so Spring uses this instance: Spring 7 no longer
+	     skips @Resource WebServiceContext fields, which CXF fills in on the SOAP endpoints. -->
+	<bean id="org.springframework.context.annotation.internalCommonAnnotationProcessor"
+		  class="ca.openosp.openo.config.JaxWsAwareCommonAnnotationBeanPostProcessor"/>
+
 	<aop:aspectj-autoproxy proxy-target-class="true"/>
 
 	<bean class="ca.openosp.openo.config.ServletContextConfig"/>

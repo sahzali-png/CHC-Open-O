@@ -560,7 +560,7 @@ public class CategoryData {
 		List<Tuple> results = query.getResultList();
 
 		for (Tuple result : results) {
-			Integer hrmCount = result.get("count", BigInteger.class).intValue(); // Extracting count as Integer
+			Integer hrmCount = result.get("count", Number.class).intValue(); // Extracting count as Integer
 			Integer id = result.get("demographic_no", Integer.class); // Extracting demographicNo as Integer
 
 			// Updating patient info if it already exists
@@ -604,7 +604,7 @@ public class CategoryData {
 
 		// Process the results
 		for (Tuple result : results) {
-			Integer hrmCount = result.get("count", BigInteger.class).intValue(); // Extracting count as Integer
+			Integer hrmCount = result.get("count", Number.class).intValue(); // Extracting count as Integer
 			count += hrmCount; // Accumulate the total count
         }
 

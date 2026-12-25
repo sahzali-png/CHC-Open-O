@@ -49,8 +49,8 @@
         import="java.util.*, java.sql.*, ca.openosp.openo.util.*,ca.openosp.openo.providers.data.ProviderData,ca.openosp.openo.billing.ca.bc.data.*,ca.openosp.openo.entities.*" %>
 <%@ page import="org.owasp.encoder.Encode" %>
 <%@ page import="ca.openosp.openo.billings.ca.bc.data.BillActivityDAO" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <%
     GregorianCalendar now = new GregorianCalendar();
     int curYear = now.get(Calendar.YEAR);

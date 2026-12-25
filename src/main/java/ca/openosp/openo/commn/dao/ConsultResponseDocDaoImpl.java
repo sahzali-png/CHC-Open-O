@@ -39,7 +39,7 @@ public class ConsultResponseDocDaoImpl extends AbstractDaoImpl<ConsultResponseDo
     }
 
     public List<Object[]> findLabs(Integer consultResponseId) {
-        String sql = "FROM ConsultResponseDoc crd, PatientLabRouting plr " +
+        String sql = "SELECT crd, plr FROM ConsultResponseDoc crd, PatientLabRouting plr " +
                 "WHERE plr.labNo = crd.documentNo " +
                 "AND crd.responseId = ?1" +
                 "AND crd.docType = ?2" +

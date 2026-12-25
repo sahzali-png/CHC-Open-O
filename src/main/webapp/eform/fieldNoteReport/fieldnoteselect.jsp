@@ -30,7 +30,7 @@
 <%@ page import="java.util.*" %>
 <%@ page import="org.owasp.encoder.Encode" %>
 
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 <%
     String[] selectedEforms = request.getParameterValues("selected_eform");

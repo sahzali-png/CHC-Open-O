@@ -43,7 +43,7 @@
 <%@ page import="ca.openosp.openo.encounter.util.EctFileUtil" %>
 <%@ page import="ca.openosp.OscarProperties" %>
 <%@ page import="org.owasp.encoder.Encode" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 <% java.util.Properties oscarVariables = OscarProperties.getInstance(); %>
 
 <html>

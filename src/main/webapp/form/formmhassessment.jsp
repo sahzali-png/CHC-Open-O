@@ -41,7 +41,7 @@
 
 <%@ page import="ca.openosp.openo.form.*, java.util.*" %>
 <%@ page import="java.io.FileInputStream" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 <%@page import="ca.openosp.openo.utility.LoggedInInfo" %>
 <%@ page import="ca.openosp.openo.encounter.util.EctFileUtil" %>
 <%@ page import="ca.openosp.openo.util.UtilDateUtilities" %>

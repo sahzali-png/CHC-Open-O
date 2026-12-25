@@ -24,7 +24,7 @@ public class ISO36612DaoImpl extends AbstractDaoImpl<ISO36612> implements ISO366
     }
 
     public ISO36612 findByCode(String code) {
-        String sqlCommand = "select i from ISO36612 where code=?1";
+        String sqlCommand = "select i from ISO36612 i where i.code=?1";
 
         Query query = entityManager.createQuery(sqlCommand);
         query.setParameter(1, code);

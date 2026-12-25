@@ -23,7 +23,7 @@
     OscarProperties props = OscarProperties.getInstance();
     session.setAttribute("homepath", props.getProperty("project_home", ""));
 %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 <%@ page import="ca.openosp.*" errorPage="/errorpage.jsp" %>
 <%@ page import="ca.openosp.OscarProperties" %>
 <%@ page import="org.owasp.encoder.Encode" %>

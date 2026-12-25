@@ -46,7 +46,7 @@ public class Hl7LinkDao extends AbstractDaoImpl<Hl7Link> {
     }
 
     public List<Object[]> findLabs() {
-        String sql = "FROM Hl7Pid pid, Hl7Link link, Hl7Obr obr, Demographic demo " +
+        String sql = "SELECT pid, link, obr, demo FROM Hl7Pid pid, Hl7Link link, Hl7Obr obr, Demographic demo " +
                 "WHERE link.demographicNo = demo.id " +
                 "AND pid.id = obr.pidId " +
                 "AND ( link.status = 'P' OR link.status IS NULL ) " +
@@ -57,7 +57,7 @@ public class Hl7LinkDao extends AbstractDaoImpl<Hl7Link> {
     }
 
     public List<Object[]> findMagicLinks() {
-        String sql = "FROM Demographic demo, Hl7Pid pid, Hl7Link link " +
+        String sql = "SELECT demo, pid, link FROM Demographic demo, Hl7Pid pid, Hl7Link link " +
                 "WHERE pid.id = link.id " +
                 "AND demo.Hin = pid.externalId " +
                 "AND link.id IS NULL";
@@ -92,7 +92,7 @@ public class Hl7LinkDao extends AbstractDaoImpl<Hl7Link> {
     }
 
     public List<Object[]> findReportsByProvider(String providerNo) {
-        String sql = "FROM Hl7Link hl7_link, Demographic demographic, Hl7Pid hl7_pid, Hl7Obr hl7_obr, Hl7Message hl7_message, Provider provider " +
+        String sql = "SELECT hl7_link, demographic, hl7_pid, hl7_obr, hl7_message, provider FROM Hl7Link hl7_link, Demographic demographic, Hl7Pid hl7_pid, Hl7Obr hl7_obr, Hl7Message hl7_message, Provider provider " +
                 "WHERE demographic.ProviderNo = provider.ProviderNo " +
                 "AND hl7_link.id = hl7_obr.pidId " +
                 "AND hl7_link.id = hl7_pid.id " +

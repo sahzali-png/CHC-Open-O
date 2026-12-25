@@ -1,7 +1,8 @@
-# CHC: Java 25 LTS (was tomcat:9.0.97-jdk21-temurin). Pinned to an exact Tomcat patch and to Ubuntu 24.04
-# ("noble"): the floating 9.0-jdk25-temurin tag can move to a newer Ubuntu, and the apt package names below
-# (e.g. libpng16-16t64) are for 24.04.
-FROM tomcat:9.0.124-jdk25-temurin-noble
+# CHC: Java 25 LTS on Tomcat 11 (Jakarta EE 11), needed by Spring Framework 7 and the jakarta.* namespace
+# (was tomcat:9.0.124-jdk25-temurin-noble, before that tomcat:9.0.97-jdk21-temurin). Pinned to an exact Tomcat
+# patch and to Ubuntu 24.04 ("noble"): the floating 11.0-jdk25-temurin tag can move to a newer Ubuntu, and the
+# apt package names below (e.g. libpng16-16t64) are for 24.04.
+FROM tomcat:11.0.30-jdk25-temurin-noble
 
 # Set environment variables for Tomcat
 ENV CATALINA_HOME /usr/local/tomcat
@@ -14,7 +15,7 @@ ENV JPDA_ADDRESS=8000
 ENV JPDA_TRANSPORT=dt_socket
 
 # Copy Tomcat installation from the official Tomcat image
-COPY --from=tomcat:9.0.124-jdk25-temurin-noble /usr/local/tomcat $CATALINA_HOME
+COPY --from=tomcat:11.0.30-jdk25-temurin-noble /usr/local/tomcat $CATALINA_HOME
 
 # Labels
 LABEL author="OpenOSP" \

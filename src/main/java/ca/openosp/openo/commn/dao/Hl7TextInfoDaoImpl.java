@@ -107,7 +107,7 @@ public class Hl7TextInfoDaoImpl extends AbstractDaoImpl<Hl7TextInfo> implements 
             String acc, String fillerNumber) {
 
             String sqlCommand = "select x from Hl7TextInfo x where x.accessionNumber = ?1 " +
-                "OR x.fillerOrderNum = ?2 order by lab_no DESC";
+                "OR x.fillerOrderNum = ?2 order by x.labNumber DESC";
 
         Query query = entityManager.createQuery(sqlCommand);
         query.setParameter(1, acc);
@@ -208,7 +208,7 @@ public class Hl7TextInfoDaoImpl extends AbstractDaoImpl<Hl7TextInfo> implements 
     @SuppressWarnings("unchecked")
     @Override
     public List<Object[]> findByLabIdViaMagic(Integer labNo) {
-        String sql = "FROM Hl7TextInfo a, Hl7TextInfo b " +
+        String sql = "SELECT a, b FROM Hl7TextInfo a, Hl7TextInfo b " +
                 "WHERE a.accessionNumber <> '' " +
                 "AND a.accessionNumber = b.accessionNumber " +
                 "AND b.labNumber = ?1 " +
@@ -222,7 +222,7 @@ public class Hl7TextInfoDaoImpl extends AbstractDaoImpl<Hl7TextInfo> implements 
     @Override
     public List<Object[]> findByDemographicId(Integer demographicNo) {
         String sql =
-                "FROM Hl7TextInfo hl7, PatientLabRouting p " +
+                "SELECT hl7, p FROM Hl7TextInfo hl7, PatientLabRouting p " +
                         "WHERE p.labNo = hl7.labNumber " +
                         "AND p.labType = 'HL7' " +
                         "AND p.demographicNo = ?1 " +
@@ -257,7 +257,7 @@ public class Hl7TextInfoDaoImpl extends AbstractDaoImpl<Hl7TextInfo> implements 
 
     @Override
     public List<Object[]> findLabsViaMagic(String status, String providerNo, String patientFirstName, String patientLastName, String patientHealthNumber) {
-        String sql = "FROM Hl7TextInfo info, ProviderLabRoutingModel p " +
+        String sql = "SELECT info, p FROM Hl7TextInfo info, ProviderLabRoutingModel p " +
                 "WHERE info.labNumber = p.labNo " +
                 "AND p.status like ?1 " +
                 "AND p.providerNo like ?2 " +

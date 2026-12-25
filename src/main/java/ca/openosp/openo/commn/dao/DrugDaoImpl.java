@@ -17,6 +17,12 @@ import ca.openosp.openo.utility.MiscUtils;
 
 public class DrugDaoImpl extends AbstractDaoImpl<Drug> implements DrugDao {
 
+    /**
+     * Columns of the {@code drugs} table that {@link #findByParameter(String, String)} may filter on.
+     */
+    private static final java.util.Set<String> FIND_BY_PARAMETER_COLUMNS =
+            java.util.Set.of("customName", "regional_identifier", "BN", "demographic_no");
+
     public DrugDaoImpl() {
         super(Drug.class);
     }
@@ -283,7 +289,7 @@ public class DrugDaoImpl extends AbstractDaoImpl<Drug> implements DrugDao {
         query.setParameter(1, providerNo);
         query.setParameter(2, startDate);
         query.setParameter(3, endDate);
-        BigInteger bint = (BigInteger) query.getSingleResult();
+        Number bint = (Number) query.getSingleResult();
         return bint.intValue();
     }
 
@@ -399,7 +405,7 @@ public class DrugDaoImpl extends AbstractDaoImpl<Drug> implements DrugDao {
                                  Boolean patientCompliance, String specialInstruction, String comment, boolean startDateUnknown) {
 
         Query query = entityManager.createQuery("FROM " + modelClass.getSimpleName()
-                + " d WHERE (d.archived = 0 OR d.archived IS NULL) AND "
+                + " d WHERE (d.archived = false OR d.archived IS NULL) AND "
                 + "d.providerNo = :providerNo AND d.demographicId = :demographicNo AND d.rxDate = :rxDate AND d.endDate = :endDate AND d.writtenDate = :writtenDate AND d.brandName = :brandName AND "
                 + "d.gcnSeqNo = :gcnSeqNo AND d.customName = :customName AND d.takeMin = :takemin AND d.takeMax = :takemax AND d.freqCode = :freqCode AND d.duration = :duration AND d.durUnit = :durunit AND d.quantity = :quantity AND d.unitName = :unitName AND d.repeat = :repeat AND "
                 + "d.lastRefillDate = :lastRefillDate AND d.noSubs = :nosubs AND d.prn = :prn AND d.special = :special AND d.outsideProviderName = :outsideProviderName AND d.outsideProviderOhip = :outsideProviderOhip AND d.customInstructions = :customInstructions AND d.longTerm = :longTerm AND "
@@ -452,9 +458,14 @@ public class DrugDaoImpl extends AbstractDaoImpl<Drug> implements DrugDao {
     @SuppressWarnings("unchecked")
     @Override
     public List<Object[]> findByParameter(String parameter, String value) {
-        String sql = "select special ,special_instruction from drugs where " + parameter + " = '" + value
-                + "' order by drugid desc";
+        // The column name cannot be bound, so it must be one of the known columns; the value is bound.
+        // (Both used to be concatenated into the SQL.)
+        if (!FIND_BY_PARAMETER_COLUMNS.contains(parameter)) {
+            throw new IllegalArgumentException("Unsupported drugs column: " + parameter);
+        }
+        String sql = "select special ,special_instruction from drugs where " + parameter + " = ?1 order by drugid desc";
         Query query = entityManager.createNativeQuery(sql);
+        query.setParameter(1, value);
         return query.getResultList();
     }
 
@@ -463,7 +474,7 @@ public class DrugDaoImpl extends AbstractDaoImpl<Drug> implements DrugDao {
     public List<Drug> findByRegionBrandDemographicAndProvider(String regionalIdentifier, String brandName,
                                                               int demographicNo, String providerNo) {
         Query query = createQuery("d",
-                "d.regionalIdentifier = :ri and d.brandName = :bn and d.demographicId = :dn and d.providerNo = :pn order by drugid desc");
+                "d.regionalIdentifier = :ri and d.brandName = :bn and d.demographicId = :dn and d.providerNo = :pn order by d.id desc");
         query.setParameter("ri", regionalIdentifier);
         query.setParameter("bn", brandName);
         query.setParameter("dn", demographicNo);
@@ -532,7 +543,7 @@ public class DrugDaoImpl extends AbstractDaoImpl<Drug> implements DrugDao {
     public Drug findByDemographicIdRegionalIdentifierAndAtcCode(String atcCode, String regionalIdentifier,
                                                                 int demographicNo) {
         Query query = createQuery("d",
-                "d.archived = 1 AND d.archivedReason != '' AND d.regionalIdentifier = :rid AND d.demographicId = :dn AND d.atc = :atc ORDER BY d.id DESC");
+                "d.archived = true AND d.archivedReason != '' AND d.regionalIdentifier = :rid AND d.demographicId = :dn AND d.atc = :atc ORDER BY d.id DESC");
         query.setParameter("dn", demographicNo);
         query.setParameter("atc", atcCode);
         query.setParameter("rid", regionalIdentifier);
@@ -573,7 +584,7 @@ public class DrugDaoImpl extends AbstractDaoImpl<Drug> implements DrugDao {
 
     @Override
     public List<Drug> findLongTermDrugsByDemographic(Integer demographicId) {
-        String sqlCommand = "select x from Drug x where x.demographicId=?1 and x.archived = false and x.longTerm = 1";
+        String sqlCommand = "select x from Drug x where x.demographicId=?1 and x.archived = false and x.longTerm = true";
 
         Query query = entityManager.createQuery(sqlCommand);
         query.setParameter(1, demographicId);

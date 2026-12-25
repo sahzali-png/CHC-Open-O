@@ -244,7 +244,7 @@ public class SiteDaoImpl extends AbstractDaoImpl<Site> implements SiteDao {
         query.setParameter("groupno", myGroupNo);
         query.setParameter("sitename", siteName);
 
-        Long result = ((BigInteger) query.getSingleResult()).longValue();
+        Long result = ((Number) query.getSingleResult()).longValue();
         return result;
     }
 

@@ -103,14 +103,14 @@ public class CaisiFormInstanceDaoImpl extends AbstractDaoImpl<CaisiFormInstance>
         query.setParameter(6, sectionId);
         query.setParameter(7, questionId);
 
-        BigInteger result = (BigInteger) query.getSingleResult();
+        Number result = (Number) query.getSingleResult();
 
         return result.intValue();
     }
 
 
     public List<CaisiFormData> query1(Integer formId, Date startDate, Date endDate, int pageNumber, int sectionId, int questionId) {
-        Query query = entityManager.createQuery("select distinct d from CaisiFormInstance i, CaisiFormData d where i.formId=?1 and i.dateCreated>=?2 and i.dateCreated<=?3 and i.id=d.instanceId and d.pageNumber=?4 and d.sectionId=?5 and d.questionId= ?6 group by d.key, d.value");
+        Query query = entityManager.createQuery("select distinct d from CaisiFormInstance i, CaisiFormData d where i.formId=?1 and i.dateCreated>=?2 and i.dateCreated<=?3 and i.id=d.instanceId and d.pageNumber=?4 and d.sectionId=?5 and d.questionId= ?6 group by d.dataKey, d.value");
         query.setParameter(1, formId);
         query.setParameter(2, startDate);
         query.setParameter(3, endDate);

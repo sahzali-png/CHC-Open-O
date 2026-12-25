@@ -32,7 +32,7 @@
 <%@ page import="ca.openosp.openo.eform.data.EForm" %>
 <%@ page import="org.owasp.encoder.Encode" %>
 
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%--
 	Addition of a floating global toolbar specifically for activation of the
 	Fax and eDocument functions.

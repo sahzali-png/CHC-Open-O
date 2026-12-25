@@ -525,7 +525,7 @@ public class ScheduleService extends AbstractServiceImpl {
                     String providerNo = (String) obj[0];
                     String firstName = (String) obj[1];
                     String lastName = (String) obj[2];
-                    Long appointmentsCount = ((BigInteger) obj[3]).longValue();
+                    Long appointmentsCount = ((Number) obj[3]).longValue();
 
                     ProviderApptsCountTo to = new ProviderApptsCountTo(providerNo, lastName + ", " + firstName, appointmentsCount);
 

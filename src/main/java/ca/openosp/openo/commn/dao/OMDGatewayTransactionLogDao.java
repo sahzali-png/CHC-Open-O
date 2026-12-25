@@ -34,7 +34,7 @@ public class OMDGatewayTransactionLogDao extends AbstractDaoImpl<OMDGatewayTrans
   @SuppressWarnings("unchecked")
   public List<OMDGatewayTransactionLog> findByOscarSessionId(String id) {
     Query query = entityManager.createQuery(
-        "select x from OMDGatewayTransactionLog x where x.oscarSessionId=?");
+        "select x from OMDGatewayTransactionLog x where x.oscarSessionId=?1");
     query.setParameter(1, id);
     return (List<OMDGatewayTransactionLog>) query.getResultList();
   }
@@ -42,7 +42,7 @@ public class OMDGatewayTransactionLogDao extends AbstractDaoImpl<OMDGatewayTrans
   @SuppressWarnings("unchecked")
   public List<OMDGatewayTransactionLog> findByUniqueSessionId(String id) {
     Query query = entityManager.createQuery(
-        "select x from OMDGatewayTransactionLog x where x.uniqueSessionId=?");
+        "select x from OMDGatewayTransactionLog x where x.uniqueSessionId=?1");
     query.setParameter(1, id);
     return (List<OMDGatewayTransactionLog>) query.getResultList();
   }
@@ -50,7 +50,7 @@ public class OMDGatewayTransactionLogDao extends AbstractDaoImpl<OMDGatewayTrans
   @SuppressWarnings("unchecked")
   public List<OMDGatewayTransactionLog> findByProviderNo(String id) {
     Query query = entityManager.createQuery(
-        "select x from OMDGatewayTransactionLog x where x.initiatingProviderNo=? ORDER BY x.started desc");
+        "select x from OMDGatewayTransactionLog x where x.initiatingProviderNo=?1 ORDER BY x.started desc");
     query.setParameter(1, id);
     return (List<OMDGatewayTransactionLog>) query.getResultList();
   }
@@ -65,7 +65,7 @@ public class OMDGatewayTransactionLogDao extends AbstractDaoImpl<OMDGatewayTrans
   @SuppressWarnings("unchecked")
   public List<OMDGatewayTransactionLog> findByExternalSystem(String systemType) {
     Query query = entityManager.createQuery(
-        "select x from OMDGatewayTransactionLog x  where x.externalSystem=? ORDER BY x.started desc");
+        "select x from OMDGatewayTransactionLog x  where x.externalSystem=?1 ORDER BY x.started desc");
     query.setParameter(1, systemType);
     return (List<OMDGatewayTransactionLog>) query.getResultList();
   }

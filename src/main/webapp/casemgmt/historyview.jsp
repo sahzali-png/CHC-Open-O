@@ -26,7 +26,7 @@
 
 <%@ include file="/casemgmt/taglibs.jsp" %>
 <%@ page import="org.owasp.encoder.Encode" %>
-<%@ taglib uri="https://www.owasp.org/index.php/OWASP_Java_Encoder_Project" prefix="e" %>
+<%@ taglib uri="owasp.encoder.jakarta" prefix="e" %>
 <%
     String roleName$ = (String) session.getAttribute("userrole") + "," + (String) session.getAttribute("user");
     boolean authed = true;

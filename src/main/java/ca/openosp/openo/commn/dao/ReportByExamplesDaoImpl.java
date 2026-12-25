@@ -21,7 +21,7 @@ public class ReportByExamplesDaoImpl extends AbstractDaoImpl<ReportByExamples> i
 
     @Override
     public List<Object[]> findReportsAndProviders() {
-        String sql = "FROM ReportByExamples r, Provider p "
+        String sql = "SELECT r, p FROM ReportByExamples r, Provider p "
                 + "WHERE r.providerNo = p.ProviderNo "
                 + "ORDER BY r.date DESC";
         Query query = entityManager.createQuery(sql);
@@ -30,7 +30,7 @@ public class ReportByExamplesDaoImpl extends AbstractDaoImpl<ReportByExamples> i
 
     @Override
     public List<Object[]> findReportsAndProviders(Date startDate, Date endDate) {
-        String sql = "FROM ReportByExamples r, Provider p "
+        String sql = "SELECT r, p FROM ReportByExamples r, Provider p "
                 + "WHERE r.providerNo = p.ProviderNo "
                 + "AND r.date >= ?1 "
                 + "AND r.date <= ?2 "

@@ -37,7 +37,7 @@
 <%@page import="ca.openosp.openo.commn.dao.FlowSheetDrugDao,ca.openosp.openo.commn.dao.FlowSheetDxDao,ca.openosp.openo.utility.MiscUtils"%>
 <%@page import="ca.openosp.openo.caisi_integrator.ws.CachedMeasurement,ca.openosp.openo.PMmodule.caisi_integrator.CaisiIntegratorManager,ca.openosp.openo.utility.LoggedInInfo" %>
 <%@page import="ca.openosp.openo.util.UtilDateUtilities" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 <%@ taglib uri="/WEB-INF/oscar-tag.tld" prefix="oscar" %>
 <%@ taglib uri="/WEB-INF/rewrite-tag.tld" prefix="rewrite" %>

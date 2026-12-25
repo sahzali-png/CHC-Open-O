@@ -32,7 +32,7 @@ public class DocumentDaoImpl extends AbstractDaoImpl<Document> implements Docume
 
     @Override
     public List<Object[]> getCtlDocsAndDocsByDemoId(Integer demoId, Module moduleName, DocumentType docType) {
-        String sql = "FROM CtlDocument c, Document d " +
+        String sql = "SELECT c, d FROM CtlDocument c, Document d " +
                 "WHERE c.id.module = ?1 " +
                 "AND c.id.documentNo = d.documentNo " +
                 "AND d.doctype = ?2 " +
@@ -56,7 +56,7 @@ public class DocumentDaoImpl extends AbstractDaoImpl<Document> implements Docume
     @Override
     public List<Object[]> findCtlDocsAndDocsByModuleDocTypeAndModuleId(Module module, DocumentType docType,
                                                                        Integer moduleId) {
-        String sql = "FROM CtlDocument c, Document d " +
+        String sql = "SELECT c, d FROM CtlDocument c, Document d " +
                 "WHERE c.id.module = ?1 " +
                 "AND c.id.documentNo = d.documentNo " +
                 "AND d.doctype = ?2 " +
@@ -70,7 +70,7 @@ public class DocumentDaoImpl extends AbstractDaoImpl<Document> implements Docume
 
     @Override
     public List<Object[]> findCtlDocsAndDocsByModuleAndModuleId(Module module, Integer moduleId) {
-        String sql = "FROM CtlDocument c, Document d " +
+        String sql = "SELECT c, d FROM CtlDocument c, Document d " +
                 "WHERE d.status = c.status " +
                 "AND d.status != 'D' " +
                 "AND c.id.documentNo = d.documentNo " +
@@ -85,7 +85,7 @@ public class DocumentDaoImpl extends AbstractDaoImpl<Document> implements Docume
 
     @Override
     public List<Object[]> findDocsAndConsultDocsByConsultId(Integer consultationId) {
-        String sql = "FROM Document d, ConsultDocs cd " +
+        String sql = "SELECT d, cd FROM Document d, ConsultDocs cd " +
                 "WHERE d.documentNo = cd.documentNo " +
                 "AND cd.requestId = ?1 " +
                 "AND cd.docType = ?2 " +
@@ -98,7 +98,7 @@ public class DocumentDaoImpl extends AbstractDaoImpl<Document> implements Docume
 
     @Override
     public List<Object[]> findDocsAndEFormDocsByFdid(Integer fdid) {
-        String sql = "FROM Document d, EFormDocs cd " +
+        String sql = "SELECT d, cd FROM Document d, EFormDocs cd " +
                 "WHERE d.documentNo = cd.documentNo " +
                 "AND cd.fdid = ?1 " +
                 "AND cd.docType = ?2 " +
@@ -111,7 +111,7 @@ public class DocumentDaoImpl extends AbstractDaoImpl<Document> implements Docume
 
     @Override
     public List<Object[]> findDocsAndConsultResponseDocsByConsultId(Integer consultationId) {
-        String sql = "FROM Document d, ConsultResponseDoc crd " +
+        String sql = "SELECT d, crd FROM Document d, ConsultResponseDoc crd " +
                 "WHERE d.documentNo = crd.documentNo " +
                 "AND crd.responseId = ?1 " +
                 "AND crd.docType = 'D' " +
@@ -123,7 +123,7 @@ public class DocumentDaoImpl extends AbstractDaoImpl<Document> implements Docume
 
     @Override
     public List<Object[]> findCtlDocsAndDocsByDocNo(Integer documentNo) {
-        String sql = "FROM Document d, CtlDocument c " +
+        String sql = "SELECT d, c FROM Document d, CtlDocument c " +
                 "WHERE c.id.documentNo = d.documentNo " +
                 "AND c.id.documentNo = ?1 " +
                 "ORDER BY d.observationdate DESC, d.updatedatetime DESC";
@@ -135,11 +135,11 @@ public class DocumentDaoImpl extends AbstractDaoImpl<Document> implements Docume
     @Override
     public List<Object[]> findCtlDocsAndDocsByModuleCreatorResponsibleAndDates(Module module, String providerNo,
                                                                                String responsible, Date from, Date to, boolean unmatchedDemographics) {
-        String sql = "FROM Document d, CtlDocument c " +
-                "WHERE c.documentNo = d.documentNo " +
-                "AND c.module= ?1 " +
+        String sql = "SELECT d, c FROM Document d, CtlDocument c " +
+                "WHERE c.id.documentNo = d.documentNo " +
+                "AND c.id.module= ?1 " +
                 "AND d.doccreator = ?2 " +
-                "AND d.responsible = ?3" +
+                "AND d.responsible = ?3 " +
                 "AND d.updatedatetime >= ?4 " +
                 "AND d.updatedatetime <= ?5";
         if (unmatchedDemographics) {
@@ -156,7 +156,7 @@ public class DocumentDaoImpl extends AbstractDaoImpl<Document> implements Docume
 
     @Override
     public List<Object[]> findConstultDocsDocsAndProvidersByModule(Module module, Integer moduleId) {
-        String sql = "FROM Document d, Provider p, CtlDocument c " +
+        String sql = "SELECT d, p, c FROM Document d, Provider p, CtlDocument c " +
                 "WHERE d.doccreator = p.ProviderNo " +
                 "AND d.id = c.id.documentNo " +
                 "AND c.id.module = ?1 " +
@@ -207,7 +207,7 @@ public class DocumentDaoImpl extends AbstractDaoImpl<Document> implements Docume
         }
 
         String q = "select d from Demographic d, CtlDocument c where c.id.module='demographic'"
-                + " and c.id.moduleId!='-1' and c.id.moduleId=d.DemographicNo and c.id.documentNo=?1 ";
+                + " and c.id.moduleId!=-1 and c.id.moduleId=d.DemographicNo and c.id.documentNo=?1 ";
 
         Query query = entityManager.createQuery(q);
         query.setParameter(1, id);
@@ -225,7 +225,7 @@ public class DocumentDaoImpl extends AbstractDaoImpl<Document> implements Docume
         query.setParameter(1, providerNo);
         query.setParameter(2, new Timestamp(startDate.getTime()));
         query.setParameter(3, new Timestamp(endDate.getTime()));
-        BigInteger result = (BigInteger) query.getSingleResult();
+        Number result = (Number) query.getSingleResult();
         if (result == null)
             return 0;
         return result.intValue();

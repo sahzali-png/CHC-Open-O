@@ -138,7 +138,7 @@ public class MeasurementMapDaoImpl extends AbstractDaoImpl<MeasurementMap> imple
     @SuppressWarnings("unchecked")
     @Override
     public List<Object[]> findMeasurements(String labType, String idCode, String name) {
-        String sql = "FROM MeasurementMap a, MeasurementMap b, " + MeasurementType.class.getSimpleName() + " type " +
+        String sql = "SELECT a, b, type FROM MeasurementMap a, MeasurementMap b, " + MeasurementType.class.getSimpleName() + " type " +
                 "WHERE b.labType = ?1" +
                 "AND a.identCode = ?2" +
                 "AND a.name LIKE ?3" +

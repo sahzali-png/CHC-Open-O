@@ -38,7 +38,8 @@
         <property name="jpaProperties">
             <props>
                 <prop key="hibernate.dialect">${hibernate.dialect}</prop>
-                <prop key="hibernate.transform_hbm_xml.enabled">true</prop>
+                <!-- Native queries return java.sql.Timestamp/Date as in Hibernate 5; the code casts results to java.util.Date -->
+                <prop key="hibernate.query.native.prefer_jdbc_datetime_types">true</prop>
                 <prop key="hibernate.show_sql">${hibernate.show_sql}</prop>
                 <prop key="hibernate.generate_statistics">${hibernate.generate_statistics}</prop>
                 <prop key="hibernate.hbm2ddl.auto">create</prop>

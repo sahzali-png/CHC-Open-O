@@ -800,30 +800,6 @@
     "optional" : false,
     "integrity" : "sha512:inKNILJc6hIXn86nnCy1OrTjzmw23kXy0c0+8+1VzZ8DeB5b5tKhDQji7Juj5wu7XqOjjItxxh2bumbanyDcPw=="
   }, {
-    "groupId" : "io.jsonwebtoken",
-    "artifactId" : "jjwt-api",
-    "version" : "0.13.0",
-    "scope" : "compile",
-    "type" : "jar",
-    "optional" : false,
-    "integrity" : "sha512:t25kO6tdoBFkhLtjbl8TnVPjxYCqB/qf+e+59VKxnxSgkCER68plCUZH9vLZukWAXjGF0Unw2dE7joTl9XXITg=="
-  }, {
-    "groupId" : "io.jsonwebtoken",
-    "artifactId" : "jjwt-impl",
-    "version" : "0.13.0",
-    "scope" : "runtime",
-    "type" : "jar",
-    "optional" : false,
-    "integrity" : "sha512:cMTkPkH5OpqexH+3SxFbsqffffJeo0EyCHmYAq8rkcnmBgQqi2TPhWhJFN6snxK172X0N3cCZoqVYtvs3WXvTw=="
-  }, {
-    "groupId" : "io.jsonwebtoken",
-    "artifactId" : "jjwt-jackson",
-    "version" : "0.13.0",
-    "scope" : "runtime",
-    "type" : "jar",
-    "optional" : false,
-    "integrity" : "sha512:58uHirhxjtwAz2+qETQsNxna1efhFG0gNXzW1Alu0l7+wfe6C9/IoNjrT9oK01zEfPFDgbKYZTrjWl2DJYhQsQ=="
-  }, {
     "groupId" : "io.micrometer",
     "artifactId" : "micrometer-commons",
     "version" : "1.18.1",
@@ -1158,6 +1134,14 @@
     "type" : "jar",
     "optional" : false,
     "integrity" : "sha512:Z4p/grb6qyKed7KppANkolTX1uuNXjuKH1Hl0gyIFMHO4BDrMXlR5GopkzCXPeKYQhjo06dvpiLDLf/JjHXbJg=="
+  }, {
+    "groupId" : "io.smallrye",
+    "artifactId" : "jandex",
+    "version" : "3.3.2",
+    "scope" : "runtime",
+    "type" : "jar",
+    "optional" : false,
+    "integrity" : "sha512:cw3eU6JG/YIeIw4YuHPVMzgMHOEMTihB5ILMSAZaYZslBDnbo/QBnpwfhRGIIxoMr5Rj//XCcvde1JqujOviRw=="
   }, {
     "groupId" : "io.undertow.ee",
     "artifactId" : "undertow-servlet",
@@ -2783,6 +2767,14 @@
     "type" : "jar",
     "optional" : false,
     "integrity" : "sha512:qlRxVs3ELBtYtkt5oHgGxmHP/16OTfXd+6RPSHiFC0f/gaZmoeEKjxSZF2FqcGiKxatVN9BBFIszShbtIbXxFw=="
+  }, {
+    "groupId" : "org.hibernate.orm",
+    "artifactId" : "hibernate-scan-jandex",
+    "version" : "7.4.18.Final",
+    "scope" : "compile",
+    "type" : "jar",
+    "optional" : false,
+    "integrity" : "sha512:LNRE/DSUfXpKfA+Zm9/Et74XMoX4ZghgKBwMfjXLaF0UEX0qLgN+yTinJtjVzww+N22l0E+pIIwRjzFG5rSJlQ=="
   }, {
     "groupId" : "org.jacorb",
     "artifactId" : "jacorb-omgapi",

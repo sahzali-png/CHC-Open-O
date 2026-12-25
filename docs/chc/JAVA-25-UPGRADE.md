@@ -5,6 +5,9 @@
 ([JAVA-25-TEST-GUIDE.md](JAVA-25-TEST-GUIDE.md)) and an engineer's review of the items in
 "Needs the engineer's review" below.
 
+> **Update 2026-12-25:** superseded by the Spring 7 / Jakarta EE 11 / Tomcat 11 migration, see
+> [SPRING-7-MIGRATION.md](SPRING-7-MIGRATION.md). The Tomcat 9 and Spring 5.3 details below are history.
+
 ## Why
 OpenO already runs on Java 21. Java 25 is the current long-term-support release (Sept 2025,
 Oracle premier support to Sept 2030). Free Oracle updates for JDK 21 ended in Oct 2026; OpenJDK

@@ -44,7 +44,7 @@
 <%@page
         import="ca.openosp.openo.demographic.data.*,java.util.*,ca.openosp.openo.prevention.*,ca.openosp.openo.providers.data.*,ca.openosp.openo.util.*,ca.openosp.openo.report.data.*,ca.openosp.openo.prevention.pageUtil.*,java.net.*,ca.openosp.openo.eform.*,org.owasp.encoder.Encode" %>
 <%@ page import="ca.openosp.openo.report.data.ManageLetters" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 <%@ taglib uri="/WEB-INF/oscar-tag.tld" prefix="oscar" %>
 <jsp:useBean id="providerBean" class="java.util.Properties"
@@ -194,7 +194,10 @@
         </tr>
         <tr>
             <td class="MainTableLeftColumn" valign="top">&nbsp;</td>
-            <td valign="top" class="MainTableRightColumn"><form method="post"
+            <td valign="top" class="MainTableRightColumn">
+                <%-- Uploading a template runs its Java expressions on the server, so only administrators see the form --%>
+                <security:oscarSec roleName="<%=roleName$%>" objectName="_admin" rights="w">
+                <form method="post"
                     action="${pageContext.request.contextPath}/report/ManageLetters.do" enctype="multipart/form-data">
                 <input type="hidden" name="goto"
                        value="<%=Encode.forHtmlAttribute(request.getParameter("goto"))%>"/>
@@ -211,7 +214,8 @@
                 <input type="submit"/>
 
 
-            </form> <%
+            </form>
+                </security:oscarSec> <%
                 ManageLetters mLetter = new ManageLetters();
                 ArrayList list = mLetter.getActiveReportList();
 

@@ -20,7 +20,7 @@ public class LabPatientPhysicianInfoDaoImpl extends AbstractDaoImpl<LabPatientPh
 
     @Override
     public List<Object[]> findRoutings(Integer demographicNo, String labType) {
-        String sql = "FROM LabPatientPhysicianInfo lpp, PatientLabRouting r "
+        String sql = "SELECT lpp, r FROM LabPatientPhysicianInfo lpp, PatientLabRouting r "
                 + "WHERE r.labType = :labType " +
                 "AND lpp.id = r.labNo " +
                 "AND r.demographicNo = :demoNo";
@@ -32,7 +32,7 @@ public class LabPatientPhysicianInfoDaoImpl extends AbstractDaoImpl<LabPatientPh
 
     @Override
     public List<Object[]> findByPatientName(String status, String labType, String providerNo, String patientLastName, String patientFirstName, String patientHealthNumber) {
-        String sql = "FROM LabPatientPhysicianInfo lpp, ProviderLabRoutingModel plr " +
+        String sql = "SELECT lpp, plr FROM LabPatientPhysicianInfo lpp, ProviderLabRoutingModel plr " +
                 "WHERE plr.status like :status " +
                 "AND plr.providerNo like :providerNo " +
                 "AND plr.labType = :labType " +
@@ -52,7 +52,7 @@ public class LabPatientPhysicianInfoDaoImpl extends AbstractDaoImpl<LabPatientPh
 
     @Override
     public List<Object[]> findByDemographic(Integer demographicNo, String labType) {
-        String sql = "FROM LabPatientPhysicianInfo lpp, PatientLabRouting plr " +
+        String sql = "SELECT lpp, plr FROM LabPatientPhysicianInfo lpp, PatientLabRouting plr " +
                 "WHERE plr.labType = :labType " +
                 "AND lpp.id = plr.labNo " +
                 "AND plr.demographicNo = :demoNo";

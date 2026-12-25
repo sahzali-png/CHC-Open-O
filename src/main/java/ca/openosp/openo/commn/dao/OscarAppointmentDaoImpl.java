@@ -176,7 +176,7 @@ public class OscarAppointmentDaoImpl extends AbstractDaoImpl<Appointment> implem
                 sb.append(",");
             sb.append(p.getId());
         }
-        String sql = "select a.demographicNo FROM Appointment a WHERE a.updateDateTime > ?1 and program_id in (?2) ORDER BY a.id";
+        String sql = "select a.demographicNo FROM Appointment a WHERE a.updateDateTime > ?1 and a.programId in (?2) ORDER BY a.id";
         Query query = entityManager.createQuery(sql);
         query.setParameter(1, lastUpdateDate);
         query.setParameter(2, sb.toString());
@@ -382,7 +382,7 @@ public class OscarAppointmentDaoImpl extends AbstractDaoImpl<Appointment> implem
     @Override
     public List<Appointment> findByEverything(Date appointmentDate, String providerNo, Date startTime, Date endTime,
                                               String name, String notes, String reason, Date createDateTime, String creator, int demographicNo) {
-        String sql = "SELECT a FROM Appointment a WHERE a.appointmentDate=?1 and a.providerNo=?2 and a.startTime=?3 and a.endTime=?4 and a.name=?5 and a.notes=?6 and a.reason=?7 and a.createDateTime like ?8 and a.creator = ?9 and a.demographicNo=?10";
+        String sql = "SELECT a FROM Appointment a WHERE a.appointmentDate=?1 and a.providerNo=?2 and a.startTime=?3 and a.endTime=?4 and a.name=?5 and a.notes=?6 and a.reason=?7 and a.createDateTime = ?8 and a.creator = ?9 and a.demographicNo=?10";
         Query query = entityManager.createQuery(sql);
         query.setParameter(1, appointmentDate);
         query.setParameter(2, providerNo);
@@ -410,7 +410,7 @@ public class OscarAppointmentDaoImpl extends AbstractDaoImpl<Appointment> implem
 
     @Override
     public List<Object[]> findAppointments(Date sDate, Date eDate) {
-        String sql = "FROM Appointment a, Demographic d " +
+        String sql = "SELECT a, d FROM Appointment a, Demographic d " +
                 "WHERE a.demographicNo = d.DemographicNo " +
                 "AND d.Hin <> '' " +
                 "AND a.appointmentDate >= ?1 " +
@@ -428,7 +428,7 @@ public class OscarAppointmentDaoImpl extends AbstractDaoImpl<Appointment> implem
 
     @Override
     public List<Object[]> findPatientAppointments(String providerNo, Date from, Date to) {
-        StringBuilder sql = new StringBuilder("FROM Demographic d, Appointment a, Provider p " +
+        StringBuilder sql = new StringBuilder("SELECT d, a, p FROM Demographic d, Appointment a, Provider p " +
                 "WHERE a.demographicNo = d.DemographicNo " +
                 "AND a.providerNo = p.ProviderNo ");
 
@@ -459,7 +459,7 @@ public class OscarAppointmentDaoImpl extends AbstractDaoImpl<Appointment> implem
 
     @Override
     public List<Appointment> search_unbill_history_daterange(String providerNo, Date startDate, Date endDate) {
-        String sql = "select a from Appointment a where a.providerNo=? and a.appointmentDate >=? and a.appointmentDate<=? and a.status NOT LIKE 'B%' and a.demographicNo <> 0 order by a.appointmentDate desc, a.startTime desc";
+        String sql = "select a from Appointment a where a.providerNo=?1 and a.appointmentDate >=?2 and a.appointmentDate<=?3 and a.status NOT LIKE 'B%' and a.demographicNo <> 0 order by a.appointmentDate desc, a.startTime desc";
         Query query = entityManager.createQuery(sql);
         query.setParameter(1, providerNo);
         query.setParameter(2, startDate);
@@ -524,7 +524,7 @@ public class OscarAppointmentDaoImpl extends AbstractDaoImpl<Appointment> implem
                                          Date endTime2, Date startTime3, Date endTime3, Integer programId) {
         String sql = "select a from Appointment a where a.appointmentDate = ?1 and a.providerNo = ?2 and " +
         "a.status <>'C' and a.status<>'D' and ((a.startTime >= ?3 and a.startTime<= ?4) or " +
-        "(a.endTime>= ?5 and a.endTime<= ?6) or (a.startTime <= ?7 and a.endTime>= ?8) ) and program_id=?9";
+        "(a.endTime>= ?5 and a.endTime<= ?6) or (a.startTime <= ?7 and a.endTime>= ?8) ) and a.programId=?9";
         Query query = entityManager.createQuery(sql);
         query.setParameter(1, date);
         query.setParameter(2, providerNo);
@@ -543,7 +543,7 @@ public class OscarAppointmentDaoImpl extends AbstractDaoImpl<Appointment> implem
 
     @Override
     public List<Object[]> search_appt_future(Integer demographicNo, Date from, Date to) {
-        StringBuilder sql = new StringBuilder("FROM Appointment a, Provider p " +
+        StringBuilder sql = new StringBuilder("SELECT a, p FROM Appointment a, Provider p " +
                 "WHERE a.providerNo = p.ProviderNo and " +
                 "a.demographicNo = ?1 and " +
                 "a.appointmentDate >= ?2 and " +
@@ -560,7 +560,7 @@ public class OscarAppointmentDaoImpl extends AbstractDaoImpl<Appointment> implem
 
     @Override
     public List<Object[]> search_appt_past(Integer demographicNo, Date from, Date to) {
-        StringBuilder sql = new StringBuilder("FROM Appointment a, Provider p " +
+        StringBuilder sql = new StringBuilder("SELECT a, p FROM Appointment a, Provider p " +
                 "WHERE a.providerNo = p.ProviderNo and " +
                 "a.demographicNo = ?1 and " +
                 "a.appointmentDate < ?2 and " +
@@ -596,7 +596,7 @@ public class OscarAppointmentDaoImpl extends AbstractDaoImpl<Appointment> implem
     @Override
     public List<Object[]> search_appt_data1(String providerNo, Date appointmentDate, Date startTime, Date endTime,
                                             Date createDateTime, String creator, Integer demographicNo) {
-        String sql = "from Provider prov, Appointment app " +
+        String sql = "SELECT prov, app from Provider prov, Appointment app " +
                 "where app.providerNo = prov.id and " +
                 "app.providerNo=?1 and " +
                 "app.appointmentDate=?2 and " +
@@ -621,7 +621,7 @@ public class OscarAppointmentDaoImpl extends AbstractDaoImpl<Appointment> implem
 
     @Override
     public List<Object[]> export_appt(Integer demographicNo) {
-        String sql = "from Appointment app, Provider prov where app.providerNo = prov.id and app.demographicNo = ?1";
+        String sql = "SELECT app, prov from Appointment app, Provider prov where app.providerNo = prov.id and app.demographicNo = ?1";
         Query query = entityManager.createQuery(sql);
         query.setParameter(1, demographicNo);
 
@@ -671,7 +671,7 @@ public class OscarAppointmentDaoImpl extends AbstractDaoImpl<Appointment> implem
 
     @Override
     public List<Object[]> findAppointmentAndProviderByAppointmentNo(Integer apptNo) {
-        String sql = "FROM Appointment a, Provider p WHERE a.providerNo = p.ProviderNo AND a.id = ?1";
+        String sql = "SELECT a, p FROM Appointment a, Provider p WHERE a.providerNo = p.ProviderNo AND a.id = ?1";
         Query query = entityManager.createQuery(sql);
         query.setParameter(1, apptNo);
         return query.getResultList();

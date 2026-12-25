@@ -33,7 +33,7 @@
         errorPage="/errorpage.jsp" %>
 <%@ page import="org.apache.commons.text.StringEscapeUtils" %>
 <%@ page import="ca.openosp.OscarProperties" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 
 <jsp:useBean id="myTempBean" class="ca.openosp.ScheduleTemplateBean" scope="page"/>

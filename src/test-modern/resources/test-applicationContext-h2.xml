@@ -37,7 +37,8 @@
         <property name="hibernateProperties">
             <props>
                 <prop key="hibernate.dialect">org.hibernate.dialect.H2Dialect</prop>
-                <prop key="hibernate.transform_hbm_xml.enabled">true</prop>
+                <!-- Native queries return java.sql.Timestamp/Date as in Hibernate 5; the code casts results to java.util.Date -->
+                <prop key="hibernate.query.native.prefer_jdbc_datetime_types">true</prop>
                 <prop key="hibernate.show_sql">false</prop>
                 <prop key="hibernate.format_sql">false</prop>
                 <prop key="hibernate.hbm2ddl.auto">create</prop>
@@ -69,7 +70,8 @@
         <property name="jpaProperties">
             <props>
                 <prop key="hibernate.dialect">org.hibernate.dialect.H2Dialect</prop>
-                <prop key="hibernate.transform_hbm_xml.enabled">true</prop>
+                <!-- Native queries return java.sql.Timestamp/Date as in Hibernate 5; the code casts results to java.util.Date -->
+                <prop key="hibernate.query.native.prefer_jdbc_datetime_types">true</prop>
                 <prop key="hibernate.show_sql">false</prop>
                 <prop key="hibernate.hbm2ddl.auto">create</prop>
                 <prop key="hibernate.cache.use_second_level_cache">false</prop>

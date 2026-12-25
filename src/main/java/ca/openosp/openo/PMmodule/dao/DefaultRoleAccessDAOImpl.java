@@ -42,7 +42,7 @@ public class DefaultRoleAccessDAOImpl extends HibernateDaoSupport implements Def
     }
 
     public List<Object[]> findAllRolesAndAccessTypes() {
-        return (List<Object[]>) getHibernateTemplate().find("FROM DefaultRoleAccess a, AccessType b WHERE a.id = b.Id");
+        return (List<Object[]>) getHibernateTemplate().find("SELECT a, b FROM DefaultRoleAccess a, AccessType b WHERE a.id = b.Id");
     }
 
 }

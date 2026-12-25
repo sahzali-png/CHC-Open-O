@@ -43,7 +43,7 @@
 <%@ page
         import="java.sql.*, java.util.*, ca.openosp.MyDateFormat, ca.openosp.openo.commn.OtherIdManager,ca.openosp.openo.demographic.data.*,java.text.SimpleDateFormat,ca.openosp.openo.utility.SpringUtils" %>
 <%@ page import="ca.openosp.openo.event.EventService" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 <%@page import="ca.openosp.openo.commn.dao.OscarAppointmentDao" %>
 <%@page import="ca.openosp.openo.commn.model.Appointment" %>

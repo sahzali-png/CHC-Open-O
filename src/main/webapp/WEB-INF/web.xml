@@ -254,6 +254,16 @@
 		<url-pattern>/ops/*</url-pattern>
 	</servlet-mapping>
 
+    <!-- Keep other sites from loading the CSRFGuard script, which carries the session's CSRF token -->
+    <filter>
+        <filter-name>CsrfGuardScriptFilter</filter-name>
+        <filter-class>ca.openosp.openo.app.CsrfGuardScriptFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>CsrfGuardScriptFilter</filter-name>
+        <url-pattern>/csrfguard</url-pattern>
+    </filter-mapping>
+
     <!-- HTTP header sec -->
     <filter>
         <filter-name>ClickjackFilterSameOrigin</filter-name>

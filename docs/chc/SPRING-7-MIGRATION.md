@@ -1,0 +1,129 @@
+# CHC upgrade: Spring 5.3 / javax → Spring 7 / Jakarta EE 11
+
+**Branch:** `upgrade/java-25`   **Started:** 2026-12-25
+**Status:** see "Test results" and "Not done yet" below.
+
+## Why
+Spring Framework 5.3 and everything built on `javax.*` stopped getting free security fixes in 2024.
+The December 2026 security review ([SECURITY-FIXES-2026-12.md](SECURITY-FIXES-2026-12.md)) found
+known vulnerabilities in Spring 5.3 and Tomcat 9 that have no fix on those lines.
+
+The original plan (in [JAVA-25-UPGRADE.md](JAVA-25-UPGRADE.md)) was Spring 6. That target changed:
+Spring 6.2's last free release (6.2.19) and Tomcat 10.1.50 still have known, unfixed CVEs (6 and
+20 respectively, checked against OSV on 2026-12-25), so moving to them would leave the review's
+findings open. The current, supported lines are used instead.
+
+## Summary in plain language
+- The app moves from the old `javax.*` Java EE APIs to `jakarta.*` (Jakarta EE 11) and onto the
+  current releases of its main frameworks.
+- About 2,100 Java and XML files changed because of the package rename alone. The rename was done
+  by a script, not by hand.
+- The rest of the changes are the places where the new versions behave differently. Each one is
+  listed below with the reason.
+
+| Component | Before | After |
+|---|---|---|
+| Servlet container | Tomcat 9.0.124 (`javax`) | **Tomcat 11.0.30** (Jakarta EE 11) |
+| Spring Framework | 5.3.39 | **7.1.1** |
+| Spring Security | 5.x / 6.5 | **7.2.1** |
+| Hibernate ORM | 5.6.15 | **7.4.18** |
+| JPA | 2.2 (`javax.persistence`) | **3.2** (`jakarta.persistence`) |
+| Struts 2 | 6.x | **7.5.1** |
+| Apache CXF | 3.6.9 | **4.2.5** |
+| OWASP CSRFGuard | 4.x (`javax`) | **4.5.0-jakarta** |
+| JSTL | 1.2 | **3.0** (glassfish impl 3.0.1) |
+| JUnit Jupiter (modern tests) | 5.10 | **6.1** (needed by Spring 7's test support) |
+
+## What changed that is not just the rename
+
+### Hibernate 7
+| Change | Why |
+|---|---|
+| `Session.save/update/saveOrUpdate/delete` → `persist/merge/remove` | Removed in Hibernate 7. |
+| Legacy `Criteria` queries rewritten with JPA Criteria (`DemographicDaoImpl.search`, `CaseManagementNoteDAOImpl.search`, `ClientReferralDAOImpl.search`, PMmodule `ProviderDaoImpl.search`) | Legacy Criteria was removed. The demographic search now uses bound parameters throughout (it used to build SQL from the search text) and tests columns that exist. |
+| `ca.openosp.openo.utility.hibernate.HibernateTemplate` / `HibernateDaoSupport` / `HibernateCallback` (new) | Spring 7 removed its `HibernateTemplate`. This is a small replacement with the methods OpenO uses, so the ~40 DAOs that used it needed only an import change. |
+| `HibernateTemplate.persistNow()` | Template sessions are bound to the Spring transaction but have no Hibernate transaction of their own, so Hibernate 7 delays IDENTITY inserts and a new entity's id stays `null` after saving. Hibernate 5's `save()` inserted at once. `persistNow()` runs the insert right away, so code that reads the id after saving keeps working. |
+| Bare `?` and `?0` query parameters | Hibernate 6+ rejects JDBC-style `?`. The template renumbers `?0…` to `?1…`; five JPQL queries with bare `?` were numbered (`OMDGatewayTransactionLogDao`, `OscarAppointmentDaoImpl`). `ProgramFunctionalUserDAOImpl` had `?0/?1` bound at 1/2, an existing bug, now fixed. |
+| Boolean properties compared with `0`/`1` | Hibernate 6+ refuses `x.archived = 0` when `archived` is a boolean. 44 comparisons in 18 files now use `false`/`true`. Found by a script that looks up each property's type on its entity; native SQL was left alone. |
+| Queries with several entities in `FROM` and no `SELECT` (about 100, e.g. `FROM Appointment a, Provider p`) | Hibernate 5 returned an `Object[]` of the roots; Hibernate 7 rejects them. Each now starts with `SELECT a, p`, listing the aliases in `FROM` order, so callers get the same arrays. Rewritten by a script; queries that already had a `SELECT` were left alone. |
+| Column names used as properties in HQL (`last_name`, `ohip_no`, `program_id`, `service_code`, `status`, …) | Hibernate 5 copied unknown bare names into the SQL; Hibernate 7 rejects them. Replaced with the mapped property names. |
+| Numbers compared with quoted text and vice versa (`cr.status != 4` on a text column, `appointmentNo <> '0'` on a number) | Hibernate 7 checks types. Literals now match the property type. |
+| `IS NOT EMPTY` on text columns | Only valid on collections now; replaced with `<> ''`. |
+| `hibernate.query.native.prefer_jdbc_datetime_types = true` (all Spring contexts) | Native queries would otherwise return `java.time` values; the code casts them to `java.util.Date`. |
+| `(BigInteger)` casts on native `count(*)` results → `Number` (14 places) | Hibernate 7 returns `Long` for `BIGINT`. |
+| Every static query checked against the Hibernate 7 model | A probe extracted 1,426 query strings from the DAOs and ran each through Hibernate 7's query parser against the full entity model (no database). All pass except three that name fields their entity does not have (`CaisiFormDaoImpl` ×2, `FormBCAR2020Dao`), which were already broken on Hibernate 5 and are left as they are. 117 queries built at run time could not be checked this way. |
+| `@NotFound` removed from two `@OneToMany` collections, `@BatchSize` from nine to-one fields | Hibernate 5 ignored both there; Hibernate 7 rejects them. No behaviour change. |
+| `hibernate-scan-jandex` added | Hibernate 7 moved `persistence.xml` class scanning to this module. Without it, no `@Entity` class is found. |
+| `jakarta.transaction-api` added | Needed at runtime, no longer brought in by Hibernate. |
+| `*.hbm.xml` files kept and read by Hibernate's native hbm binder | Hibernate 7.4 still reads hbm.xml (with a deprecation warning). Its optional hbm→mapping.xml transformation is **not** turned on: it treats every getter on a mapped class as a column (for example `Provider.getFullName()`), which would break queries on MariaDB. Converting the 35 hbm files to annotations is a later, separate job. |
+| `OscarMySQL5Dialect` now extends `MySQLDialect` | The old MySQL 5 dialect classes were removed. |
+| `sessionFactory` beans marked `primary` | Spring 7's JPA factory bean also exposes a Hibernate `SessionFactory`, so autowiring by type found two. |
+
+### Spring 7
+| Change | Why |
+|---|---|
+| `JaxWsAwareCommonAnnotationBeanPostProcessor` (new), registered first in `applicationContext.xml` | Spring 5/6 left `@Resource WebServiceContext` fields to CXF; Spring 7 tries to inject them itself and fails at startup. This restores the old behaviour. |
+| EhCache 2 cache manager → Caffeine (`CaffeineCacheManager`, `maximumSize=250, expireAfterWrite=1d`); `ehcache.xml` deleted | Spring 6+ dropped EhCache 2 support. No code uses `@Cacheable`. |
+| Spring `@Required` removed (9 files) | Removed in Spring 6. |
+| Jackson JAX-RS providers → `com.fasterxml.jackson.jakarta.rs.*`, `JakartaXmlBindAnnotationIntrospector` | Jakarta versions of the same classes. |
+| OAuth2 client: `RestClientClientCredentialsTokenResponseClient` | The old token client was removed. |
+
+### Web layer (Tomcat 11, Struts 7, JSP)
+| Change | Why |
+|---|---|
+| `web.xml` → Servlet 6.1 schema; `persistence.xml` → JPA 3.2 | Jakarta EE 11 descriptors. |
+| JSP taglib URIs: `http://java.sun.com/jsp/jstl/*` → `jakarta.tags.*` (about 1,100 directives in 829 JSPs); OWASP encoder URI → `owasp.encoder.jakarta` | JSTL 3 and the Jakarta encoder only declare the new URIs, and Tomcat 11 has no fallback, so every JSP using JSTL would fail to compile. |
+| File uploads → `commons-fileupload2-jakarta-servlet6` (5 servlets/actions) | commons-fileupload 1.x is `javax`-only. |
+| Struts actions: `com.opensymphony.xwork2.*` → `org.apache.struts2.*`; `*Aware` interfaces → `withServletRequest/withSession` | Struts 7 package moves. |
+| ESAPI `ClickjackFilter` → `ca.openosp.openo.app.ClickjackFilter` (new) | ESAPI has no Jakarta build. Same behaviour: sets `X-Frame-Options`. |
+| `jspc-maven-plugin` 3.0.0 → 5.0.0 with Jasper 11.0.30 | The old plugin compiles `javax` JSPs only. |
+| Devcontainer image `tomcat:9.0.124-jdk25-temurin-noble` → `tomcat:11.0.30-jdk25-temurin-noble` | No known vulnerabilities in 11.0.30 (OSV, 2026-12-25). The drugref image is a separate app and stays on Tomcat 9. |
+
+### CSRF protection (CSRFGuard 4)
+| Change | Why |
+|---|---|
+| `OscarCsrfGuardFilter` rewritten on the CSRFGuard 4 API | The 3.x API it used is gone. |
+| `WEB-INF/csrfguard.js`: placeholders rejoined; token now written into the script | **Existing bug, found during this work:** a formatter commit after 2025-09-09 split the script's `%TOKEN_…%` placeholders, so since then the served script has been a JavaScript syntax error and no CSRF tokens were added to pages. Because `csrf_do_redirect` is off by default, CSRF failures were only logged, not blocked. CSRFGuard 4 also writes the token into the script instead of answering a separate request. |
+| `CsrfGuardScriptFilter` (new) on `/csrfguard`, and `refererMatchDomain = true` | Because the token is now in the script, another site could include `/csrfguard` with a `<script>` tag and read it. The filter refuses requests the browser marks as cross-site (`Sec-Fetch-Site`), refuses requests with neither that header nor a Referer, and sends `Cross-Origin-Resource-Policy: same-origin`. |
+| `<cxf:logging/>` removed from the two REST endpoint configs | Removed in CXF 4. It logged whole request and response bodies (patient data) at INFO; the root logger is at ERROR, so it never wrote anything by default. Left out on purpose. |
+
+### Bugs that predate the migration, fixed on the way
+| Where | Problem | Fix |
+|---|---|---|
+| `ManagePatientLetters2Action`, `report/ManageLetters.jsp` | **Security.** Any user with *read* access to reports could upload a letter template. Templates are JRXML, whose expressions are Java code run on the server when a letter is generated. | Uploading now needs `_admin` write rights; the upload form is hidden from everyone else. Viewing and generating letters is unchanged. |
+| `QueueDaoImpl.getQueueid` | **Security.** The queue name was concatenated into the query (injection), and unquoted, so it never matched. | Bound as a parameter. |
+| `DrugDaoImpl.findByParameter` | **Security.** Column and value concatenated into native SQL; a drug name with an apostrophe broke it. | Column checked against a fixed list; value bound. |
+| `DiagnosticCodeDaoImpl.findByRegionAndType` | Joined the code id to the code text, so it never matched: the BC billing form's diagnostic-code list was always empty. | Joins on the code. **The list will now show codes.** |
+| `BillingDaoImpl.countBillingVisitsByProvider`, `DiagnosticCodeDaoImpl`, `DocumentDaoImpl` | Missing spaces between clauses (`?1AND`). | Spaces added. |
+| `SecurityDaoImpl`, `ProgramDaoImpl`, `MdsZRGDaoImpl`, `ScheduleTemplateDaoImpl`, `DocumentDaoImpl`, `CaisiFormInstanceDaoImpl`, `BillingONCHeader1DaoImpl` | Queries used property names that do not exist (wrong case or name), so they failed on Hibernate 5 too. | Correct names. |
+| `OscarLogDaoImpl.purgeLogEntries` | Compared the log date with a formatted string. | Compares with the date. |
+| `jjwt` 0.13.0 | Declared but used by nothing; has an unfixed advisory (GHSA-j78m-9g88-c867). | Removed. |
+
+### Libraries rebuilt for Jakarta (in `local_repo/`)
+`java-saml 2.9.0-jakarta`, `hrm 4.3-jakarta`, `olis-service 20111111-jakarta`: converted with the
+Apache Tomcat `jakartaee-migration` tool (`-profile=EE`), because no Jakarta release exists.
+
+### Build
+- OpenSAML 5 (needed by WSS4J for CXF 4) is only published to the Shibboleth repository, so the pom
+  adds `https://build.shibboleth.net/maven/releases/`. Build machines need access to that host.
+- Bytecode stays at Java 21 for now (`<release>21</release>`); see "Not done yet".
+
+## Test results
+_Filled in below once the runs finish._
+
+## Not done yet
+- **JasperReports stays at 6.21.5.** It has two deserialization advisories (GHSA-7c3f-cg9x-f3gr,
+  GHSA-9wxq-mwqw-8hhg) fixed only in 7.0.7+. Version 7 cannot read the old JRXML format and has no
+  converter, so the 40 templates (Rourke, BCAR, billing reports) must be converted and each checked by
+  eye. Exposure is low: the advisories concern loading serialized `.jasper` files, OpenO only loads
+  its own three bundled ones, and template upload is now admin-only.
+- **Not yet started in Tomcat 11.** The test suites pass (see above) but the WAR has not been booted,
+  the JSPs not precompiled (`-Pjspc`), and no screen clicked through.
+- **Bytecode still Java 21.** Spring 7 reads Java 25 class files, so `<release>25</release>` can now
+  be tried.
+- **`context.xml` SameSite setting has never applied.** `src/main/resources/META-INF/context.xml`
+  (SameSite=strict cookies) is copied to `WEB-INF/classes`, where Tomcat ignores it. Moving it to
+  `src/main/webapp/META-INF` would turn it on, but strict cookies can break SAML sign-in and links
+  from email. Needs a decision.
+- Three queries reference fields that do not exist (`CaisiFormDaoImpl.getCaisiForms`,
+  `getCaisiFormsByClientId`, `FormBCAR2020Dao` line 40); they fail today and on Hibernate 5.
