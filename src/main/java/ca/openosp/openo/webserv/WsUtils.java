@@ -28,7 +28,7 @@ package ca.openosp.openo.webserv;
 import java.lang.management.ManagementFactory;
 import java.util.Date;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.apache.logging.log4j.Logger;
 import ca.openosp.openo.PMmodule.dao.ProviderDao;

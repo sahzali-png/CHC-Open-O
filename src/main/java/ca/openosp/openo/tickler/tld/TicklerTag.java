@@ -26,10 +26,10 @@
 
 package ca.openosp.openo.tickler.tld;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.jsp.JspException;
-import javax.servlet.jsp.JspWriter;
-import javax.servlet.jsp.tagext.TagSupport;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.jsp.JspException;
+import jakarta.servlet.jsp.JspWriter;
+import jakarta.servlet.jsp.tagext.TagSupport;
 
 import ca.openosp.openo.commn.dao.ViewDao;
 import ca.openosp.openo.commn.model.View;

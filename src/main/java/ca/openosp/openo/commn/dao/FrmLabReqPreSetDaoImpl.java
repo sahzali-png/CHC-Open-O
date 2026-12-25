@@ -5,7 +5,7 @@ package ca.openosp.openo.commn.dao;
 import java.util.List;
 import java.util.Properties;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.commn.model.FrmLabReqPreSet;
 import org.springframework.stereotype.Repository;

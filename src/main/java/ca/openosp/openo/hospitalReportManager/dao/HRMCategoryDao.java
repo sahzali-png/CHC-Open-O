@@ -12,8 +12,8 @@ package ca.openosp.openo.hospitalReportManager.dao;
 
 import java.util.List;
 
-import javax.persistence.NoResultException;
-import javax.persistence.Query;
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.commn.dao.AbstractDaoImpl;
 import ca.openosp.openo.hospitalReportManager.model.HRMCategory;

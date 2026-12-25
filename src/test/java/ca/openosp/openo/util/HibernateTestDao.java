@@ -5,12 +5,12 @@ import java.util.List;
 
 
 import ca.openosp.openo.commn.model.Demographic;
-import org.springframework.orm.hibernate5.HibernateTemplate;
+import ca.openosp.openo.utility.hibernate.HibernateTemplate;
 import org.hibernate.Session;
-import org.springframework.orm.hibernate5.HibernateCallback;
+import ca.openosp.openo.utility.hibernate.HibernateCallback;
 import org.hibernate.HibernateException;
 
-import org.hibernate.Query;
+import org.hibernate.query.Query;
 
 import ca.openosp.openo.model.security.Secrole;
 import ca.openosp.openo.commn.model.Provider;

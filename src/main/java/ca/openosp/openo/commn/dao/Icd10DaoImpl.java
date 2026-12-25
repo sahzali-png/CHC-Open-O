@@ -6,7 +6,7 @@ import ca.openosp.openo.commn.model.AbstractCodeSystemModel;
 import ca.openosp.openo.commn.model.Icd10;
 import org.springframework.stereotype.Repository;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 import java.util.Collections;
 import java.util.List;
 

@@ -5,7 +5,7 @@
  */
 package ca.kai.util;
 
-import javax.servlet.http.Cookie;
+import jakarta.servlet.http.Cookie;
 
 public class SecurityUtils {
 

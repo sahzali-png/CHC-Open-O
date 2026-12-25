@@ -11,7 +11,7 @@ import org.apache.logging.log4j.Logger;
 import ca.openosp.openo.casemgmt.model.ClientImage;
 import ca.openosp.openo.utility.MiscUtils;
 import ca.openosp.openo.utility.QueueCache;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 
 /**
  * Anyone modifying get and set methods should take note of the dataCache and

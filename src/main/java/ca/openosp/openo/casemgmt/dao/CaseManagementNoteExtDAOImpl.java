@@ -7,7 +7,7 @@ import java.util.Date;
 import java.util.List;
 
 import ca.openosp.openo.casemgmt.model.CaseManagementNoteExt;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 
 public class CaseManagementNoteExtDAOImpl extends HibernateDaoSupport implements CaseManagementNoteExtDAO {
 

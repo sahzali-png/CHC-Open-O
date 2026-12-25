@@ -3,7 +3,7 @@
 
 package ca.openosp.openo.daos.security;
 
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 
 import ca.openosp.openo.model.security.Secobjectname;
 

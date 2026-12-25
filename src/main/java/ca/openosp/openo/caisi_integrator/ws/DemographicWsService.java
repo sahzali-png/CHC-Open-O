@@ -3,12 +3,12 @@ package ca.openosp.openo.caisi_integrator.ws;
 import java.net.MalformedURLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.xml.ws.WebEndpoint;
-import javax.xml.ws.WebServiceFeature;
+import jakarta.xml.ws.WebEndpoint;
+import jakarta.xml.ws.WebServiceFeature;
 import javax.xml.namespace.QName;
 import java.net.URL;
-import javax.xml.ws.WebServiceClient;
-import javax.xml.ws.Service;
+import jakarta.xml.ws.WebServiceClient;
+import jakarta.xml.ws.Service;
 
 /**
  * JAX-WS web service client for CAISI Integrator demographic data integration.
@@ -28,13 +28,13 @@ import javax.xml.ws.Service;
  *   <li>Consent and privacy management</li>
  * </ul>
  *
- * This class extends {@link javax.xml.ws.Service} and follows the JAX-WS service pattern,
+ * This class extends {@link jakarta.xml.ws.Service} and follows the JAX-WS service pattern,
  * providing multiple constructors for different initialization scenarios with support for
  * custom WSDL locations and web service features.
  *
  * @see DemographicWs
- * @see javax.xml.ws.Service
- * @see javax.xml.ws.WebServiceClient
+ * @see jakarta.xml.ws.Service
+ * @see jakarta.xml.ws.WebServiceClient
  * @since 2026-01-24
  */
 @WebServiceClient(name = "DemographicWsService", wsdlLocation = "file:DemographicService.wsdl", targetNamespace = "http://ws.caisi_integrator.oscarehr.org/")

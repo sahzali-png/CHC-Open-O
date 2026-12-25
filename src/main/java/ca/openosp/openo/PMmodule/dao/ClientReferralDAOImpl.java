@@ -7,14 +7,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.logging.log4j.Logger;
-import org.hibernate.Criteria;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import org.hibernate.Session;
-import org.hibernate.criterion.Expression;
 import ca.openosp.openo.PMmodule.model.ClientReferral;
 import ca.openosp.openo.PMmodule.model.Program;
 import ca.openosp.openo.commn.model.Admission;
 import ca.openosp.openo.utility.MiscUtils;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.hibernate.SessionFactory;
 
@@ -258,13 +259,15 @@ public class ClientReferralDAOImpl extends HibernateDaoSupport implements Client
         //Session session = getSession();
         Session session = sessionFactory.getCurrentSession();
         try {
-            Criteria criteria = session.createCriteria(ClientReferral.class);
+            CriteriaBuilder cb = session.getCriteriaBuilder();
+            CriteriaQuery<ClientReferral> cq = cb.createQuery(ClientReferral.class);
+            Root<ClientReferral> r = cq.from(ClientReferral.class);
 
             if (referral != null && referral.getProgramId().longValue() > 0) {
-                criteria.add(Expression.eq("ProgramId", referral.getProgramId()));
+                cq.where(cb.equal(r.get("ProgramId"), referral.getProgramId()));
             }
 
-            return criteria.list();
+            return session.createQuery(cq).list();
         } finally {
             //this.releaseSession(session);
             session.close();

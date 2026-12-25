@@ -9,9 +9,9 @@ import org.apache.openjpa.enhance.RedefinitionHelper;
 import org.apache.openjpa.enhance.PCRegistry;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.openjpa.enhance.StateManager;
-import javax.persistence.Column;
+import jakarta.persistence.Column;
 import org.apache.openjpa.persistence.jdbc.Index;
-import javax.persistence.Embeddable;
+import jakarta.persistence.Embeddable;
 import org.apache.openjpa.enhance.PersistenceCapable;
 import java.io.Serializable;
 

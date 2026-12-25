@@ -6,12 +6,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.logging.log4j.Logger;
-import org.hibernate.Query;
+import org.hibernate.query.Query;
 import org.hibernate.Session;
 import ca.openosp.openo.PMmodule.model.ProgramClientStatus;
 import ca.openosp.openo.commn.model.Admission;
 import ca.openosp.openo.utility.MiscUtils;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.hibernate.SessionFactory;
 
@@ -63,8 +63,8 @@ public class ProgramClientStatusDAOImpl extends HibernateDaoSupport implements P
         List teams = new ArrayList();
         try {
             Query query = session.createQuery("select pt.id from ProgramClientStatus pt where pt.programId = ?1 and pt.name = ?2");
-            query.setLong(1, programId.longValue());
-            query.setString(2, statusName);
+            query.setParameter(1, programId.longValue());
+            query.setParameter(2, statusName);
 
             teams = query.list();
 

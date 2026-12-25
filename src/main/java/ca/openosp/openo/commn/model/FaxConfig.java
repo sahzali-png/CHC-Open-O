@@ -27,7 +27,7 @@ import ca.openosp.openo.utility.EncryptionUtils;
 import ca.openosp.openo.utility.MiscUtils;
 import org.apache.logging.log4j.Logger;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "fax_config")

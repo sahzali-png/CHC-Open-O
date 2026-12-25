@@ -28,7 +28,7 @@ package ca.openosp.openo.messenger.data;
 
 import java.util.List;
 
-import javax.servlet.jsp.JspWriter;
+import jakarta.servlet.jsp.JspWriter;
 
 import ca.openosp.openo.commn.dao.OscarCommLocationsDao;
 import ca.openosp.openo.commn.model.OscarCommLocations;

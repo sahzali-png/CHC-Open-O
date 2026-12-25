@@ -9,7 +9,7 @@ import java.util.List;
 import org.apache.logging.log4j.Logger;
 import ca.openosp.openo.casemgmt.model.CaseManagementCPP;
 import ca.openosp.openo.utility.MiscUtils;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 
 /*
  * Updated by Eugene Petruhin on 09 jan 2009 while fixing #2482832 & #2494061

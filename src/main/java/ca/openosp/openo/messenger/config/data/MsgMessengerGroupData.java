@@ -30,7 +30,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-import javax.servlet.jsp.JspWriter;
+import jakarta.servlet.jsp.JspWriter;
 
 import ca.openosp.openo.PMmodule.dao.ProviderDao;
 import ca.openosp.openo.commn.dao.GroupMembersDao;

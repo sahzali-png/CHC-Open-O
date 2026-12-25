@@ -36,12 +36,19 @@
         <hl7.fhir.core.version>6.9.10</hl7.fhir.core.version>
         <hapi.structures.version>2.3</hapi.structures.version>
         <!-- Apache CXF Version -->
-        <cxf.version>3.6.12</cxf.version>
+        <cxf.version>4.2.5</cxf.version>
         <!-- Netty Version (for transitive dependency security fixes) -->
         <netty.version>4.1.137.Final</netty.version>
         <!-- Jackson Version -->
         <jackson.version>2.21.7</jackson.version>
+        <!-- Jakarta EE 11 platform: Spring Framework 7.1, Hibernate ORM 7.4, Tomcat 11 -->
+        <spring.version>7.1.1</spring.version>
+        <spring-security.version>7.2.1</spring-security.version>
+        <hibernate.version>7.4.18.Final</hibernate.version>
+        <struts2.version>7.5.1</struts2.version>
+        <axis2.version>2.0.2</axis2.version>
         <struts.devMode>false</struts.devMode>
+        <javac.maxerrs>100</javac.maxerrs>
         <!-- Test properties -->
         <skipModernTests>false</skipModernTests>
         <skipLegacyTests>false</skipLegacyTests>
@@ -62,6 +69,17 @@
         <repository>
             <id>central</id>
             <url>https://repo.maven.apache.org/maven2</url>
+        </repository>
+
+        <!-- Shibboleth's official repository: OpenSAML 4+ is published only here, not on Maven Central.
+             Needed by WSS4J (CXF 4 WS-Security, used by the MCEDT and integrator SOAP clients).
+             Listed after Central so it is only asked for what Central does not have. -->
+        <repository>
+            <id>shibboleth-releases</id>
+            <url>https://build.shibboleth.net/maven/releases/</url>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
         </repository>
 
         <!-- Primarily needed for com.github.openosp:ultrabuk-htmltopdf-java.
@@ -86,19 +104,19 @@
         <dependencies>
             <!-- JAXB dependencies for Java 21 compatibility -->
             <dependency>
-                <groupId>javax.xml.bind</groupId>
-                <artifactId>jaxb-api</artifactId>
-                <version>2.3.1</version>
+                <groupId>jakarta.xml.bind</groupId>
+                <artifactId>jakarta.xml.bind-api</artifactId>
+                <version>4.0.6</version>
             </dependency>
             <dependency>
                 <groupId>org.glassfish.jaxb</groupId>
                 <artifactId>jaxb-runtime</artifactId>
-                <version>2.3.9</version>
+                <version>4.0.10</version>
             </dependency>
             <dependency>
                 <groupId>org.glassfish.jaxb</groupId>
                 <artifactId>jaxb-core</artifactId>
-                <version>2.3.0.1</version>
+                <version>4.0.10</version>
             </dependency>
             <!-- CHC Java 25: bytecode libraries that must understand the Java 25 JVM.
                  Byte Buddy is used at runtime by Hibernate 5.6 (lazy-loading proxies) and in tests by
@@ -131,7 +149,7 @@
             <dependency>
                 <groupId>org.springframework</groupId>
                 <artifactId>spring-framework-bom</artifactId>
-                <version>5.3.39</version>
+                <version>${spring.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -183,27 +201,15 @@
             <!-- Transitive Hibernate/JPA dependencies -->
             <!-- Hibernate core -->
             <dependency>
-                <groupId>org.hibernate</groupId>
+                <groupId>org.hibernate.orm</groupId>
                 <artifactId>hibernate-core</artifactId>
-                <version>5.6.15.Final</version>
+                <version>${hibernate.version}</version>
             </dependency>
-            <!-- Hibernate commons annotations - transitive from hibernate-core -->
-            <dependency>
-                <groupId>org.hibernate.common</groupId>
-                <artifactId>hibernate-commons-annotations</artifactId>
-                <version>5.1.2.Final</version>
-            </dependency>
-            <!-- JPA API (javax namespace) - transitive from Hibernate 5.x -->
-            <dependency>
-                <groupId>javax.persistence</groupId>
-                <artifactId>javax.persistence-api</artifactId>
-                <version>2.2</version>
-            </dependency>
-            <!-- JPA API (jakarta namespace) - transitive from jaxws-ri -->
+                                    <!-- Jakarta Persistence 3.2 (Jakarta EE 11), required by Hibernate ORM 7 -->
             <dependency>
                 <groupId>jakarta.persistence</groupId>
                 <artifactId>jakarta.persistence-api</artifactId>
-                <version>2.2.3</version>
+                <version>3.2.0</version>
             </dependency>
             <!-- CHC security review (2026-12): pin transitive libraries to releases that fix published CVEs.
                  See the "OpenO security review (December 2026)" doc for the CVE list. -->
@@ -280,14 +286,14 @@
             <dependency>
                 <groupId>org.springframework.security</groupId>
                 <artifactId>spring-security-bom</artifactId>
-                <version>6.5.11</version>
+                <version>${spring-security.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
             <dependency>
                 <groupId>io.projectreactor</groupId>
                 <artifactId>reactor-bom</artifactId>
-                <version>2020.0.39</version>
+                <version>2026.0.1</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -316,7 +322,7 @@
         <dependency>
             <groupId>net.bull.javamelody</groupId>
             <artifactId>javamelody-core</artifactId>
-            <version>1.99.4</version>
+            <version>2.9.0</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.slf4j</groupId>
@@ -358,6 +364,12 @@
             <artifactId>log4j-api</artifactId>
             <version>${log4j2.version}</version>
         </dependency>
+        <dependency>
+            <!-- Sends SLF4J logging (CSRFGuard 4, CXF 4) to log4j2; without it those messages are discarded. -->
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-slf4j2-impl</artifactId>
+            <version>${log4j2.version}</version>
+        </dependency>
         <!--Enables log4j-2 binding from libraries that still use older Log4j-1 -->
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
@@ -392,9 +404,10 @@
             <version>2.18.0</version>
         </dependency>
         <dependency>
-            <groupId>commons-fileupload</groupId>
-            <artifactId>commons-fileupload</artifactId>
-            <version>1.6.0</version>
+            <!-- Jakarta Servlet 6 build of Commons FileUpload; 1.x only supports javax.servlet. Same version as Struts 7 uses. -->
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-fileupload2-jakarta-servlet6</artifactId>
+            <version>2.0.0-M5</version>
         </dependency>
         <dependency>
             <groupId>commons-collections</groupId>
@@ -466,9 +479,9 @@
         </dependency>
 
         <dependency>
-            <groupId>javax.servlet</groupId>
-            <artifactId>javax.servlet-api</artifactId>
-            <version>4.0.1</version>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <version>6.1.0</version>
             <scope>provided</scope>
         </dependency>
 
@@ -547,63 +560,39 @@
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-core</artifactId>
-            <version>5.3.39</version>
+            <version>${spring.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-tx</artifactId>
-            <version>5.3.39</version>
+            <version>${spring.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-orm</artifactId>
-            <version>5.3.39</version>
+            <version>${spring.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-webmvc</artifactId>
-            <version>5.3.39</version>
+            <version>${spring.version}</version>
         </dependency>
         <!-- throws an compilation error when removed/commented -->
-        <dependency>
-            <groupId>org.springframework.integration</groupId>
-            <artifactId>spring-integration-ftp</artifactId>
-            <version>5.5.20</version>
-            <exclusions>
-                <!-- Excluded this low version to avoid triggering security issue -->
-                <exclusion>
-                    <groupId>commons-net</groupId>
-                    <artifactId>commons-net</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.integration</groupId>
-            <artifactId>spring-integration-sftp</artifactId>
-            <version>5.5.20</version>
-            <exclusions>
-                <exclusion>
-                    <!-- Exclude old jcraft JSch in favor of maintained mwiede fork -->
-                    <groupId>com.jcraft</groupId>
-                    <artifactId>jsch</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
         <!-- throws 10 compilation errors when removed/commented -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-aspects</artifactId>
-            <version>5.3.39</version>
+            <version>${spring.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-test</artifactId>
-            <version>5.3.39</version>
+            <version>${spring.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-aop</artifactId>
-            <version>5.3.39</version>
+            <version>${spring.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>cglib</groupId>
@@ -621,14 +610,14 @@
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-crypto</artifactId>
-            <version>6.5.11</version>
+            <version>${spring-security.version}</version>
         </dependency>
 
         <!-- Source: https://mvnrepository.com/artifact/org.springframework.security/spring-security-oauth2-client -->
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-oauth2-client</artifactId>
-            <version>6.5.11</version>
+            <version>${spring-security.version}</version>
             <scope>compile</scope>
         </dependency>
 
@@ -636,7 +625,7 @@
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-webflux</artifactId>
-            <version>5.3.39</version>
+            <version>${spring.version}</version>
             <scope>compile</scope>
         </dependency>
 
@@ -650,15 +639,10 @@
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-context-support</artifactId>
-            <version>5.3.39</version>
+            <version>${spring.version}</version>
         </dependency>
 
         <!-- EhCache 2.x for Spring Cache -->
-        <dependency>
-            <groupId>net.sf.ehcache</groupId>
-            <artifactId>ehcache</artifactId>
-            <version>2.10.9.2</version>
-        </dependency>
 
       <!-- support for oneID only-->
       <dependency>
@@ -668,10 +652,11 @@
         <scope>compile</scope>
       </dependency>
 
+        <!-- java-saml has no Jakarta release: 2.9.0-jakarta in local_repo is the 2.9.0 jar converted with the Tomcat Jakarta EE migration tool -->
         <dependency>
             <groupId>com.onelogin</groupId>
             <artifactId>java-saml</artifactId>
-            <version>2.9.0</version>
+            <version>2.9.0-jakarta</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.codehaus.woodstox</groupId>
@@ -698,11 +683,11 @@
             <version>9.3.0</version>
         </dependency>
         <!-- https://mvnrepository.com/artifact/org.hibernate/hibernate-core -->
-        <dependency>
-            <groupId>org.hibernate</groupId>
-            <artifactId>hibernate-core</artifactId>
-            <version>5.6.15.Final</version>
-        </dependency>
+            <dependency>
+                <groupId>org.hibernate.orm</groupId>
+                <artifactId>hibernate-core</artifactId>
+                <version>${hibernate.version}</version>
+            </dependency>
 
         <!--  pdfbox -->
         <dependency>
@@ -718,9 +703,14 @@
 
         <!-- Glassfish JSTL 1.2.5 implementation (javax namespace for Servlet 4.0 compatibility) -->
         <dependency>
+            <groupId>jakarta.servlet.jsp.jstl</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+            <version>3.0.2</version>
+        </dependency>
+        <dependency>
             <groupId>org.glassfish.web</groupId>
-            <artifactId>javax.servlet.jsp.jstl</artifactId>
-            <version>1.2.5</version>
+            <artifactId>jakarta.servlet.jsp.jstl</artifactId>
+            <version>3.0.1</version>
         </dependency>
         <!-- CHC security review: xalan 2.7.3 (CVE-2022-34169 fix, pinned in dependencyManagement) no longer
              declares its serializer jar, which JSTL's XML tags need at runtime. -->
@@ -839,7 +829,7 @@
         <!-- Jackson JAXB annotations support - provides JaxbAnnotationIntrospector used in Spring configs -->
         <dependency>
             <groupId>com.fasterxml.jackson.module</groupId>
-            <artifactId>jackson-module-jaxb-annotations</artifactId>
+            <artifactId>jackson-module-jakarta-xmlbind-annotations</artifactId>
             <version>${jackson.version}</version>
         </dependency>
 
@@ -898,7 +888,7 @@
         <dependency>
             <groupId>omd</groupId>
             <artifactId>hrm</artifactId>
-            <version>4.3</version>
+            <version>4.3-jakarta</version>
         </dependency>
 
 
@@ -911,9 +901,9 @@
 
         <!-- email -->
         <dependency>
-            <groupId>com.sun.mail</groupId>
-            <artifactId>jakarta.mail</artifactId>
-            <version>1.6.8</version>
+            <groupId>org.eclipse.angus</groupId>
+            <artifactId>angus-mail</artifactId>
+            <version>2.0.5</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.jfree/jfreechart -->
@@ -960,7 +950,7 @@
         <dependency>
             <groupId>com.github.hazendaz</groupId>
             <artifactId>displaytag</artifactId>
-            <version>2.9.0</version>
+            <version>3.8.0</version>
             <exclusions>
                 <!-- Exclude SLF4J to use OpenO's managed version -->
                 <exclusion>
@@ -1019,7 +1009,7 @@
         <dependency>
             <groupId>ca.ssha.www</groupId>
             <artifactId>olis-service</artifactId>
-            <version>20111111</version>
+            <version>20111111-jakarta</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.bouncycastle/bcpkix-jdk18on -->
@@ -1038,14 +1028,14 @@
         <dependency>
             <groupId>org.apache.axis2</groupId>
             <artifactId>axis2</artifactId>
-            <version>1.8.2</version>
+            <version>${axis2.version}</version>
             <type>pom</type>
         </dependency>
         <!-- Detected as "Unused dependency" but don't remove it, caused 404 error after removing -->
         <dependency>
             <groupId>org.apache.axis2</groupId>
             <artifactId>axis2-transport-http</artifactId>
-            <version>1.8.2</version>
+            <version>${axis2.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.apache.ws.commons.schema</groupId>
@@ -1071,7 +1061,7 @@
         <dependency>
             <groupId>org.apache.axis2</groupId>
             <artifactId>axis2-adb</artifactId>
-            <version>1.8.2</version>
+            <version>${axis2.version}</version>
         </dependency>
 
         <!-- Added higher version to avoid security issue, suggested by GitHub Dependabot -->
@@ -1123,7 +1113,7 @@
         <dependency>
             <groupId>com.sun.xml.messaging.saaj</groupId>
             <artifactId>saaj-impl</artifactId>
-            <version>1.5.3</version>
+            <version>3.0.6</version>
         </dependency>
 
         <!-- CXF -->
@@ -1357,8 +1347,8 @@
 
         <!-- Detected as "Unused dependency" but don't remove it, it's using actually -->
         <dependency>
-            <groupId>com.fasterxml.jackson.jaxrs</groupId>
-            <artifactId>jackson-jaxrs-json-provider</artifactId>
+            <groupId>com.fasterxml.jackson.jakarta.rs</groupId>
+            <artifactId>jackson-jakarta-rs-json-provider</artifactId>
             <version>${jackson.version}</version>
         </dependency>
 
@@ -1366,35 +1356,24 @@
         <!-- Detected as "Unused dependency" but don't remove it, it's using in jsp -->
         <dependency>
             <groupId>org.owasp.encoder</groupId>
-            <artifactId>encoder-jsp</artifactId>
-            <version>1.2.3</version>
+            <artifactId>encoder-jakarta-jsp</artifactId>
+            <version>1.6.0</version>
         </dependency>
         <dependency>
             <groupId>org.owasp.encoder</groupId>
             <artifactId>encoder</artifactId>
-            <version>1.2.1</version>
+            <version>1.6.0</version>
         </dependency>
 
         <dependency>
             <groupId>org.owasp</groupId>
             <artifactId>csrfguard</artifactId>
-            <version>3.1.0</version>
+            <version>4.5.0-jakarta</version>
         </dependency>
         
         <!-- OWASP ESAPI for ClickjackFilter -->
         <!-- Added higher version to avoid security issue, suggested by GitHub Dependabot -->
         <!-- https://mvnrepository.com/artifact/org.owasp.esapi/esapi -->
-        <dependency>
-            <groupId>org.owasp.esapi</groupId>
-            <artifactId>esapi</artifactId>
-            <version>2.6.2.0</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>commons-lang</groupId>
-                    <artifactId>commons-lang</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
 
         <dependency>
             <groupId>org.jasypt</groupId>
@@ -1553,7 +1532,7 @@
         <dependency>
             <groupId>org.apache.openjpa</groupId>
             <artifactId>openjpa</artifactId>
-            <version>3.2.2</version>
+            <version>4.2.0</version>
         </dependency>
 
         <!-- HAPI FHIR -->
@@ -1602,35 +1581,28 @@
 
         <!-- Detected as "Unused dependency" but don't remove it, it's using actually -->
         <dependency>
-           <groupId>com.sun.xml.ws</groupId>
-           <artifactId>jaxws-ri</artifactId>
-           <version>2.3.7</version>
-           <type>pom</type>
-           <exclusions>
-                <!-- Not being used, excluded to avoid triggering security issue -->
-                <exclusion>
-                    <groupId>com.fasterxml.woodstox</groupId>
-                    <artifactId>woodstox-core</artifactId>
-                </exclusion>
-           </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>javax.annotation</groupId>
-            <artifactId>javax.annotation-api</artifactId>
-            <version>1.3.2</version>
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
+            <version>3.0.0</version>
         </dependency>
         <!-- https://mvnrepository.com/artifact/javax.inject/javax.inject -->
         <!-- Required for @Inject annotation in OAuth resources (was transitive from jersey-client) -->
         <dependency>
-            <groupId>javax.inject</groupId>
-            <artifactId>javax.inject</artifactId>
-            <version>1</version>
+            <groupId>jakarta.inject</groupId>
+            <artifactId>jakarta.inject-api</artifactId>
+            <version>2.0.1</version>
         </dependency>
         <!-- https://mvnrepository.com/artifact/javax.servlet.jsp/javax.servlet.jsp-api -->
         <dependency>
-            <groupId>javax.servlet.jsp</groupId>
-            <artifactId>javax.servlet.jsp-api</artifactId>
-            <version>2.3.3</version>
+            <groupId>jakarta.servlet.jsp</groupId>
+            <artifactId>jakarta.servlet.jsp-api</artifactId>
+            <version>4.0.0</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.el</groupId>
+            <artifactId>jakarta.el-api</artifactId>
+            <version>6.0.1</version>
             <scope>provided</scope>
         </dependency>
 
@@ -1647,12 +1619,12 @@
         <dependency>
             <groupId>org.apache.struts</groupId>
             <artifactId>struts2-core</artifactId>
-            <version>6.13.0</version>
+            <version>${struts2.version}</version>
         </dependency>
         <dependency>
             <groupId>org.apache.struts</groupId>
             <artifactId>struts2-spring-plugin</artifactId>
-            <version>6.13.0</version>
+            <version>${struts2.version}</version>
         </dependency>
         <!-- Required for Struts 6.x caching -->
         <dependency>
@@ -1763,6 +1735,10 @@
                          ("Unsupported class file major version 69"). Raise to 25 only after the Spring 6 upgrade.
                          See docs/chc/JAVA-25-UPGRADE.md. -->
                     <release>21</release>
+                    <compilerArgs>
+                        <arg>-Xmaxerrs</arg>
+                        <arg>${javac.maxerrs}</arg>
+                    </compilerArgs>
                 </configuration>
             </plugin>
 

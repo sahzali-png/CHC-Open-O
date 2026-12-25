@@ -25,7 +25,7 @@ package ca.openosp.openo.commn.model;
 
 import java.io.Serializable;
 
-import javax.persistence.Embeddable;
+import jakarta.persistence.Embeddable;
 
 import ca.openosp.openo.caisi_integrator.ws.FacilityIdIntegerCompositePk;
 

@@ -7,12 +7,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.logging.log4j.Logger;
-import org.hibernate.Query;
+import org.hibernate.query.Query;
 import org.hibernate.Session;
 import ca.openosp.openo.PMmodule.model.FunctionalUserType;
 import ca.openosp.openo.PMmodule.model.ProgramFunctionalUser;
 import ca.openosp.openo.utility.MiscUtils;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.hibernate.SessionFactory;
 
@@ -145,11 +145,11 @@ public class ProgramFunctionalUserDAOImpl extends HibernateDaoSupport implements
 
         Long result = null;
 
-        String query = "select pfu.ProgramId from ProgramFunctionalUser pfu where pfu.ProgramId = ?0 and pfu.UserTypeId = ?1";
+        String query = "select pfu.ProgramId from ProgramFunctionalUser pfu where pfu.ProgramId = ?1 and pfu.UserTypeId = ?2";
         Session session = sessionFactory.getCurrentSession();
         Query q = session.createQuery(query);
-        q.setLong(1, programId.longValue());
-        q.setLong(2, userTypeId.longValue());
+        q.setParameter(1, programId.longValue());
+        q.setParameter(2, userTypeId.longValue());
         List results = new ArrayList();
         try {
             results = q.list();

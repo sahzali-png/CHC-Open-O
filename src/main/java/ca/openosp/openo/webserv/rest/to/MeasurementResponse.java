@@ -26,7 +26,7 @@ package ca.openosp.openo.webserv.rest.to;
 
 import ca.openosp.openo.commn.model.Measurement;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;

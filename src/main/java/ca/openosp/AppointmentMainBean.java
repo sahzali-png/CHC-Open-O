@@ -29,7 +29,7 @@ package ca.openosp;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import ca.openosp.openo.db.DBPreparedHandler;
 import ca.openosp.openo.db.DBPreparedHandlerParam;

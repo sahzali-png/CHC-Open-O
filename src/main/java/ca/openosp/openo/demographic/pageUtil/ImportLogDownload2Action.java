@@ -33,9 +33,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-import javax.servlet.ServletContext;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.logging.log4j.Logger;
@@ -74,7 +74,7 @@ public class ImportLogDownload2Action extends ActionSupport {
         
         // Get the temp directory from servlet context
         ServletContext servletContext = ServletActionContext.getServletContext();
-        File tempDir = (File) servletContext.getAttribute("javax.servlet.context.tempdir");
+        File tempDir = (File) servletContext.getAttribute("jakarta.servlet.context.tempdir");
         
         if (tempDir == null) {
             logger.error("Unable to access temp directory");

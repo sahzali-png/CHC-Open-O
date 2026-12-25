@@ -7,7 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.model.DefaultIssue;
 import ca.openosp.openo.commn.dao.AbstractDaoImpl;

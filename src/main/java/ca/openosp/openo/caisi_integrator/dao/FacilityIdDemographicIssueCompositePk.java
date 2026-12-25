@@ -8,12 +8,12 @@ import org.apache.openjpa.enhance.FieldSupplier;
 import org.apache.openjpa.enhance.RedefinitionHelper;
 import org.apache.openjpa.enhance.PCRegistry;
 import org.apache.openjpa.enhance.StateManager;
-import javax.persistence.Column;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
+import jakarta.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import ca.openosp.openo.caisi_integrator.util.CodeType;
 import org.apache.openjpa.persistence.jdbc.Index;
-import javax.persistence.Embeddable;
+import jakarta.persistence.Embeddable;
 import org.apache.openjpa.enhance.PersistenceCapable;
 import java.io.Serializable;
 

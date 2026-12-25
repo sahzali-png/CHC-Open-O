@@ -3,12 +3,12 @@ package ca.openosp.openo.caisi_integrator.ws;
 import java.net.MalformedURLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.xml.ws.WebEndpoint;
-import javax.xml.ws.WebServiceFeature;
+import jakarta.xml.ws.WebEndpoint;
+import jakarta.xml.ws.WebServiceFeature;
 import javax.xml.namespace.QName;
 import java.net.URL;
-import javax.xml.ws.WebServiceClient;
-import javax.xml.ws.Service;
+import jakarta.xml.ws.WebServiceClient;
+import jakarta.xml.ws.Service;
 
 /**
  * JAX-WS web service client for CAISI Integrator referral management.
@@ -41,8 +41,8 @@ import javax.xml.ws.Service;
  * </ul>
  *
  * @see ReferralWs
- * @see javax.xml.ws.Service
- * @see javax.xml.ws.WebServiceClient
+ * @see jakarta.xml.ws.Service
+ * @see jakarta.xml.ws.WebServiceClient
  * @since 2026-01-24
  */
 @WebServiceClient(name = "ReferralWsService", wsdlLocation = "file:ReferralService.wsdl", targetNamespace = "http://ws.caisi_integrator.oscarehr.org/")
@@ -178,7 +178,7 @@ public class ReferralWsService extends Service
      * @param array WebServiceFeature[] array of web service features to enable on the port
      * @return ReferralWs the service port configured with specified features
      * @see ReferralWs
-     * @see javax.xml.ws.WebServiceFeature
+     * @see jakarta.xml.ws.WebServiceFeature
      */
     @WebEndpoint(name = "ReferralWsPort")
     public ReferralWs getReferralWsPort(final WebServiceFeature... array) {

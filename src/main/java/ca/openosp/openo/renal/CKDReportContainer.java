@@ -24,7 +24,7 @@
  */
 package ca.openosp.openo.renal;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 import ca.openosp.openo.commn.model.Demographic;
 

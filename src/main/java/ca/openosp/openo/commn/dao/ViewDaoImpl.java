@@ -5,7 +5,7 @@ package ca.openosp.openo.commn.dao;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.commn.model.View;
 import org.springframework.stereotype.Repository;

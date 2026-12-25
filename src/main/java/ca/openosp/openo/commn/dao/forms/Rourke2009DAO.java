@@ -28,7 +28,7 @@ package ca.openosp.openo.commn.dao.forms;
 
 import java.util.List;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import org.springframework.stereotype.Repository;
 import ca.openosp.openo.commn.dao.AbstractDaoImpl;

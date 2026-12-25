@@ -9,7 +9,7 @@
  */
 package ca.openosp.openo.olis.dao;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.commn.dao.AbstractDaoImpl;
 import ca.openosp.openo.olis.model.OLISSystemPreferences;
@@ -28,7 +28,7 @@ public class OLISSystemPreferencesDao extends AbstractDaoImpl<OLISSystemPreferen
             String sql = "select x from " + this.modelClass.getName() + " x";
             Query query = entityManager.createQuery(sql);
             return (OLISSystemPreferences) query.getSingleResult();
-        } catch (javax.persistence.NoResultException nre) {
+        } catch (jakarta.persistence.NoResultException nre) {
             return new OLISSystemPreferences();
         }
     }

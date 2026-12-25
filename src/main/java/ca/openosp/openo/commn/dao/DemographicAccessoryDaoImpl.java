@@ -3,7 +3,7 @@
 
 package ca.openosp.openo.commn.dao;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.commn.model.DemographicAccessory;
 import org.springframework.stereotype.Repository;

@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.billing.CA.ON.model.Billing3rdPartyAddress;
 import ca.openosp.openo.commn.NativeSql;

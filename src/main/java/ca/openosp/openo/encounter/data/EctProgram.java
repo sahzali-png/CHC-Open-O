@@ -25,7 +25,7 @@ package ca.openosp.openo.encounter.data;
 
 import java.util.List;
 
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpSession;
 
 import ca.openosp.openo.util.LabelValueBean;
 import org.apache.commons.lang3.math.NumberUtils;

@@ -26,7 +26,7 @@ package ca.openosp.openo.encounter.pageUtil;
 
 import ca.openosp.openo.utility.LoggedInInfo;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 public class EctDisplayEHR2Action extends EctDisplayAction {
 

@@ -25,7 +25,7 @@ package ca.openosp.openo.managers;
 
 import ca.openosp.openo.commn.exception.UserSessionNotFoundException;
 
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpSession;
 
 /**
  * Manages user sessions.  Provides methods to register, unregister, and retrieve user sessions based on a user sec code.

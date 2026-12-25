@@ -24,36 +24,49 @@
  */
 package ca.openosp.openo.app;
 
+import ca.openosp.OscarProperties;
 import ca.openosp.openo.filters.OscarBaseFilter;
-import org.apache.commons.fileupload.servlet.ServletFileUpload;
 import ca.openosp.openo.utility.MiscUtils;
+import org.apache.commons.fileupload2.core.DiskFileItem;
+import org.apache.commons.fileupload2.core.FileUploadException;
+import org.apache.commons.fileupload2.jakarta.servlet6.JakartaServletDiskFileUpload;
+import org.apache.commons.fileupload2.jakarta.servlet6.JakartaServletFileUpload;
 import org.owasp.csrfguard.CsrfGuard;
-import org.owasp.csrfguard.CsrfGuardException;
+import org.owasp.csrfguard.CsrfValidator;
 import org.owasp.csrfguard.action.IAction;
 import org.owasp.csrfguard.http.InterceptRedirectResponse;
-import org.owasp.csrfguard.log.LogLevel;
-import org.owasp.csrfguard.util.RandomGenerator;
-import org.springframework.web.multipart.MultipartHttpServletRequest;
-import org.springframework.web.multipart.commons.CommonsMultipartResolver;
-import ca.openosp.OscarProperties;
+import org.owasp.csrfguard.session.LogicalSession;
+import org.owasp.csrfguard.token.storage.LogicalSessionExtractor;
+import org.owasp.csrfguard.token.transferobject.TokenTO;
+import org.owasp.csrfguard.util.CsrfGuardUtils;
 
-import javax.servlet.Filter;
-import javax.servlet.FilterChain;
-import javax.servlet.FilterConfig;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.FilterConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.Map;
-import java.util.Set;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 
 /**
- * Oscar OscarCsrfGuardFilter
- * A CsrfGuardFilter implementation that supports detecting and paring multipart/form-data requests in addition to
- * the existing support
+ * CSRF protection filter for OpenO EMR, built on OWASP CSRFGuard 4.
+ *
+ * <p>It follows CSRFGuard's own {@code CsrfGuardFilter} and adds two things:</p>
+ * <ul>
+ *   <li>multipart/form-data requests: the token is read from the form fields of the cached request body, so the
+ *       body can still be read by the upload code further down the chain;</li>
+ *   <li>the {@code csrf_do_redirect} property: unless it is set, the Redirect action is removed and requests
+ *       that fail validation still continue down the chain (the failure is logged by CSRFGuard's Log action).</li>
+ * </ul>
+ *
+ * <p>Rewritten for CSRFGuard 4, which replaced the session-attribute token handling that the previous version
+ * reimplemented with its token service and logical sessions.</p>
+ *
+ * @since 2025-08-29
  */
 public class OscarCsrfGuardFilter extends OscarBaseFilter {
 
@@ -65,223 +78,144 @@ public class OscarCsrfGuardFilter extends OscarBaseFilter {
     }
 
     @Override
-    public void doFilterInternal(ServletRequest request, ServletResponse response, FilterChain filterChain) throws IOException, ServletException {
+    public void init(@SuppressWarnings("hiding") FilterConfig filterConfig) throws ServletException {
+        this.filterConfig = filterConfig;
+    }
 
+    @Override
+    public void doFilterInternal(ServletRequest request, ServletResponse response, FilterChain filterChain) throws IOException, ServletException {
         CsrfGuard csrfGuard = CsrfGuard.getInstance();
 
-        //maybe the short circuit to disable is set
+        // The short circuit to disable CSRF protection may be set.
         if (!csrfGuard.isEnabled()) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        /* only work with HttpServletRequest objects */
-        if (request instanceof HttpServletRequest && response instanceof HttpServletResponse) {
-
-            HttpServletRequest httpRequest = (HttpServletRequest) request;
-            HttpSession session = httpRequest.getSession(false);
-
-            /*
-             * if there is no session and we aren't validating when no session exists.
-             * OR if this page request is indicated as unprotected in the CsrfGuard properties.
-             * This mainly applies to uploads coming through the authenticated SOAP or REST API.
-             * If true: short circuit the process.
-             */
-            if ((session == null && !csrfGuard.isValidateWhenNoSessionExists())
-                    || !csrfGuard.isProtectedPage(httpRequest.getRequestURI())) {
-                filterChain.doFilter(httpRequest, response);
-                return;
-            }
-
-            MiscUtils.getLogger().debug(String.format("CsrfGuard Filter analyzing request %s", httpRequest.getRequestURI()));
-
-            // Default to not redirect unless csrf_do_redirect is set
-            // TODO: reverse this when there are more pages by csrf covered 
-            boolean doRedirect = false;
-            if (OscarProperties.getInstance().getProperty("csrf_do_redirect") != null) {
-                doRedirect = OscarProperties.getInstance().isPropertyActive("csrf_do_redirect");
-            }
-            if (!doRedirect) {
-                IAction redirectActionToRemove = null;
-                for (IAction action : csrfGuard.getActions()) {
-                    if ("Redirect".equals(action.getName())) {
-                        redirectActionToRemove = action;
-                        break;
-                    }
-                }
-                csrfGuard.getActions().remove(redirectActionToRemove);
-            }
-
-            InterceptRedirectResponse httpResponse = new InterceptRedirectResponse((HttpServletResponse) response, httpRequest, csrfGuard);
-
-            if ((session != null && session.isNew()) && csrfGuard.isUseNewTokenLandingPage()) {
-                csrfGuard.writeLandingPage(httpRequest, httpResponse);
-            } else if (ServletFileUpload.isMultipartContent(httpRequest)) {
-                MultiReadHttpServletRequest multiReadHttpRequest = new MultiReadHttpServletRequest(httpRequest);
-                if (isValidMultipartRequest(multiReadHttpRequest, httpResponse)) {
-                    filterChain.doFilter(multiReadHttpRequest, httpResponse);
-                } else if (!doRedirect) {
-                    filterChain.doFilter(multiReadHttpRequest, httpResponse);
-                }
-            } else if (csrfGuard.isValidRequest(httpRequest, httpResponse)) {
-                filterChain.doFilter(httpRequest, httpResponse);
-            } else if (!doRedirect) {
-                filterChain.doFilter(httpRequest, httpResponse);
-            }
-
-            /* update tokens */
-            csrfGuard.updateTokens(httpRequest);
-
-        } else {
+        if (!(request instanceof HttpServletRequest) || !(response instanceof HttpServletResponse)) {
             filterConfig.getServletContext().log(String.format("[WARNING] CsrfGuard does not know how to work with requests of class %s ", request.getClass().getName()));
-
             filterChain.doFilter(request, response);
+            return;
         }
-    }
 
-    @Override
-    public void init(@SuppressWarnings("hiding") FilterConfig filterConfig) throws ServletException {
-        this.filterConfig = filterConfig;
-    }
+        HttpServletRequest httpRequest = (HttpServletRequest) request;
+        HttpServletResponse httpServletResponse = (HttpServletResponse) response;
+        if (!CsrfGuardUtils.isPermittedUserAgent(httpRequest, httpServletResponse, csrfGuard)) {
+            return;
+        }
 
-    private boolean isValidMultipartRequest(MultiReadHttpServletRequest request, HttpServletResponse response) {
-        CsrfGuard csrfGuard = CsrfGuard.getInstance();
-        boolean valid = !csrfGuard.isProtectedPageAndMethod(request);
-        HttpSession session = request.getSession(true);
-        String tokenFromSession = (String) session.getAttribute(csrfGuard.getSessionKey());
+        LogicalSessionExtractor sessionExtractor = csrfGuard.getLogicalSessionExtractor();
+        LogicalSession logicalSession = sessionExtractor.extract(httpRequest);
 
-        /** sending request to protected resource - verify token **/
-        if (tokenFromSession != null && !valid) {
-            try {
-                if (csrfGuard.isAjaxEnabled() && isAjaxRequest(request)) {
-                    String tokenFromRequest = request.getHeader(csrfGuard.getTokenName());
+        // With no session and no validation of sessionless requests (mainly authenticated SOAP or REST uploads),
+        // there is nothing to check.
+        if (logicalSession == null && !csrfGuard.isValidateWhenNoSessionExists()) {
+            filterChain.doFilter(httpRequest, response);
+            return;
+        }
 
-                    if (tokenFromRequest == null) {
-                        /** FAIL: token is missing from the request **/
-                        throw new CsrfGuardException("required token is missing from the request");
-                    } else {
-                        //if there are two headers, then the result is comma separated
-                        if (!tokenFromSession.equals(tokenFromRequest)) {
-                            if (tokenFromRequest.contains(",")) {
-                                tokenFromRequest = tokenFromRequest.substring(0, tokenFromRequest.indexOf(',')).trim();
-                            }
-                            if (!tokenFromSession.equals(tokenFromRequest)) {
-                                /** FAIL: the request token does not match the session token **/
-                                throw new CsrfGuardException("request token does not match session token");
-                            }
-                        }
-                    }
-                } else if (csrfGuard.isTokenPerPageEnabled()) {
-                    verifyPageToken(request);
-                } else {
-                    verifySessionToken(request);
-                }
-                valid = true;
-            } catch (CsrfGuardException csrfe) {
-                callActionsOnError(request, response, csrfe);
-            }
+        MiscUtils.getLogger().debug(String.format("CsrfGuard Filter analyzing request %s", httpRequest.getRequestURI()));
 
-            /** rotate session and page tokens **/
-            if (!isAjaxRequest(request) && csrfGuard.isRotateEnabled()) {
-                rotateTokens(request);
-            }
-            /** expected token in session - bad state and not valid **/
-        } else if (tokenFromSession == null && !valid) {
-            try {
-                throw new CsrfGuardException("CsrfGuard expects the token to exist in session at this point");
-            } catch (CsrfGuardException csrfe) {
-                callActionsOnError(request, response, csrfe);
+        // Default to not redirect unless csrf_do_redirect is set.
+        boolean doRedirect = false;
+        if (OscarProperties.getInstance().getProperty("csrf_do_redirect") != null) {
+            doRedirect = OscarProperties.getInstance().isPropertyActive("csrf_do_redirect");
+        }
+        if (!doRedirect) {
+            removeRedirectAction(csrfGuard);
+        }
 
-            }
+        InterceptRedirectResponse httpResponse = new InterceptRedirectResponse(httpServletResponse, httpRequest, csrfGuard);
+
+        if (logicalSession == null && csrfGuard.isUseNewTokenLandingPage()) {
+            LogicalSession created = sessionExtractor.extractOrCreate(httpRequest);
+            csrfGuard.writeLandingPage(httpResponse, created.getKey());
+            return;
+        }
+
+        HttpServletRequest requestToValidate = httpRequest;
+        HttpServletRequest requestToForward = httpRequest;
+        if (JakartaServletFileUpload.isMultipartContent(httpRequest)) {
+            MultiReadHttpServletRequest multiReadRequest = new MultiReadHttpServletRequest(httpRequest);
+            requestToValidate = new MultipartTokenRequest(multiReadRequest, csrfGuard.getTokenName());
+            requestToForward = multiReadRequest;
+        }
+
+        if (new CsrfValidator().isValid(requestToValidate, httpResponse)) {
+            filterChain.doFilter(requestToForward, httpResponse);
         } else {
-            /** unprotected page - nothing to do **/
-        }
-
-        return valid;
-    }
-
-    private boolean isAjaxRequest(MultiReadHttpServletRequest request) {
-        return request.getHeader("X-Requested-With") != null;
-    }
-
-    private void verifyPageToken(MultiReadHttpServletRequest request) throws CsrfGuardException {
-        CsrfGuard csrfGuard = CsrfGuard.getInstance();
-        HttpSession session = request.getSession(true);
-        @SuppressWarnings("unchecked")
-        Map<String, String> pageTokens = (Map<String, String>) session.getAttribute(CsrfGuard.PAGE_TOKENS_KEY);
-
-        String tokenFromPages = (pageTokens != null ? pageTokens.get(request.getRequestURI()) : null);
-        String tokenFromSession = (String) session.getAttribute(csrfGuard.getSessionKey());
-        MultipartHttpServletRequest multipartRequest = new CommonsMultipartResolver().resolveMultipart(request);
-        String tokenFromRequest = multipartRequest.getParameter(csrfGuard.getTokenName());
-
-        if (tokenFromRequest == null) {
-            /** FAIL: token is missing from the request **/
-            throw new CsrfGuardException("required token is missing from the request");
-        } else if (tokenFromPages != null) {
-            if (!tokenFromPages.equals(tokenFromRequest)) {
-                /** FAIL: request does not match page token **/
-                throw new CsrfGuardException("request token does not match page token");
+            MiscUtils.getLogger().warn("CSRF token validation failed for a request to " + httpRequest.getRequestURI());
+            if (!doRedirect) {
+                filterChain.doFilter(requestToForward, httpResponse);
             }
-        } else if (!tokenFromSession.equals(tokenFromRequest)) {
-            /** FAIL: the request token does not match the session token **/
-            throw new CsrfGuardException("request token does not match session token");
+        }
+
+        // Make sure the session has tokens for the next request, as CsrfGuardFilter does.
+        LogicalSession current = logicalSession != null ? logicalSession : sessionExtractor.extract(httpRequest);
+        if (current != null) {
+            String requestURI = httpRequest.getRequestURI();
+            String token = csrfGuard.getTokenService().generateTokensIfAbsent(current.getKey(), httpRequest.getMethod(), requestURI);
+            if (!httpResponse.isCommitted()) {
+                CsrfGuardUtils.addResponseTokenHeader(csrfGuard, httpRequest, httpResponse, new TokenTO(Collections.singletonMap(requestURI, token)));
+            }
         }
     }
 
-    private void verifySessionToken(MultiReadHttpServletRequest request) throws CsrfGuardException {
-        CsrfGuard csrfGuard = CsrfGuard.getInstance();
-        HttpSession session = request.getSession(true);
-        String tokenFromSession = (String) session.getAttribute(csrfGuard.getSessionKey());
-        MultipartHttpServletRequest multipartRequest = new CommonsMultipartResolver().resolveMultipart(request);
-        String tokenFromRequest = multipartRequest.getParameter(csrfGuard.getTokenName());
-
-        if (tokenFromRequest == null) {
-            /** FAIL: token is missing from the request **/
-            throw new CsrfGuardException("required token is missing from the request");
-        } else if (!tokenFromSession.equals(tokenFromRequest)) {
-            /** FAIL: the request token does not match the session token **/
-            throw new CsrfGuardException("request token does not match session token");
-        }
-    }
-
-    private void callActionsOnError(MultiReadHttpServletRequest request,
-                                    HttpServletResponse response, CsrfGuardException csrfe) {
-        CsrfGuard csrfGuard = CsrfGuard.getInstance();
+    private static void removeRedirectAction(CsrfGuard csrfGuard) {
+        IAction redirectAction = null;
         for (IAction action : csrfGuard.getActions()) {
-            try {
-                action.execute(request, response, csrfe, csrfGuard);
-            } catch (CsrfGuardException exception) {
-                csrfGuard.getLogger().log(LogLevel.Error, exception);
+            if ("Redirect".equals(action.getName())) {
+                redirectAction = action;
+                break;
             }
+        }
+        if (redirectAction != null) {
+            csrfGuard.getActions().remove(redirectAction);
         }
     }
 
-    private void rotateTokens(MultiReadHttpServletRequest request) {
-        CsrfGuard csrfGuard = CsrfGuard.getInstance();
-        HttpSession session = request.getSession(true);
+    /**
+     * Request view used only for token validation of multipart/form-data requests: it returns the CSRF token
+     * from the multipart form fields, which {@code getParameter} does not see.
+     */
+    private static final class MultipartTokenRequest extends HttpServletRequestWrapper {
 
-        /** rotate master token **/
-        String tokenFromSession = null;
+        private final String tokenName;
+        private String token;
+        private boolean parsed;
 
-        try {
-            tokenFromSession = RandomGenerator.generateRandomId(csrfGuard.getPrng(), csrfGuard.getTokenLength());
-        } catch (Exception e) {
-            throw new RuntimeException(String.format("unable to generate the random token - %s", e.getLocalizedMessage()), e);
+        MultipartTokenRequest(MultiReadHttpServletRequest request, String tokenName) {
+            super(request);
+            this.tokenName = tokenName;
         }
 
-        session.setAttribute(csrfGuard.getSessionKey(), tokenFromSession);
-
-        /** rotate page token **/
-        if (csrfGuard.isTokenPerPageEnabled()) {
-            @SuppressWarnings("unchecked")
-            Map<String, String> pageTokens = (Map<String, String>) session.getAttribute(CsrfGuard.PAGE_TOKENS_KEY);
-
-            try {
-                pageTokens.put(request.getRequestURI(), RandomGenerator.generateRandomId(csrfGuard.getPrng(), csrfGuard.getTokenLength()));
-            } catch (Exception e) {
-                throw new RuntimeException(String.format("unable to generate the random token - %s", e.getLocalizedMessage()), e);
+        @Override
+        public String getParameter(String name) {
+            String value = super.getParameter(name);
+            if (value == null && tokenName.equals(name)) {
+                value = multipartToken();
             }
+            return value;
+        }
+
+        private String multipartToken() {
+            if (!parsed) {
+                parsed = true;
+                try {
+                    JakartaServletDiskFileUpload upload = new JakartaServletDiskFileUpload();
+                    for (DiskFileItem item : upload.parseRequest((HttpServletRequest) getRequest())) {
+                        if (item.isFormField() && tokenName.equals(item.getFieldName())) {
+                            token = item.getString(StandardCharsets.UTF_8);
+                        }
+                        item.delete();
+                    }
+                } catch (FileUploadException e) {
+                    MiscUtils.getLogger().warn("Unable to read the CSRF token from a multipart request", e);
+                } catch (IOException e) {
+                    MiscUtils.getLogger().warn("Unable to read the CSRF token from a multipart request", e);
+                }
+            }
+            return token;
         }
     }
 }

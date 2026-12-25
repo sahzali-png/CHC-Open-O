@@ -30,8 +30,8 @@ import ca.openosp.openo.utility.LoggedInInfo;
 
 import java.util.List;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import ca.openosp.openo.commn.dao.MyGroupDao;
 import ca.openosp.openo.commn.model.MyGroup;

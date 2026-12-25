@@ -14,9 +14,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.openjpa.enhance.StateManager;
 import java.util.Date;
 import org.apache.openjpa.persistence.jdbc.Index;
-import javax.persistence.Column;
-import javax.persistence.EmbeddedId;
-import javax.persistence.Entity;
+import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
 
 /**
  * Represents a cached demographic document entity in the CAISI Integrator system.

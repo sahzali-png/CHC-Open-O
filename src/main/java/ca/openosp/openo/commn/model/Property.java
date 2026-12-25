@@ -28,7 +28,7 @@ package ca.openosp.openo.commn.model;
 
 import org.apache.commons.lang3.StringUtils;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.io.Serializable;
 
 @Entity

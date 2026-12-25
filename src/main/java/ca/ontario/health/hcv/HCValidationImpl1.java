@@ -1,7 +1,7 @@
 package ca.ontario.health.hcv;
 
 import java.util.logging.Logger;
-import javax.jws.WebService;
+import jakarta.jws.WebService;
 
 @WebService(serviceName = "HCValidationService", portName = "HCValidationPort.0", targetNamespace = "http://hcv.health.ontario.ca/", wsdlLocation = "file:/home/oscara/mcedt/hcv-stubs/src/main/resources/from_ohip_web_site/HCValidationService.wsdl", endpointInterface = "ca.ontario.health.hcv.HCValidation")
 public class HCValidationImpl1 implements HCValidation

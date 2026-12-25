@@ -45,7 +45,6 @@ import ca.openosp.openo.commn.model.CdsClientForm;
 import ca.openosp.openo.commn.model.Provider;
 import ca.openosp.openo.utility.MiscUtils;
 import ca.openosp.openo.utility.SpringUtils;
-import org.springframework.beans.factory.annotation.Required;
 
 import java.util.Date;
 import java.util.List;
@@ -101,7 +100,6 @@ public class ClientManagerAction {
         return (StringEscapeUtils.escapeHtml4(display));
     }
 
-    @Required
     public void setClientRestrictionManager(ClientRestrictionManager clientRestrictionManager) {
         this.clientRestrictionManager = clientRestrictionManager;
     }

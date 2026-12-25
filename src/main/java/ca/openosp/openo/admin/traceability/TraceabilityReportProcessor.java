@@ -36,7 +36,7 @@ import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.zip.GZIPInputStream;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import ca.openosp.openo.commn.dao.ClinicDAO;
 import ca.openosp.openo.commn.model.Clinic;

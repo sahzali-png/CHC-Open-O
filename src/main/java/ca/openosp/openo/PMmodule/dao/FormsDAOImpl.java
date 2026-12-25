@@ -12,7 +12,7 @@ import org.apache.logging.log4j.Logger;
 import ca.openosp.openo.PMmodule.model.FormInfo;
 import ca.openosp.openo.commn.model.Provider;
 import ca.openosp.openo.utility.MiscUtils;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 
 public class FormsDAOImpl extends HibernateDaoSupport implements FormsDAO {
 

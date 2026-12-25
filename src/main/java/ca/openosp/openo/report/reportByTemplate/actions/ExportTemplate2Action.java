@@ -24,8 +24,8 @@
  */
 package ca.openosp.openo.report.reportByTemplate.actions;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import ca.openosp.openo.services.security.SecurityManager;
 import ca.openosp.openo.utility.MiscUtils;

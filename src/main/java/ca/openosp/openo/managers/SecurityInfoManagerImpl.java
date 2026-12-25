@@ -18,7 +18,7 @@ import ca.openosp.openo.daos.security.SecuserroleDao;
 import ca.openosp.openo.model.security.Secobjprivilege;
 import ca.openosp.openo.model.security.Secuserrole;
 
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpSession;
 
 @Service
 public class SecurityInfoManagerImpl implements SecurityInfoManager {

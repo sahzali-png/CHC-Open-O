@@ -25,7 +25,7 @@
 
 package ca.openosp.openo.email.core;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * Data Transfer Object to encapsulate email attachment settings and IDs.

@@ -5,7 +5,7 @@ package ca.openosp.openo.billing.CA.dao;
 
 import java.util.List;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.billing.CA.model.BillingInr;
 import ca.openosp.openo.commn.dao.AbstractDaoImpl;

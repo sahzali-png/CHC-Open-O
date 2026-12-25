@@ -11,6 +11,7 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
@@ -21,24 +22,23 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
-import javax.persistence.PersistenceException;
+import jakarta.persistence.PersistenceException;
 
 import ca.openosp.Misc;
 import ca.openosp.openo.utils.Utility;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.Logger;
-import org.hibernate.Criteria;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import org.hibernate.HibernateException;
-import org.hibernate.Query;
-import org.hibernate.SQLQuery;
+import org.hibernate.query.Query;
+import org.hibernate.query.NativeQuery;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.Expression;
-import org.hibernate.criterion.LogicalExpression;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Property;
-import org.hibernate.criterion.Restrictions;
 import ca.openosp.openo.PMmodule.model.ProgramProvider;
 import ca.openosp.openo.PMmodule.web.formbean.ClientListsReportFormBean;
 import ca.openosp.openo.PMmodule.web.formbean.ClientSearchFormBean;
@@ -61,8 +61,8 @@ import ca.openosp.openo.webserv.rest.to.model.DemographicSearchRequest.SORTMODE;
 import ca.openosp.openo.webserv.rest.to.model.DemographicSearchResult;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.ApplicationEventPublisherAware;
-import org.springframework.orm.hibernate5.HibernateCallback;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateCallback;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -104,9 +104,9 @@ public class DemographicDaoImpl extends HibernateDaoSupport implements Applicati
         // Session session = getSession();
         Session session = currentSession();
         try {
-            SQLQuery sqlQuery = session.createSQLQuery(
+            NativeQuery sqlQuery = session.createNativeQuery(
                 "select demographic_no from demographic_merged where merged_to = :parentId and deleted = 0");
-            sqlQuery.setInteger("parentId", demographicNo);
+            sqlQuery.setParameter("parentId", demographicNo);
             return sqlQuery.list();
         } finally {
             // this.releaseSession(session);
@@ -248,9 +248,9 @@ public class DemographicDaoImpl extends HibernateDaoSupport implements Applicati
         // Session s = getSession();
         Session s = currentSession();
         try {
-            List rs = s.createCriteria(Demographic.class).add(Expression.eq("Hin", hcn))
-                .add(Expression.eq("HcType", hcnType)).add(Expression.eq("PatientStatus", "AC")).list();
-            return rs;
+            return s.createQuery("from Demographic d where d.Hin = :hin and d.HcType = :hcType"
+                    + " and d.PatientStatus = 'AC'", Demographic.class)
+                .setParameter("hin", hcn).setParameter("hcType", hcnType).list();
         } finally {
             // releaseSession(s);
             //s.close();
@@ -265,7 +265,7 @@ public class DemographicDaoImpl extends HibernateDaoSupport implements Applicati
         String sqlQuery = "select distinct d.demographic_no,d.first_name,d.last_name,(select count(*) from admission a where client_id=d.demographic_no and admission_status='current' and program_id=?1 and admission_date<=?2) as is_active from admission a,demographic d where a.client_id=d.demographic_no and (d.patient_status='AC' or d.patient_status='' or d.patient_status=null) and program_id=?3 and (d.anonymous is null or d.anonymous != 'one-time-anonymous') ORDER BY d.last_name,d.first_name";
         Session session = currentSession();
 
-        SQLQuery q = session.createSQLQuery(sqlQuery);
+        NativeQuery q = session.createNativeQuery(sqlQuery);
         q.setParameter(1, programId);
         q.setParameter(2, sdf.format(dt));
         q.setParameter(3, programId);
@@ -1353,7 +1353,7 @@ public class DemographicDaoImpl extends HibernateDaoSupport implements Applicati
         // Session session = this.getSession();
         Session session = currentSession();
         try {
-            SQLQuery query = session.createSQLQuery(queryString);
+            NativeQuery query = session.createNativeQuery(queryString);
             query.setFirstResult(offset);
             query.setMaxResults(limit);
             query.setParameter("key", key.name());
@@ -1811,310 +1811,206 @@ public class DemographicDaoImpl extends HibernateDaoSupport implements Applicati
         return rs;
     }
 
-    // Quatro Merge
-    @SuppressWarnings("unchecked")
+    /**
+     * Client search used by the program management (CAISI) screens.
+     *
+     * <p>Rewritten with the JPA Criteria API for Hibernate 7, which removed the legacy Hibernate Criteria API.
+     * All search values are bound parameters. Two conditions that could not run before are now well formed:
+     * "exclude merged" tests that the record has not been merged into another chart, and "assigned to provider"
+     * tests the client's assigned provider (the previous SQL named a column that does not exist).</p>
+     *
+     * @param bean             ClientSearchFormBean the search form
+     * @param returnOptinsOnly boolean unused, kept for the interface
+     * @param excludeMerged    boolean when true, leave out records merged into another chart
+     * @return List&lt;Demographic&gt; matching clients ordered by last and first name
+     */
     @Override
     public List<Demographic> search(ClientSearchFormBean bean, boolean returnOptinsOnly, boolean excludeMerged) {
-        // Session session = this.getSession();
         Session session = currentSession();
+        CriteriaBuilder cb = session.getCriteriaBuilder();
+        CriteriaQuery<Demographic> cq = cb.createQuery(Demographic.class);
+        Root<Demographic> d = cq.from(Demographic.class);
+        List<Predicate> where = new ArrayList<Predicate>();
 
-        Criteria criteria = session.createCriteria(Demographic.class);
-        String firstName = "";
-        String lastName = "";
-        String firstNameL = "";
-        String lastNameL = "";
-        String assignedToProviderNo = "";
-
-        String active = "";
-        String gender = "";
-
-        String sql = "";
-
-        List<Demographic> results = null;
-
-        if (bean.getFirstName() != null && bean.getFirstName().length() > 0) {
-            firstName = bean.getFirstName();
-            firstNameL = firstName + "%";
-        }
-
-        if (bean.getLastName() != null && bean.getLastName().length() > 0) {
-            lastName = bean.getLastName();
-            lastNameL = lastName + "%";
+        if (excludeMerged) {
+            where.add(cb.isNull(d.get("HeadRecord")));
         }
 
         String clientNo = bean.getDemographicNo();
-        // exclude merged client
-        if (excludeMerged)
-            criteria.add(Expression.eq("merged", Boolean.FALSE));
         if (clientNo != null && !"".equals(clientNo)) {
-            if (Utility.IsInt(clientNo)) {
-                criteria.add(Expression.eq("DemographicNo", Integer.valueOf(clientNo)));
-                results = criteria.list();
-            } else {
-                /* invalid client no generates a empty search results */
-                results = new ArrayList<Demographic>();
+            if (!Utility.IsInt(clientNo)) {
+                // An invalid client number gives no results.
+                return new ArrayList<Demographic>();
             }
-            // this.releaseSession(session);
-            //session.close();
-            return results;
+            where.add(cb.equal(d.get("DemographicNo"), Integer.valueOf(clientNo)));
+            return runSearch(session, cq, where);
         }
 
-        if (firstName.length() > 0) {
-            // sql = "(LEFT(SOUNDEX(first_name),4) = LEFT(SOUNDEX('" + firstName + "'),4))";
-            // sql2 = "(LEFT(SOUNDEX(alias),4) = LEFT(SOUNDEX('" + firstName + "'),4))";
-            // condFirstName = Restrictions.or(Restrictions.ilike("FirstName", firstNameL),
-            // Restrictions.sqlRestriction(sql));
-            // condAlias1 = Restrictions.or(Restrictions.ilike("Alias",
-            // firstNameL),Restrictions.sqlRestriction(sql2));
-            criteria.add(Restrictions.or(Restrictions.or(Restrictions.ilike("LastName", firstNameL),
-                Restrictions.ilike("Alias", firstNameL)), Restrictions.ilike("FirstName", firstNameL)));
+        if (bean.getFirstName() != null && bean.getFirstName().length() > 0) {
+            String pattern = bean.getFirstName().toLowerCase() + "%";
+            where.add(cb.or(likeLower(cb, d, "LastName", pattern), likeLower(cb, d, "Alias", pattern),
+                    likeLower(cb, d, "FirstName", pattern)));
         }
-        if (lastName.length() > 0) {
-            // sql = "(LEFT(SOUNDEX(last_name),4) = LEFT(SOUNDEX('" + lastName + "'),4))";
-            // sql2 = "(LEFT(SOUNDEX(alias),4) = LEFT(SOUNDEX('" + lastName + "'),4))";
-            // condLastName = Restrictions.or(Restrictions.ilike("LastName", lastNameL),
-            // Restrictions.sqlRestriction(sql));
-            // condAlias2 = Restrictions.or(Restrictions.ilike("Alias",
-            // lastNameL),Restrictions.sqlRestriction(sql2));
-            criteria.add(Restrictions.or(
-                Restrictions.or(Restrictions.ilike("FirstName", lastNameL), Restrictions.ilike("Alias", lastNameL)),
-                Restrictions.ilike("LastName", lastNameL)));
+        if (bean.getLastName() != null && bean.getLastName().length() > 0) {
+            String pattern = bean.getLastName().toLowerCase() + "%";
+            where.add(cb.or(likeLower(cb, d, "FirstName", pattern), likeLower(cb, d, "Alias", pattern),
+                    likeLower(cb, d, "LastName", pattern)));
         }
-        /*
-         * if (firstName.length() > 0 && lastName.length()>0)
-         * {
-         * criteria.add(Restrictions.or(Restrictions.and(condFirstName, condLastName),
-         * Restrictions.or(condAlias1, condAlias2)));
-         * }
-         * else if (firstName.length() > 0)
-         * {
-         * criteria.add(Restrictions.or(condFirstName,condAlias1));
-         * }
-         * else if (lastName.length()>0)
-         * {
-         * criteria.add(Restrictions.or(condLastName,condAlias2));
-         * }
-         */
-        if (bean.getDob() != null && bean.getDob().length() > 0) {
-            criteria.add(Expression.eq("DateOfBirth", MyDateFormat.getCalendar(bean.getDob())));
-        }
-
-        if (bean.getHealthCardNumber() != null && bean.getHealthCardNumber().length() > 0) {
-            criteria.add(Expression.eq("Hin", bean.getHealthCardNumber()));
-        }
-
-        if (bean.getHealthCardVersion() != null && bean.getHealthCardVersion().length() > 0) {
-            criteria.add(Expression.eq("Ver", bean.getHealthCardVersion()));
-        }
+        addDateOfBirth(bean, cb, d, where);
+        addHealthCard(bean, cb, d, where);
 
         if (bean.getAssignedToProviderNo() != null && bean.getAssignedToProviderNo().length() > 0) {
-            assignedToProviderNo = bean.getAssignedToProviderNo();
-            sql = " demographic_no in (select decode(dm.merged_to,null,a.client_id,dm.merged_to) from admission a,demographic_merged dm where a.client_id=dm.demographic_no(+)and a.primaryWorker='"
-                + assignedToProviderNo + "')";
-            criteria.add(Restrictions.sqlRestriction(sql));
+            where.add(cb.equal(d.get("ProviderNo"), bean.getAssignedToProviderNo()));
         }
+        addActiveAndGender(bean, cb, d, where);
 
-        active = bean.getActive();
-        if ("1".equals(active)) {
-            criteria.add(Expression.ge("activeCount", Integer.valueOf(1)));
-        } else if ("0".equals(active)) {
-            criteria.add(Expression.eq("activeCount", Integer.valueOf(0)));
-        }
-
-        gender = bean.getGender();
-        if (gender != null && !"".equals(gender)) {
-            criteria.add(Expression.eq("Sex", gender));
-        }
-        criteria.addOrder(Order.asc("LastName"));
-        criteria.addOrder(Order.asc("FirstName"));
-        results = criteria.list();
-
-        if (log.isDebugEnabled()) {
-            log.debug("search: # of results=" + results.size());
-        }
-        // this.releaseSession(session);
-        //session.close();
-        return results;
+        cq.orderBy(cb.asc(d.get("LastName")), cb.asc(d.get("FirstName")));
+        return runSearch(session, cq, where);
     }
 
-    /*
-     * use program_client table to do domain based search
+    /**
+     * Client search limited to the programs the searching provider works in, unless the form asks to search
+     * outside that domain.
+     *
+     * <p>Rewritten with the JPA Criteria API for Hibernate 7, which removed the legacy Hibernate Criteria API.
+     * The soundex comparison previously put the search text straight into SQL; it is now a bound parameter.</p>
+     *
+     * @param bean ClientSearchFormBean the search form, including the provider's program domain
+     * @return List&lt;Demographic&gt; matching clients
      */
     @Override
     public List<Demographic> search(ClientSearchFormBean bean) {
-
-        // Session session = this.getSession();
         Session session = currentSession();
-        Criteria criteria = session.createCriteria(Demographic.class);
-        String firstName = "";
-        String lastName = "";
-        String firstNameL = "";
-        String lastNameL = "";
-
-        String active = "";
-        String gender = "";
-
-        String sql = "";
-        String sql2 = "";
-
-        @SuppressWarnings("unchecked")
-        List<Demographic> results = null;
-
-        if (bean.getFirstName() != null && bean.getFirstName().length() > 0) {
-            firstName = bean.getFirstName();
-            firstNameL = "%" + firstName + "%";
-        }
-
-        if (bean.getLastName() != null && bean.getLastName().length() > 0) {
-            lastName = bean.getLastName();
-            lastNameL = "%" + lastName + "%";
-        }
+        CriteriaBuilder cb = session.getCriteriaBuilder();
+        CriteriaQuery<Demographic> cq = cb.createQuery(Demographic.class);
+        Root<Demographic> d = cq.from(Demographic.class);
+        List<Predicate> where = new ArrayList<Predicate>();
 
         String clientNo = bean.getDemographicNo();
         if (clientNo != null && !"".equals(clientNo)) {
-            if (Utility.IsInt(clientNo)) {
-                criteria.add(Expression.eq("DemographicNo", Integer.valueOf(clientNo).intValue()));
-                results = criteria.list();
-            } else {
-                /* invalid client no generates a empty search results */
-                results = new ArrayList<Demographic>();
+            if (!Utility.IsInt(clientNo)) {
+                // An invalid client number gives no results.
+                return new ArrayList<Demographic>();
             }
-            // releaseSession(session);
-            //session.close();
-            return results;
+            where.add(cb.equal(d.get("DemographicNo"), Integer.valueOf(clientNo)));
+            return runSearch(session, cq, where);
         }
-        LogicalExpression condAlias1 = null;
-        LogicalExpression condAlias2 = null;
-        LogicalExpression condFirstName = null;
-        LogicalExpression condLastName = null;
 
+        if (bean.getChartNo() != null && bean.getChartNo().length() > 0) {
+            where.add(cb.like(d.get("ChartNo"), "%" + bean.getChartNo() + "%"));
+        }
+
+        String firstName = bean.getFirstName() != null ? bean.getFirstName() : "";
+        String lastName = bean.getLastName() != null ? bean.getLastName() : "";
         if (firstName.length() > 0) {
-            sql = "(LEFT(SOUNDEX(first_name),2) = LEFT(SOUNDEX('" + firstName + "'),2))";
-            sql2 = "(LEFT(SOUNDEX(alias),2) = LEFT(SOUNDEX('" + firstName + "'),2))";
-            condFirstName = Restrictions.or(Restrictions.ilike("FirstName", firstNameL),
-                Restrictions.sqlRestriction(sql));
-            condAlias1 = Restrictions.or(Restrictions.ilike("Alias", firstNameL), Restrictions.sqlRestriction(sql2));
-
+            where.add(nameMatch(cb, d, "FirstName", firstName, bean.isSearchUsingSoundex()));
         }
         if (lastName.length() > 0) {
-            sql = "(LEFT(SOUNDEX(last_name),2) = LEFT(SOUNDEX('" + lastName + "'),2))";
-            sql2 = "(LEFT(SOUNDEX(alias),2) = LEFT(SOUNDEX('" + lastName + "'),2))";
-            condLastName = Restrictions.or(Restrictions.ilike("LastName", lastNameL), Restrictions.sqlRestriction(sql));
-            condAlias2 = Restrictions.or(Restrictions.ilike("Alias", lastNameL), Restrictions.sqlRestriction(sql2));
+            where.add(nameMatch(cb, d, "LastName", lastName, bean.isSearchUsingSoundex()));
         }
 
-        if (bean.getChartNo() != null && bean.getChartNo().length() > 0) {
-            criteria.add(Expression.like("ChartNo", "%" + bean.getChartNo() + "%"));
-        }
-
-        if (!bean.isSearchUsingSoundex()) {
-
-            if (firstName.length() > 0) {
-                criteria.add(Restrictions.or(Restrictions.ilike("FirstName", firstNameL),
-                    Restrictions.ilike("Alias", firstNameL)));
-            }
-            if (lastName.length() > 0) {
-                criteria.add(Restrictions.or(Restrictions.ilike("LastName", lastNameL),
-                    Restrictions.ilike("Alias", lastNameL)));
-            }
-        } else { // soundex variation
-
-            if (firstName.length() > 0) {
-                criteria.add(Restrictions.or(condFirstName, condAlias1));
-            }
-            if (lastName.length() > 0) {
-                criteria.add(Restrictions.or(condLastName, condAlias2));
-            }
-        }
-
-        if (bean.getDob() != null && bean.getDob().length() > 0) {
-            criteria.add(Expression.eq("YearOfBirth", bean.getYearOfBirth()));
-            criteria.add(Expression.eq("MonthOfBirth", bean.getMonthOfBirth()));
-            criteria.add(Expression.eq("DateOfBirth", bean.getDayOfBirth()));
-        }
-
-        if (bean.getHealthCardNumber() != null && bean.getHealthCardNumber().length() > 0) {
-            criteria.add(Expression.eq("Hin", bean.getHealthCardNumber()));
-        }
-
-        if (bean.getHealthCardVersion() != null && bean.getHealthCardVersion().length() > 0) {
-            criteria.add(Expression.eq("Ver", bean.getHealthCardVersion()));
-        }
-
-        if (bean.getChartNo() != null && bean.getChartNo().length() > 0) {
-            criteria.add(Expression.like("ChartNo", "%" + bean.getChartNo() + "%"));
-        }
+        addDateOfBirth(bean, cb, d, where);
+        addHealthCard(bean, cb, d, where);
 
         if (!bean.isSearchOutsideDomain()) {
-            // program domain limited search
+            // Limit the search to clients admitted to the provider's programs.
             if (bean.getProgramDomain() == null) {
                 bean.setProgramDomain(new ArrayList<ProgramProvider>());
             }
-
-            DetachedCriteria subq = DetachedCriteria.forClass(Admission.class)
-                .setProjection(Property.forName("clientId"));
-
-            StringBuilder programIds = new StringBuilder();
-            for (int x = 0; x < bean.getProgramDomain().size(); x++) {
-                ProgramProvider p = (ProgramProvider) bean.getProgramDomain().get(x);
-                if (x > 0) {
-                    programIds.append(",");
+            List<Integer> programIds = new ArrayList<Integer>();
+            for (Object o : bean.getProgramDomain()) {
+                Long programId = ((ProgramProvider) o).getProgramId();
+                if (programId != null) {
+                    programIds.add(programId.intValue());
                 }
-                programIds.append(p.getProgramId());
             }
-
-            String[] pIds = {};
-            pIds = programIds.toString().split(",");
-            logger.info("programIds is " + programIds.toString());
-
-            if (programIds.length() == 0) {
+            if (programIds.isEmpty()) {
                 logger.info("providers not staff in any program, ie. can't see ANYONE.");
-                // providers not staff in any program, ie. can't see ANYONE.
                 return new ArrayList<Demographic>();
             }
-            Integer[] pIdi = new Integer[pIds.length];
-            for (int i = 0; i < pIds.length; i++) {
-                pIdi[i] = Integer.parseInt(pIds[i]);
-            }
-
-            if (pIdi.length > 0) {
-                subq.add(Restrictions.in("programId", (Object[]) pIdi));
-            }
-
+            Subquery<Integer> admitted = cq.subquery(Integer.class);
+            Root<Admission> a = admitted.from(Admission.class);
+            List<Predicate> subWhere = new ArrayList<Predicate>();
+            subWhere.add(a.get("programId").in(programIds));
             if (bean.getDateFrom() != null && bean.getDateFrom().length() > 0) {
-                Date dt = MyDateFormat.getSysDate(bean.getDateFrom().trim());
-                subq.add(Restrictions.ge("admissionDate", dt));
+                Date from = MyDateFormat.getSysDate(bean.getDateFrom().trim());
+                subWhere.add(cb.greaterThanOrEqualTo(a.<Date>get("admissionDate"), from));
             }
             if (bean.getDateTo() != null && bean.getDateTo().length() > 0) {
-                Date dt1 = MyDateFormat.getSysDate(bean.getDateTo().trim());
-                subq.add(Restrictions.le("admissionDate", dt1));
+                Date to = MyDateFormat.getSysDate(bean.getDateTo().trim());
+                subWhere.add(cb.lessThanOrEqualTo(a.<Date>get("admissionDate"), to));
             }
-
-            criteria.add(Property.forName("DemographicNo").in(subq));
+            admitted.select(a.<Integer>get("clientId")).where(subWhere.toArray(new Predicate[0]));
+            where.add(d.get("DemographicNo").in(admitted));
         }
 
-        active = bean.getActive();
+        addActiveAndGender(bean, cb, d, where);
+        where.add(cb.or(cb.notEqual(d.get("anonymous"), "one-time-anonymous"), cb.isNull(d.get("anonymous"))));
+
+        return runSearch(session, cq, where);
+    }
+
+    /**
+     * Matches a name, or the alias, against the search text; with soundex, also matches when the first two
+     * soundex characters agree.
+     */
+    private static Predicate nameMatch(CriteriaBuilder cb, Root<Demographic> d, String property, String text,
+                                       boolean soundex) {
+        String pattern = "%" + text.toLowerCase() + "%";
+        Predicate name = likeLower(cb, d, property, pattern);
+        Predicate alias = likeLower(cb, d, "Alias", pattern);
+        if (!soundex) {
+            return cb.or(name, alias);
+        }
+        Expression<String> textCode = cb.left(cb.function("soundex", String.class, cb.literal(text)), 2);
+        Predicate nameSounds = cb.equal(cb.left(cb.function("soundex", String.class, d.get(property)), 2), textCode);
+        Predicate aliasSounds = cb.equal(cb.left(cb.function("soundex", String.class, d.get("Alias")), 2), textCode);
+        return cb.or(cb.or(name, nameSounds), cb.or(alias, aliasSounds));
+    }
+
+    private static Predicate likeLower(CriteriaBuilder cb, Root<Demographic> d, String property, String pattern) {
+        return cb.like(cb.lower(d.<String>get(property)), pattern);
+    }
+
+    private static void addDateOfBirth(ClientSearchFormBean bean, CriteriaBuilder cb, Root<Demographic> d,
+                                       List<Predicate> where) {
+        if (bean.getDob() != null && bean.getDob().length() > 0) {
+            where.add(cb.equal(d.get("YearOfBirth"), bean.getYearOfBirth()));
+            where.add(cb.equal(d.get("MonthOfBirth"), bean.getMonthOfBirth()));
+            where.add(cb.equal(d.get("DateOfBirth"), bean.getDayOfBirth()));
+        }
+    }
+
+    private static void addHealthCard(ClientSearchFormBean bean, CriteriaBuilder cb, Root<Demographic> d,
+                                      List<Predicate> where) {
+        if (bean.getHealthCardNumber() != null && bean.getHealthCardNumber().length() > 0) {
+            where.add(cb.equal(d.get("Hin"), bean.getHealthCardNumber()));
+        }
+        if (bean.getHealthCardVersion() != null && bean.getHealthCardVersion().length() > 0) {
+            where.add(cb.equal(d.get("Ver"), bean.getHealthCardVersion()));
+        }
+    }
+
+    private static void addActiveAndGender(ClientSearchFormBean bean, CriteriaBuilder cb, Root<Demographic> d,
+                                           List<Predicate> where) {
+        String active = bean.getActive();
         if ("1".equals(active)) {
-            criteria.add(Expression.ge("activeCount", 1));
+            where.add(cb.ge(d.<Integer>get("activeCount"), 1));
         } else if ("0".equals(active)) {
-            criteria.add(Expression.eq("activeCount", 0));
+            where.add(cb.equal(d.get("activeCount"), 0));
         }
-
-        gender = bean.getGender();
+        String gender = bean.getGender();
         if (gender != null && !"".equals(gender)) {
-            criteria.add(Expression.eq("Sex", gender));
+            where.add(cb.equal(d.get("Sex"), gender));
         }
+    }
 
-        criteria.add(Expression.or(Expression.ne("anonymous", "one-time-anonymous"), Expression.isNull("anonymous")));
-
-        results = criteria.list();
-
+    private List<Demographic> runSearch(Session session, CriteriaQuery<Demographic> cq, List<Predicate> where) {
+        cq.where(where.toArray(new Predicate[0]));
+        List<Demographic> results = session.createQuery(cq).list();
         if (log.isDebugEnabled()) {
             log.debug("search: # of results=" + results.size());
         }
-
-        // this.releaseSession(session);
-        //session.close();
         return results;
     }
 
@@ -2589,9 +2485,9 @@ public class DemographicDaoImpl extends HibernateDaoSupport implements Applicati
 
         Session session = currentSession();
         try {
-            SQLQuery sqlQuery = filterByProvider
-                ? session.createSQLQuery(FLU_REPORT_SQL_WITH_PROVIDER)
-                : session.createSQLQuery(FLU_REPORT_SQL);
+            NativeQuery sqlQuery = filterByProvider
+                ? session.createNativeQuery(FLU_REPORT_SQL_WITH_PROVIDER)
+                : session.createNativeQuery(FLU_REPORT_SQL);
             if (filterByProvider) {
                 sqlQuery.setParameter("providerNo", providerNo);
             }
@@ -2759,7 +2655,7 @@ public class DemographicDaoImpl extends HibernateDaoSupport implements Applicati
         query.setMaxResults(itemsToReturn);
     }
 
-    protected final void setLimit(SQLQuery query, int itemsToReturn) {
+    protected final void setLimit(NativeQuery query, int itemsToReturn) {
         if (itemsToReturn > MAX_SELECT_SIZE)
             throw (new IllegalArgumentException("Requested too large of a result list size : " + itemsToReturn));
 
@@ -2790,7 +2686,7 @@ public class DemographicDaoImpl extends HibernateDaoSupport implements Applicati
         // Session session = getSession();
         Session session = currentSession();
         try {
-            SQLQuery sqlQuery = session.createSQLQuery(demographicQuery);
+            NativeQuery sqlQuery = session.createNativeQuery(demographicQuery);
             for (String key : params.keySet()) {
                 Object val = params.get(key);
                 if (val instanceof java.util.Collection) {
@@ -2822,7 +2718,7 @@ public class DemographicDaoImpl extends HibernateDaoSupport implements Applicati
         // Session session = getSession();
         Session session = currentSession();
         try {
-            SQLQuery sqlQuery = session.createSQLQuery(demographicQuery);
+            NativeQuery sqlQuery = session.createNativeQuery(demographicQuery);
 
             for (String key : params.keySet()) {
                 Object val = params.get(key);
@@ -3009,9 +2905,9 @@ public class DemographicDaoImpl extends HibernateDaoSupport implements Applicati
         // Session session = getSession();
         Session session = currentSession();
         try {
-            SQLQuery sqlQuery = session.createSQLQuery(
+            NativeQuery sqlQuery = session.createNativeQuery(
                 "select distinct d.demographic_no from demographic d where d.demographic_no not in (select distinct d.demographic_no from demographic d, demographicExt e where d.demographic_no = e.demographic_no and key_val=:key)");
-            sqlQuery.setString("key", keyName);
+            sqlQuery.setParameter("key", keyName);
             List<Integer> ids = sqlQuery.list();
 
             return ids;

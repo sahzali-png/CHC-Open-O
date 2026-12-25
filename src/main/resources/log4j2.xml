@@ -24,6 +24,10 @@
         <Logger name="openjpa.jdbc.SQL" level="error">
             <AppenderRef ref="Console"/>
         </Logger>
+        <!-- OWASP CSRFGuard: token validation failures are logged at WARN. -->
+        <Logger name="org.owasp.csrfguard" level="warn" additivity="false">
+            <AppenderRef ref="Console"/>
+        </Logger>
         <Root level="${env:LOG_VERBOSITY:-error}">
             <AppenderRef ref="Console" />
 <!--            <AppenderRef ref="File" />-->

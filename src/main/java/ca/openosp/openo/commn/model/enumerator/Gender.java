@@ -25,7 +25,7 @@ package ca.openosp.openo.commn.model.enumerator;
  */
 
 import java.io.Serializable;
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 import ca.openosp.openo.commn.model.AbstractModel;
 

@@ -25,7 +25,7 @@ package ca.openosp.openo.providers.pageUtil;
 
 import ca.openosp.openo.managers.SecurityInfoManager;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import ca.openosp.openo.commn.dao.UserPropertyDAO;
 import ca.openosp.openo.commn.model.UserProperty;

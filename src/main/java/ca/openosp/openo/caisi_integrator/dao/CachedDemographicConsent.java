@@ -12,19 +12,19 @@ import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.enhance.PCRegistry;
 import java.util.HashMap;
 import org.apache.openjpa.enhance.StateManager;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.ElementCollection;
-import javax.persistence.CollectionTable;
-import javax.persistence.MapKeyColumn;
-import javax.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.Column;
 import java.util.Map;
-import javax.persistence.TemporalType;
-import javax.persistence.Temporal;
+import jakarta.persistence.TemporalType;
+import jakarta.persistence.Temporal;
 import java.util.Date;
-import javax.persistence.EmbeddedId;
-import javax.persistence.Entity;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
 
 /**
  * Represents cached patient demographic consent data for the CAISI Integrator system.

@@ -14,16 +14,16 @@ import java.util.Arrays;
 import ca.openosp.openo.caisi_integrator.util.EncryptionUtils;
 import ca.openosp.openo.caisi_integrator.util.MiscUtils;
 import org.apache.openjpa.enhance.StateManager;
-import javax.persistence.TemporalType;
-import javax.persistence.Temporal;
+import jakarta.persistence.TemporalType;
+import jakarta.persistence.Temporal;
 import java.util.Date;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
-import javax.persistence.Column;
-import javax.persistence.GenerationType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Entity;
+import jakarta.persistence.Column;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Entity;
 import ca.openosp.openo.caisi_integrator.util.Named;
 
 /**

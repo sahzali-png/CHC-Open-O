@@ -58,7 +58,7 @@ import org.hl7.fhir.r4.model.Resource;
 import org.hl7.fhir.r4.model.ResourceType;
 
 import javax.net.ssl.SSLContext;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response;
 import java.io.FileInputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;

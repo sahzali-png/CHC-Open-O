@@ -1,7 +1,7 @@
 package ca.openosp.openo.caisi_integrator.ws;
 
 import ca.openosp.openo.ws.InvalidHinException;
-import javax.xml.ws.WebFault;
+import jakarta.xml.ws.WebFault;
 
 @WebFault(name = "InvalidHinException", targetNamespace = "http://ws.hnr.oscarehr.org/")
 public class InvalidHinExceptionException extends Exception

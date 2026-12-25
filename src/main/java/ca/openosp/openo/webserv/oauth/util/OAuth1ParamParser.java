@@ -46,7 +46,7 @@ package ca.openosp.openo.webserv.oauth.util;
 import ca.openosp.openo.webserv.oauth.OAuth1Exception;
 import ca.openosp.openo.webserv.oauth.OAuth1Request;
 import org.springframework.stereotype.Component;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.util.*;
 

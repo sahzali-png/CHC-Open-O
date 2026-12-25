@@ -27,8 +27,8 @@ package ca.openosp.openo.billing.CA.BC.dao;
 import java.util.Date;
 import java.util.List;
 
-import javax.persistence.Query;
-import javax.persistence.TypedQuery;
+import jakarta.persistence.Query;
+import jakarta.persistence.TypedQuery;
 
 import ca.openosp.openo.billing.CA.BC.model.Hl7Msh;
 import ca.openosp.openo.billing.CA.BC.util.PathNetLabResults;

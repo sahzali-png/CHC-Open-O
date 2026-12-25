@@ -15,7 +15,7 @@ import ca.openosp.openo.caisi_integrator.ws.FacilityIdDemographicIssueCompositeP
 import ca.openosp.openo.casemgmt.model.CaseManagementIssue;
 import ca.openosp.openo.casemgmt.model.Issue;
 import ca.openosp.openo.utility.MiscUtils;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 import org.springframework.transaction.annotation.Transactional;
 
 @Transactional

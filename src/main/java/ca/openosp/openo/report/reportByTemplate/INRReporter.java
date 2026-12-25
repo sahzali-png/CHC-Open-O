@@ -26,7 +26,7 @@ package ca.openosp.openo.report.reportByTemplate;
 
 import java.sql.ResultSet;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import ca.openosp.openo.commn.dao.DxresearchDAO;
 import ca.openosp.openo.commn.model.Demographic;

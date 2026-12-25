@@ -25,10 +25,12 @@
 package ca.openosp.openo.dashboard.handler;
 
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 
 import org.apache.logging.log4j.Logger;
 import org.hibernate.*;
+import org.hibernate.query.NativeQuery;
 import ca.openosp.openo.dashboard.handler.IndicatorTemplateXML.RangeType;
 import ca.openosp.openo.dashboard.query.Column;
 import ca.openosp.openo.dashboard.query.DrillDownAction;
@@ -37,7 +39,7 @@ import ca.openosp.openo.dashboard.query.RangeInterface;
 import ca.openosp.openo.dashboard.query.RangeInterface.Limit;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.MiscUtils;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -81,8 +83,15 @@ public abstract class AbstractQueryHandler extends HibernateDaoSupport {
         Transaction tx = null;
         try (Session session = getSessionFactory().openSession()) {
             tx = session.beginTransaction();
-            SQLQuery sqlQuery = session.createSQLQuery(query);
-            List<?> results = sqlQuery.setResultTransformer(Criteria.ALIAS_TO_ENTITY_MAP).list();
+            // Each row becomes a map from column alias to value, as Criteria.ALIAS_TO_ENTITY_MAP gave before Hibernate 7.
+            NativeQuery<Map<String, Object>> sqlQuery = session.createNativeQuery(query);
+            List<?> results = sqlQuery.setTupleTransformer((tuple, aliases) -> {
+                Map<String, Object> row = new java.util.HashMap<String, Object>();
+                for (int i = 0; i < aliases.length; i++) {
+                    row.put(aliases[i], tuple[i]);
+                }
+                return row;
+            }).list();
 
             //TODO work on method to detect and exclude demographic files that are
             // defined in the securityInfoManager object.

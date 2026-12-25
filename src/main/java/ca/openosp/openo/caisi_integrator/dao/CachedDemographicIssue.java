@@ -12,12 +12,12 @@ import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.enhance.PCRegistry;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.openjpa.enhance.StateManager;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import ca.openosp.openo.caisi_integrator.util.Role;
-import javax.persistence.Column;
-import javax.persistence.EmbeddedId;
-import javax.persistence.Entity;
+import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
 
 /**
  * Represents a cached demographic issue (health concern or diagnosis) within the CAISI integrator system.

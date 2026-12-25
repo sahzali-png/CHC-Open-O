@@ -6,7 +6,7 @@ package ca.openosp.openo.casemgmt.dao;
 import java.util.List;
 
 import ca.openosp.openo.casemgmt.model.CaseManagementNoteLink;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 import org.springframework.transaction.annotation.Transactional;
 
 @Transactional

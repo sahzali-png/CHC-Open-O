@@ -23,7 +23,7 @@ import ca.openosp.openo.commn.model.AbstractModel;
 import org.hl7.fhir.r4.model.Attachment;
 import org.hl7.fhir.r4.model.ClinicalImpression.ClinicalImpressionStatus;
 
-import javax.xml.bind.DatatypeConverter;
+import jakarta.xml.bind.DatatypeConverter;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 

@@ -26,8 +26,8 @@ package ca.openosp.openo.www.admin;
 
 import java.util.Date;
 
-import javax.servlet.ServletRequest;
-import javax.servlet.jsp.PageContext;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.jsp.PageContext;
 
 import ca.openosp.openo.commn.dao.SecurityDao;
 import ca.openosp.openo.commn.model.Security;

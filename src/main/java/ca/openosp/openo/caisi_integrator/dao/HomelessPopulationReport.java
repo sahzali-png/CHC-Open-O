@@ -12,15 +12,15 @@ import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.enhance.PCRegistry;
 import org.apache.openjpa.enhance.StateManager;
 import org.apache.openjpa.persistence.jdbc.Index;
-import javax.persistence.Column;
-import javax.persistence.TemporalType;
-import javax.persistence.Temporal;
+import jakarta.persistence.Column;
+import jakarta.persistence.TemporalType;
+import jakarta.persistence.Temporal;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
-import javax.persistence.GenerationType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Entity;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Entity;
 
 /**
  * JPA entity representing a homeless population report for the CAISI (Client Access to Integrated Services and Information) integrator module.

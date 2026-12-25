@@ -10,7 +10,6 @@ import java.util.List;
 import ca.openosp.openo.PMmodule.dao.ProgramClientRestrictionDAO;
 import ca.openosp.openo.PMmodule.exception.ClientAlreadyRestrictedException;
 import ca.openosp.openo.PMmodule.model.ProgramClientRestriction;
-import org.springframework.beans.factory.annotation.Required;
 import org.springframework.transaction.annotation.Transactional;
 
 @Transactional
@@ -142,7 +141,6 @@ public class ClientRestrictionManagerImpl implements ClientRestrictionManager {
         return programClientRestrictionDAO;
     }
 
-    @Required
     public void setProgramClientRestrictionDAO(ProgramClientRestrictionDAO programClientRestrictionDAO) {
         this.programClientRestrictionDAO = programClientRestrictionDAO;
     }

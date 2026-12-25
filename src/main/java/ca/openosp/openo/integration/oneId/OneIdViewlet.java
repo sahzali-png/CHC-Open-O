@@ -8,9 +8,9 @@ package ca.openosp.openo.integration.oneId;
 import ca.openosp.openo.commn.model.AbstractModel;
 import com.google.gson.annotations.Expose;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
 import java.util.Date;
 
 @Entity

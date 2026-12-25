@@ -34,8 +34,8 @@
 
 package ca.openosp.openo.www.tld;
 
-import javax.servlet.jsp.JspException;
-import javax.servlet.jsp.tagext.TagSupport;
+import jakarta.servlet.jsp.JspException;
+import jakarta.servlet.jsp.tagext.TagSupport;
 
 import ca.openosp.openo.PMmodule.model.Program;
 import ca.openosp.openo.commn.dao.ProviderDefaultProgramDao;

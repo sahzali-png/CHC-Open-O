@@ -23,56 +23,67 @@
 
 package ca.openosp.openo.utility;
 
-import java.io.Serializable;
-import java.sql.Connection;
-import java.util.*;
-
-import javax.naming.NamingException;
-import javax.naming.Reference;
-import javax.persistence.EntityGraph;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceUnitUtil;
-import javax.persistence.SynchronizationType;
-import javax.persistence.criteria.CriteriaBuilder;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 import org.apache.logging.log4j.Logger;
-import org.hibernate.*;
-import org.hibernate.boot.spi.SessionFactoryOptions;
-import org.hibernate.engine.spi.FilterDefinition;
-import org.hibernate.metadata.ClassMetadata;
-import org.hibernate.metadata.CollectionMetadata;
-import org.hibernate.stat.Statistics;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
-import org.springframework.orm.hibernate5.LocalSessionFactoryBean;
-import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
-import org.hibernate.service.ServiceRegistry;
+import org.springframework.orm.jpa.hibernate.LocalSessionFactoryBean;
+import org.springframework.orm.jpa.hibernate.LocalSessionFactoryBuilder;
 
-import org.springframework.orm.hibernate5.LocalSessionFactoryBuilder;
-
+/**
+ * Hibernate {@link SessionFactory} bean that tracks every {@link Session} opened with
+ * {@link SessionFactory#openSession()} on the current thread, so that {@link DbConnectionFilter} can close
+ * sessions that application code forgot to close at the end of each request.
+ *
+ * <p>The factory returned to Spring is a dynamic proxy around Hibernate's own factory: every call is passed
+ * through unchanged except {@code openSession()}, whose result is recorded. A proxy is used instead of a
+ * hand-written delegate so that methods Hibernate adds to the {@link SessionFactory} interface keep working
+ * (the previous hand-written class returned {@code null} for many of them).</p>
+ *
+ * @since 2025-08-29
+ */
 public class SpringHibernateLocalSessionFactoryBean extends LocalSessionFactoryBean {
 
     private static final Logger logger = MiscUtils.getLogger();
 
-    public static final Map<Session, StackTraceElement[]> debugMap = Collections.synchronizedMap(new WeakHashMap<Session, StackTraceElement[]>());
+    /**
+     * Stack trace captured when each tracked session was opened, for diagnosing session leaks.
+     */
+    public static final Map<Session, StackTraceElement[]> debugMap =
+            Collections.synchronizedMap(new WeakHashMap<Session, StackTraceElement[]>());
 
-    // This is a fake weak hash set, the value is actually ignored, put null or what ever in it.
-    private static ThreadLocal<WeakHashMap<Session, Object>> sessions = new ThreadLocal<WeakHashMap<Session, Object>>();
+    // A weak "set" of the sessions opened on this thread; the map values are unused.
+    private static final ThreadLocal<WeakHashMap<Session, Object>> sessions = new ThreadLocal<>();
 
+    /**
+     * Records a newly opened session so it can be closed by {@link #releaseThreadSessions()}.
+     *
+     * @param session Session the session that was just opened
+     * @return Session the same session
+     */
     public static Session trackSession(Session session) {
-        Thread currentThread = Thread.currentThread();
-        debugMap.put(session, currentThread.getStackTrace());
+        debugMap.put(session, Thread.currentThread().getStackTrace());
 
         WeakHashMap<Session, Object> map = sessions.get();
         if (map == null) {
-            map = new WeakHashMap<Session, Object>();
+            map = new WeakHashMap<>();
             sessions.set(map);
         }
-
         map.put(session, null);
-
-        return (session);
+        return session;
     }
 
+    /**
+     * Closes every session opened on the current thread through {@code openSession()} that is still open.
+     */
     public static void releaseThreadSessions() {
         try {
             WeakHashMap<Session, Object> map = sessions.get();
@@ -87,7 +98,6 @@ public class SpringHibernateLocalSessionFactoryBean extends LocalSessionFactoryB
                         logger.error("Error closing hibernate session. (single instance)", e);
                     }
                 }
-
                 sessions.remove();
             }
         } catch (Exception e) {
@@ -95,247 +105,33 @@ public class SpringHibernateLocalSessionFactoryBean extends LocalSessionFactoryB
         }
     }
 
-    public static class TrackingSessionFactory implements SessionFactory {
-        private SessionFactory sessionFactory = null;
+    /**
+     * Wraps a session factory so that sessions it opens are tracked.
+     *
+     * @param sessionFactory SessionFactory Hibernate's session factory
+     * @return SessionFactory a proxy implementing {@link SessionFactoryImplementor}
+     */
+    public static SessionFactory tracking(SessionFactory sessionFactory) {
+        final SessionFactoryImplementor target = sessionFactory.unwrap(SessionFactoryImplementor.class);
+        InvocationHandler handler = (proxy, method, args) -> invoke(target, method, args);
+        return (SessionFactory) Proxy.newProxyInstance(SpringHibernateLocalSessionFactoryBean.class.getClassLoader(),
+                new Class<?>[]{SessionFactoryImplementor.class}, handler);
+    }
 
-        public TrackingSessionFactory(SessionFactory sessionFactory) {
-            System.out.println("TrackingSessionFactory constructor called");
-            this.sessionFactory = sessionFactory;
-        }
-
-        public void close() throws HibernateException {
-            sessionFactory.close();
-        }
-
-        @Override
-        public Map<String, Object> getProperties() {
-            return Collections.emptyMap();
-        }
-
-//		public void evict(Class arg0, Serializable arg1) throws HibernateException {
-//	        sessionFactory.evict(arg0, arg1);
-//        }
-//
-//		public void evict(Class arg0) throws HibernateException {
-//	        sessionFactory.evict(arg0);
-//        }
-//
-//		public void evictCollection(String arg0, Serializable arg1) throws HibernateException {
-//	        sessionFactory.evictCollection(arg0, arg1);
-//        }
-//
-//		public void evictCollection(String arg0) throws HibernateException {
-//	        sessionFactory.evictCollection(arg0);
-//        }
-//
-//		public void evictEntity(String arg0, Serializable arg1) throws HibernateException {
-//	        sessionFactory.evictEntity(arg0, arg1);
-//        }
-//
-//		public void evictEntity(String arg0) throws HibernateException {
-//	        sessionFactory.evictEntity(arg0);
-//        }
-//
-//		public void evictQueries() throws HibernateException {
-//	        sessionFactory.evictQueries();
-//        }
-//
-//		public void evictQueries(String arg0) throws HibernateException {
-//	        sessionFactory.evictQueries(arg0);
-//        }
-
-        public Map getAllClassMetadata() throws HibernateException {
-            return sessionFactory.getAllClassMetadata();
-        }
-
-        public Map getAllCollectionMetadata() throws HibernateException {
-            return sessionFactory.getAllCollectionMetadata();
-        }
-
-        public ClassMetadata getClassMetadata(Class arg0) throws HibernateException {
-            return sessionFactory.getClassMetadata(arg0);
-        }
-
-        public ClassMetadata getClassMetadata(String arg0) throws HibernateException {
-            return sessionFactory.getClassMetadata(arg0);
-        }
-
-        public CollectionMetadata getCollectionMetadata(String arg0) throws HibernateException {
-            return sessionFactory.getCollectionMetadata(arg0);
-        }
-
-        // public Session getCurrentSession() throws HibernateException {
-        //     return(trackSession(sessionFactory.getCurrentSession()));
-        // }
-
-        public Set getDefinedFilterNames() {
-            return sessionFactory.getDefinedFilterNames();
-        }
-
-        public FilterDefinition getFilterDefinition(String arg0) throws HibernateException {
-            return sessionFactory.getFilterDefinition(arg0);
-        }
-
-        public Reference getReference() throws NamingException {
-            return sessionFactory.getReference();
-        }
-
-        public Statistics getStatistics() {
-            return sessionFactory.getStatistics();
-        }
-
-        public boolean isClosed() {
-            return sessionFactory.isClosed();
-        }
-
-        @Override
-        public Session openSession() throws HibernateException {
-            return (trackSession(sessionFactory.openSession()));
-        }
-
-		/*public Session openSession(Connection arg0, Interceptor arg1) {
-	        return(trackSession(sessionFactory.openSession(arg0, arg1)));
-        }
-
-		public Session openSession(Connection arg0) {
-	        return(trackSession(sessionFactory.openSession(arg0)));
-        }
-
-		public Session openSession(Interceptor arg0) throws HibernateException {
-			return(trackSession(sessionFactory.openSession(arg0)));
-        }*/
-
-        @Override
-        public StatelessSession openStatelessSession() {
-            return sessionFactory.openStatelessSession();
-        }
-
-        @Override
-        public Session getCurrentSession() {
-            return sessionFactory.getCurrentSession();
-        }
-
-        @Override
-        public StatelessSession openStatelessSession(Connection arg0) {
-            return sessionFactory.openStatelessSession(arg0);
-        }
-
-        @Override
-        public TypeHelper getTypeHelper() {
-            return ((SessionFactoryImplementor) this).getTypeHelper();
-        }
-
-        @Override
-        public boolean containsFetchProfileDefinition(String s) {
-            return false;
-        }
-
-        @Override
-        public Cache getCache() {
-            return null;
-        }
-
-        @Override
-        public PersistenceUnitUtil getPersistenceUnitUtil() {
-            return null;
-        }
-
-        @Override
-        public void addNamedQuery(String name, javax.persistence.Query query) {
-
-        }
-
-        @Override
-        public <T> T unwrap(Class<T> cls) {
-            return null;
-        }
-
-        @Override
-        public <T> void addNamedEntityGraph(String graphName, EntityGraph<T> entityGraph) {
-
-        }
-
-//		@Override
-//		public SessionFactoryOptions getSessionFactoryOptions() {
-//			// TODO Auto-generated method stub
-//			return null;
-//		}
-
-        @Override
-        public SessionFactoryOptions getSessionFactoryOptions() {
-            return null;
-        }
-
-        @Override
-        public SessionBuilder withOptions() {
-            // TODO Auto-generated method stub
-            return null;
-        }
-
-        @Override
-        public StatelessSessionBuilder withStatelessOptions() {
-            // TODO Auto-generated method stub
-            return null;
-        }
-
-        @Override
-        public <T> List<EntityGraph<? super T>> findEntityGraphsByType(Class<T> aClass) {
-            return Collections.emptyList();
-        }
-
-        @Override
-        public EntityManager createEntityManager() {
-            return null;
-        }
-
-        @Override
-        public EntityManager createEntityManager(Map map) {
-            return null;
-        }
-
-        @Override
-        public EntityManager createEntityManager(SynchronizationType synchronizationType) {
-            return null;
-        }
-
-        @Override
-        public EntityManager createEntityManager(SynchronizationType synchronizationType, Map map) {
-            return null;
-        }
-
-        @Override
-        public CriteriaBuilder getCriteriaBuilder() {
-            return null;
-        }
-
-        @Override
-        public Metamodel getMetamodel() {
-            return null;
-        }
-
-        @Override
-        public boolean isOpen() {
-            return false;
+    private static Object invoke(SessionFactoryImplementor target, Method method, Object[] args) throws Throwable {
+        try {
+            Object result = method.invoke(target, args);
+            if ("openSession".equals(method.getName()) && method.getParameterCount() == 0) {
+                return trackSession((Session) result);
+            }
+            return result;
+        } catch (InvocationTargetException e) {
+            throw e.getTargetException();
         }
     }
-	
-	/*@Override
-	public SessionFactory newSessionFactory(Configuration config)
-	{
-		SessionFactory sf=super.newSessionFactory(config);
-		
-		return(new TrackingSessionFactory(sf));
-	}*/
 
     @Override
     protected SessionFactory buildSessionFactory(LocalSessionFactoryBuilder sfb) {
-        StandardServiceRegistryBuilder serviceRegistryBuilder = new StandardServiceRegistryBuilder()
-                .applySettings(sfb.getProperties());
-        ServiceRegistry serviceRegistry = serviceRegistryBuilder.build();
-        SessionFactory sessionFactory = sfb.buildSessionFactory(serviceRegistry);
-        System.out.println("Output of building session factory: " + sessionFactory);
-        return new TrackingSessionFactory(sessionFactory);
+        return tracking(super.buildSessionFactory(sfb));
     }
-
-
 }

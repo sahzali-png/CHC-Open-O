@@ -27,7 +27,7 @@ package ca.openosp.openo.commn.model;
 
 import java.util.Date;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "document_storage")

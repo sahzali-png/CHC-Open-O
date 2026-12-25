@@ -8,7 +8,7 @@ import ca.openosp.openo.utility.MiscUtils;
 import org.springframework.stereotype.Repository;
 import ca.openosp.openo.commn.model.MyGroupPrimaryKey;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 import java.util.List;
 
 @Repository

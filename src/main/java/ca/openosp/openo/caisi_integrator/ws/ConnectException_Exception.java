@@ -1,6 +1,6 @@
 package ca.openosp.openo.caisi_integrator.ws;
 
-import javax.xml.ws.WebFault;
+import jakarta.xml.ws.WebFault;
 
 @WebFault(name = "ConnectException", targetNamespace = "http://ws.caisi_integrator.oscarehr.org/")
 public class ConnectException_Exception extends Exception

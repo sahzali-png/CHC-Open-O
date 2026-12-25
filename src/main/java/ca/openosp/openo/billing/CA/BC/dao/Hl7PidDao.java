@@ -28,7 +28,7 @@ import ca.openosp.openo.billing.CA.BC.model.Hl7Pid;
 import ca.openosp.openo.commn.dao.AbstractDaoImpl;
 import org.springframework.stereotype.Repository;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 import java.sql.Timestamp;
 import java.util.List;
 

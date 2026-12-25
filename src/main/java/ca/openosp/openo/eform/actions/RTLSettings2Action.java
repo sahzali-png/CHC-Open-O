@@ -10,8 +10,8 @@
 
 package ca.openosp.openo.eform.actions;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import ca.openosp.openo.commn.dao.EFormDao;
 import ca.openosp.openo.managers.SecurityInfoManager;

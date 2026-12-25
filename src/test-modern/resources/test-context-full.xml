@@ -106,7 +106,7 @@
     <bean id="sessionFactory" factory-bean="&amp;entityManagerFactory" factory-method="getNativeEntityManagerFactory" />
 
     <!-- Configure HibernateTemplate with AUTO flush mode for tests -->
-    <bean id="hibernateTemplate" class="org.springframework.orm.hibernate5.HibernateTemplate">
+    <bean id="hibernateTemplate" class="ca.openosp.openo.utility.hibernate.HibernateTemplate">
         <property name="sessionFactory" ref="sessionFactory" />
         <property name="checkWriteOperations" value="false" />
     </bean>
@@ -152,7 +152,7 @@
                 <prop key="hibernate.current_session_context_class">org.springframework.orm.hibernate5.SpringSessionContext</prop>
                 <prop key="hibernate.flushMode">AUTO</prop>
                 <prop key="org.hibernate.flushMode">COMMIT</prop>
-                <prop key="javax.persistence.flush-mode">AUTO</prop>
+                <prop key="jakarta.persistence.flush-mode">AUTO</prop>
                 <prop key="hibernate.transaction.flush_before_completion">true</prop>
                 <prop key="hibernate.transaction.auto_close_session">false</prop>
                 <prop key="hibernate.cache.use_second_level_cache">false</prop>

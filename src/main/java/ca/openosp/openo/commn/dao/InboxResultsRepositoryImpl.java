@@ -21,9 +21,9 @@ import ca.openosp.openo.commn.model.inbox.InboxQueryParameters;
 import ca.openosp.openo.commn.model.inbox.InboxResponse;
 import ca.openosp.openo.utility.MiscUtils;
 
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;

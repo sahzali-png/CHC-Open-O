@@ -29,8 +29,8 @@ import ca.openosp.openo.commn.model.Security;
 import ca.openosp.openo.integration.oneId.OneIdGatewayData;
 import org.apache.commons.lang3.builder.ReflectionToStringBuilder;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import java.io.Serializable;
 import java.util.Locale;
 

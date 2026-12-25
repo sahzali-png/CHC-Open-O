@@ -31,7 +31,7 @@ import ca.openosp.openo.commn.dao.FavoriteDao;
 import ca.openosp.openo.commn.model.Favorite;
 import org.springframework.stereotype.Repository;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 import java.util.List;
 
 /**

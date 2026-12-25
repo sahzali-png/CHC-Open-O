@@ -31,7 +31,7 @@ import ca.openosp.openo.utility.SpringUtils;
 import ca.openosp.openo.util.OscarRoleObjectPrivilege;
 import ca.openosp.openo.util.StringUtils;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Properties;
 import java.util.Vector;

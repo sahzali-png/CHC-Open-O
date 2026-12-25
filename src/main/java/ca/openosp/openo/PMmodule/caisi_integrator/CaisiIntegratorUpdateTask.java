@@ -67,7 +67,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.ws.WebServiceException;
+import jakarta.xml.ws.WebServiceException;
 
 import ca.openosp.openo.caisi_integrator.ws.transfer.SetConsentTransfer;
 import ca.openosp.openo.utility.*;

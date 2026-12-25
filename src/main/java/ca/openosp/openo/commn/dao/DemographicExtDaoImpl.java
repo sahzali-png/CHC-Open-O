@@ -7,7 +7,7 @@ import ca.openosp.openo.commn.model.DemographicExt;
 import ca.openosp.openo.commn.model.enumerator.DemographicExtKey;
 import org.springframework.stereotype.Repository;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 import java.util.*;
 
 @Repository

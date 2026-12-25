@@ -11,13 +11,12 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.logging.log4j.Logger;
-import org.hibernate.Criteria;
-import org.hibernate.Query;
-import org.hibernate.SQLQuery;
+import org.hibernate.query.Query;
+import org.hibernate.query.NativeQuery;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import org.hibernate.Session;
-import org.hibernate.criterion.Expression;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
 import ca.openosp.openo.commn.NativeSql;
 import ca.openosp.openo.commn.dao.ProviderFacilityDao;
 import ca.openosp.openo.commn.dao.UserPropertyDAO;
@@ -28,7 +27,7 @@ import ca.openosp.openo.commn.model.UserProperty;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.MiscUtils;
 import ca.openosp.openo.utility.SpringUtils;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 import ca.openosp.OscarProperties;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.hibernate.SessionFactory;
@@ -351,20 +350,23 @@ public class ProviderDaoImpl extends HibernateDaoSupport implements ProviderDao 
         // Session session = getSession();
         Session session = currentSession();
 
-        Criteria c = session.createCriteria(Provider.class);
+        CriteriaBuilder cb = session.getCriteriaBuilder();
+        CriteriaQuery<Provider> cq = cb.createQuery(Provider.class);
+        Root<Provider> p = cq.from(Provider.class);
         if (isOracle) {
-            c.add(Restrictions.or(Expression.ilike("FirstName", name + "%"),
-                    Expression.ilike("LastName", name + "%")));
+            String pattern = name.toLowerCase() + "%";
+            cq.where(cb.or(cb.like(cb.lower(p.<String>get("FirstName")), pattern),
+                    cb.like(cb.lower(p.<String>get("LastName")), pattern)));
         } else {
-            c.add(Restrictions.or(Expression.like("FirstName", name + "%"),
-                    Expression.like("LastName", name + "%")));
+            cq.where(cb.or(cb.like(p.<String>get("FirstName"), name + "%"),
+                    cb.like(p.<String>get("LastName"), name + "%")));
         }
-        c.addOrder(Order.asc("ProviderNo"));
+        cq.orderBy(cb.asc(p.get("ProviderNo")));
 
         List<Provider> results = new ArrayList<Provider>();
 
         try {
-            results = c.list();
+            results = session.createQuery(cq).list();
         } finally {
             // this.releaseSession(session);
             //session.close();
@@ -438,7 +440,7 @@ public class ProviderDaoImpl extends HibernateDaoSupport implements ProviderDao 
         // Session session = getSession();
         Session session = currentSession();
         try {
-            SQLQuery query = session.createSQLQuery(
+            NativeQuery query = session.createNativeQuery(
                     "select facility_id from provider_facility,Facility where Facility.id=provider_facility.facility_id and Facility.disabled=0 and provider_no = ?1");
             query.setParameter(1, provider_no);
             List<Integer> results = query.list();
@@ -453,8 +455,8 @@ public class ProviderDaoImpl extends HibernateDaoSupport implements ProviderDao 
     public List<String> getProviderIds(int facilityId) {
         Session session = currentSession();
         try {
-            SQLQuery query = session
-                    .createSQLQuery("select provider_no from provider_facility where facility_id = ?1");
+            NativeQuery query = session
+                    .createNativeQuery("select provider_no from provider_facility where facility_id = ?1");
             query.setParameter(1, facilityId);
             List<String> results = query.list();
             return results;
@@ -595,7 +597,7 @@ public class ProviderDaoImpl extends HibernateDaoSupport implements ProviderDao 
         try {
             // providersite is not mapped in hibernate - this can be rewritten w.o.
             // subselect with a cross product IHMO
-            SQLQuery query = session.createSQLQuery("select distinct team from provider p inner join providersite s on s.provider_no = p.provider_no where s.site_id in (select site_id from providersite where provider_no = ?1) order by team");
+            NativeQuery query = session.createNativeQuery("select distinct team from provider p inner join providersite s on s.provider_no = p.provider_no where s.site_id in (select site_id from providersite where provider_no = ?1) order by team");
             query.setParameter(1, providerNo);
             return query.list();
         } finally {
@@ -705,9 +707,9 @@ public class ProviderDaoImpl extends HibernateDaoSupport implements ProviderDao 
         try {
             Query q = session.createQuery(sqlCommand);
 
-            q.setString("status", active ? "1" : "0");
+            q.setParameter("status", active ? "1" : "0");
             if (term != null && term.length() > 0) {
-                q.setString("term", term + "%");
+                q.setParameter("term", term + "%");
             }
 
             q.setFirstResult(startIndex);
@@ -726,7 +728,7 @@ public class ProviderDaoImpl extends HibernateDaoSupport implements ProviderDao 
         Session session = currentSession();
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         try {
-            SQLQuery query = session.createSQLQuery("SELECT p.provider_no FROM provider p WHERE p.provider_no IN (SELECT DISTINCT a.provider_no FROM appointment a WHERE a.appointment_date = ?1) AND p.Status='1'");
+            NativeQuery query = session.createNativeQuery("SELECT p.provider_no FROM provider p WHERE p.provider_no IN (SELECT DISTINCT a.provider_no FROM appointment a WHERE a.appointment_date = ?1) AND p.Status='1'");
             query.setParameter(1, sdf.format(appointmentDate));
             return query.list();
         } finally {

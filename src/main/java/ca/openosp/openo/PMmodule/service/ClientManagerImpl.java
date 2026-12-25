@@ -22,7 +22,6 @@ import ca.openosp.openo.commn.model.Admission;
 import ca.openosp.openo.commn.model.Demographic;
 import ca.openosp.openo.commn.model.DemographicExt;
 import ca.openosp.openo.commn.model.JointAdmission;
-import org.springframework.beans.factory.annotation.Required;
 import org.springframework.transaction.annotation.Transactional;
 
 @Transactional
@@ -248,37 +247,30 @@ public class ClientManagerImpl implements ClientManager {
         this.jointAdmissionDao = jointAdmissionDao;
     }
 
-    @Required
     public void setDemographicDao(DemographicDao dao) {
         this.dao = dao;
     }
 
-    @Required
     public void setDemographicExtDao(DemographicExtDao dao) {
         this.demographicExtDao = dao;
     }
 
-    @Required
     public void setClientReferralDAO(ClientReferralDAO dao) {
         this.referralDAO = dao;
     }
 
-    @Required
     public void setProgramQueueManager(ProgramQueueManager mgr) {
         this.queueManager = mgr;
     }
 
-    @Required
     public void setAdmissionManager(AdmissionManager mgr) {
         this.admissionManager = mgr;
     }
 
-    @Required
     public void setClientRestrictionManager(ClientRestrictionManager clientRestrictionManager) {
         this.clientRestrictionManager = clientRestrictionManager;
     }
 
-    @Required
     public void setOutsideOfDomainEnabled(boolean outsideOfDomainEnabled) {
         this.outsideOfDomainEnabled = outsideOfDomainEnabled;
     }

@@ -27,8 +27,8 @@ import com.auth0.jwt.interfaces.DecodedJWT;
 import org.apache.logging.log4j.Logger;
 import org.codehaus.jettison.json.JSONObject;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import java.util.Map.Entry;
 
 public class OneIDTokenUtils {

@@ -34,10 +34,10 @@ import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.List;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
-import javax.xml.ws.WebServiceException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import jakarta.xml.ws.WebServiceException;
 
 import ca.openosp.openo.PMmodule.model.*;
 import ca.openosp.openo.caisi_integrator.ws.*;
@@ -66,7 +66,6 @@ import ca.openosp.openo.managers.TicklerManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.MiscUtils;
 import ca.openosp.openo.utility.SpringUtils;
-import org.springframework.beans.factory.annotation.Required;
 
 import ca.openosp.openo.log.LogAction;
 
@@ -803,7 +802,6 @@ public class ProgramManagerView2Action extends ActionSupport {
     }
 
 
-    @Required
     public void setClientRestrictionManager(ClientRestrictionManager clientRestrictionManager) {
         this.clientRestrictionManager = clientRestrictionManager;
     }

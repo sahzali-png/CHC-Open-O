@@ -1,13 +1,13 @@
 package ca.openosp.openo.caisi_integrator.ws;
 
-import javax.jws.WebResult;
-import javax.xml.ws.ResponseWrapper;
-import javax.xml.ws.RequestWrapper;
-import javax.jws.WebMethod;
-import javax.jws.WebParam;
+import jakarta.jws.WebResult;
+import jakarta.xml.ws.ResponseWrapper;
+import jakarta.xml.ws.RequestWrapper;
+import jakarta.jws.WebMethod;
+import jakarta.jws.WebParam;
 import java.util.List;
-import javax.xml.bind.annotation.XmlSeeAlso;
-import javax.jws.WebService;
+import jakarta.xml.bind.annotation.XmlSeeAlso;
+import jakarta.jws.WebService;
 
 @WebService(targetNamespace = "http://ws.caisi_integrator.oscarehr.org/", name = "ProgramWs")
 @XmlSeeAlso({ ObjectFactory.class })

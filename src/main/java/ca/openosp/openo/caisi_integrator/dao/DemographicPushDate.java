@@ -13,12 +13,12 @@ import org.apache.openjpa.enhance.PCRegistry;
 import java.util.GregorianCalendar;
 import org.apache.openjpa.enhance.StateManager;
 import org.apache.openjpa.persistence.jdbc.Index;
-import javax.persistence.Column;
-import javax.persistence.TemporalType;
-import javax.persistence.Temporal;
+import jakarta.persistence.Column;
+import jakarta.persistence.TemporalType;
+import jakarta.persistence.Temporal;
 import java.util.Calendar;
-import javax.persistence.EmbeddedId;
-import javax.persistence.Entity;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
 
 /**
  * JPA entity representing the last push date for demographic data synchronization

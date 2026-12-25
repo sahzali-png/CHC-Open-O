@@ -10,7 +10,7 @@
 
 package ca.openosp.openo.hospitalReportManager;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import ca.openosp.openo.hospitalReportManager.dao.HRMDocumentToProviderDao;
 import ca.openosp.openo.hospitalReportManager.model.HRMDocumentToProvider;
@@ -20,7 +20,7 @@ import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.SpringUtils;
 
 import org.apache.struts2.ActionSupport;
-import com.opensymphony.xwork2.ModelDriven;
+import org.apache.struts2.ModelDriven;
 import org.apache.struts2.ServletActionContext;
 
 public class HRMDisplayReport2Action extends ActionSupport implements ModelDriven<HRMReportCriteria> {

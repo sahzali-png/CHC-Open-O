@@ -32,6 +32,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
@@ -93,7 +94,7 @@ public class VigilanceClient {
             formData.add("intrant", jsonBody);
 
             String jsonResponse = this.vigilanceWebClient.post()
-                    .uri(UriComponentsBuilder.fromHttpUrl(baseUrl)
+                    .uri(UriComponentsBuilder.fromUriString(baseUrl)
                             .path(serviceEndPoint)
                             .build()
                             .toUri()
@@ -101,7 +102,7 @@ public class VigilanceClient {
                     .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                     .bodyValue(formData)
                     .retrieve()
-                    .onStatus(HttpStatus::isError, response ->
+                    .onStatus(HttpStatusCode::isError, response ->
                             response.bodyToMono(String.class)
                                     .flatMap(body -> reactor.core.publisher.Mono.error(
                                             new VigilanceIntegrationException("Vigilance API error: " + response.statusCode() + " - " + body)))
@@ -137,7 +138,7 @@ public class VigilanceClient {
      */
     public String post(String serviceEndPoint) {
         return this.vigilanceWebClient.post()
-                .uri(UriComponentsBuilder.fromHttpUrl(baseUrl).path(serviceEndPoint).build().toUri())
+                .uri(UriComponentsBuilder.fromUriString(baseUrl).path(serviceEndPoint).build().toUri())
                 .retrieve()
                 .bodyToMono(String.class)
                 .block();
@@ -150,13 +151,13 @@ public class VigilanceClient {
     public VigilanceStatusResponse getStatus() {
         try {
             return this.vigilanceStatusWebClient.get()
-                    .uri(UriComponentsBuilder.fromHttpUrl(statusBaseUrl)
+                    .uri(UriComponentsBuilder.fromUriString(statusBaseUrl)
                             .path(statusEndpoint)
                             .build()
                             .toUri()
                     )
                     .retrieve()
-                    .onStatus(HttpStatus::isError, response ->
+                    .onStatus(HttpStatusCode::isError, response ->
                             response.bodyToMono(String.class)
                                     .flatMap(body -> reactor.core.publisher.Mono.error(
                                             new VigilanceIntegrationException("Vigilance Status API error: " + response.statusCode() + " - " + body)

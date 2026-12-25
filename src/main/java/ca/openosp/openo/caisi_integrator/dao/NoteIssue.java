@@ -15,7 +15,7 @@ import java.util.HashSet;
 import org.apache.openjpa.enhance.StateManager;
 import ca.openosp.openo.caisi_integrator.util.CodeType;
 import org.apache.log4j.Logger;
-import javax.persistence.Embeddable;
+import jakarta.persistence.Embeddable;
 import java.io.Serializable;
 
 /**

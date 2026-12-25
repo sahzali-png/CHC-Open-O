@@ -13,7 +13,7 @@
 
 package ca.openosp.openo.commn.dao;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.commn.model.HL7HandlerMSHMapping;
 import org.springframework.stereotype.Repository;

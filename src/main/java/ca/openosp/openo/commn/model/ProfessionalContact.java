@@ -28,7 +28,7 @@ package ca.openosp.openo.commn.model;
 
 import ca.openosp.openo.commn.constants.ContactType;
 
-import javax.persistence.Entity;
+import jakarta.persistence.Entity;
 
 @Entity
 public class ProfessionalContact extends Contact {

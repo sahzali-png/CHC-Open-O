@@ -27,7 +27,7 @@ package ca.openosp.openo.commn.dao.forms;
 import ca.openosp.openo.commn.dao.AbstractDaoImpl;
 import ca.openosp.openo.form.model.FormBCAR2020;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 public class FormBCAR2020Dao extends AbstractDaoImpl<FormBCAR2020> {
     public FormBCAR2020Dao() {

@@ -26,8 +26,8 @@ package ca.openosp.openo.lab.ca.all.pageUtil;
 
 import java.io.OutputStream;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import ca.openosp.openo.lab.ca.all.parsers.Factory;
 import org.apache.commons.codec.binary.Base64;

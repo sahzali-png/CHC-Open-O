@@ -4,7 +4,7 @@ package ca.openosp.openo.daos.security;
 
 import java.util.List;
 
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 
 public class UserAccessDaoImpl extends HibernateDaoSupport implements UserAccessDao {
 

@@ -24,7 +24,7 @@
  */
 package ca.openosp.openo.webserv.rest.util;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import ca.openosp.openo.utility.MiscUtils;
 import org.apache.cxf.message.Message;

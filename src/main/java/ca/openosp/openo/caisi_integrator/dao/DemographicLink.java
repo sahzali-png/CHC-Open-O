@@ -11,17 +11,17 @@ import org.apache.openjpa.enhance.RedefinitionHelper;
 import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.enhance.PCRegistry;
 import org.apache.openjpa.enhance.StateManager;
-import javax.persistence.TemporalType;
-import javax.persistence.Temporal;
+import jakarta.persistence.TemporalType;
+import jakarta.persistence.Temporal;
 import java.util.Date;
 import org.apache.openjpa.persistence.jdbc.Index;
-import javax.persistence.Column;
-import javax.persistence.GenerationType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.UniqueConstraint;
-import javax.persistence.Table;
-import javax.persistence.Entity;
+import jakarta.persistence.Column;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.Table;
+import jakarta.persistence.Entity;
 
 /**
  * JPA entity representing a link between two demographic records across different healthcare facilities

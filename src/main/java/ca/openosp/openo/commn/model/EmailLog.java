@@ -1,7 +1,7 @@
 //CHECKSTYLE:OFF
 package ca.openosp.openo.commn.model;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 import java.nio.charset.StandardCharsets;
 

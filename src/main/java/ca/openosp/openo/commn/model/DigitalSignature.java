@@ -26,7 +26,7 @@ import ca.openosp.openo.commn.model.enumerator.ModuleType;
 
 import java.util.Date;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 public class DigitalSignature extends AbstractModel<Integer> {

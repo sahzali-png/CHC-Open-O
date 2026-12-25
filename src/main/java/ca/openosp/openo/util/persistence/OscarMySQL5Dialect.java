@@ -24,20 +24,26 @@
  */
 package ca.openosp.openo.util.persistence;
 
-import java.sql.Types;
-
-import org.hibernate.dialect.MySQL5Dialect;
-import org.hibernate.type.StandardBasicTypes;
+import org.hibernate.dialect.MySQLDialect;
 
 /**
- * Customized dialect that adds a mapping for {@link Types#LONGVARBINARY} in order to prevent {@link org.hibernate.MappingException}.
+ * MySQL/MariaDB dialect used by OpenO EMR, configured through {@code hibernate.dialect} in
+ * {@code oscar_mcmaster.properties}.
+ *
+ * <p>Under Hibernate 5 this class extended {@code MySQL5Dialect} and registered mappings for
+ * {@link java.sql.Types#LONGVARBINARY} and {@link java.sql.Types#LONGVARCHAR}, which that dialect lacked.
+ * Hibernate 7's {@link MySQLDialect} maps both types itself and removed {@code registerHibernateType}, so the
+ * class now only keeps the configured name working.</p>
+ *
+ * @since 2025-08-29
  */
-public class OscarMySQL5Dialect extends MySQL5Dialect {
+public class OscarMySQL5Dialect extends MySQLDialect {
 
+    /**
+     * Creates the dialect with Hibernate's defaults for MySQL.
+     */
     public OscarMySQL5Dialect() {
         super();
-        registerHibernateType(Types.LONGVARBINARY, StandardBasicTypes.BINARY.getName());
-        registerHibernateType(Types.LONGVARCHAR, StandardBasicTypes.TEXT.getName());
     }
 
 }

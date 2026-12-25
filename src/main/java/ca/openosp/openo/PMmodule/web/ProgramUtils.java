@@ -22,7 +22,7 @@
  */
 package ca.openosp.openo.PMmodule.web;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import ca.openosp.openo.PMmodule.dao.ProgramDao;
 import ca.openosp.openo.PMmodule.model.Program;

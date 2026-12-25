@@ -21,7 +21,7 @@ package ca.openosp.openo.commn.dao;
 import ca.openosp.openo.commn.model.OMDGatewayTransactionLog;
 import org.springframework.stereotype.Repository;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 import java.util.List;
 
 @Repository

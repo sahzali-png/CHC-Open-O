@@ -12,14 +12,14 @@ import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.enhance.PCRegistry;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.openjpa.enhance.StateManager;
-import javax.persistence.Lob;
-import javax.persistence.TemporalType;
-import javax.persistence.Temporal;
+import jakarta.persistence.Lob;
+import jakarta.persistence.TemporalType;
+import jakarta.persistence.Temporal;
 import java.util.Date;
 import org.apache.openjpa.persistence.jdbc.Index;
-import javax.persistence.Column;
-import javax.persistence.EmbeddedId;
-import javax.persistence.Entity;
+import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
 
 /**
  * JPA entity representing cached electronic form (eForm) data in the CAISI integrator system.

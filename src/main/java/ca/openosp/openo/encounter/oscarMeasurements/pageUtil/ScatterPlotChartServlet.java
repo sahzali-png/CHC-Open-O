@@ -35,10 +35,10 @@ import java.io.IOException;
 import java.util.Date;
 import java.util.List;
 
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.jCharts.axisChart.AxisChart;
 import org.jCharts.axisChart.ScatterPlotAxisChart;
@@ -46,7 +46,7 @@ import org.jCharts.chartData.AxisChartDataSet;
 import org.jCharts.chartData.DataSeries;
 import org.jCharts.chartData.ScatterPlotDataSeries;
 import org.jCharts.chartData.ScatterPlotDataSet;
-import org.jCharts.encoders.ServletEncoderHelper;
+import org.jCharts.encoders.JPEGEncoder;
 import org.jCharts.properties.AxisProperties;
 import org.jCharts.properties.ChartProperties;
 import org.jCharts.properties.DataAxisProperties;
@@ -307,19 +307,35 @@ public class ScatterPlotChartServlet extends HttpServlet {
                 AxisProperties axisProperties = new AxisProperties(false);
                 DataSeries dataSeries = this.createBloodPressureDataSeries(demographicNo, type, mInstrc);
                 AxisChart axisChart = new AxisChart(dataSeries, chartProperties, axisProperties, legendProperties, 550, 360);
-                ServletEncoderHelper.encodeJPEG13(axisChart, 1.0f, httpServletResponse);
+                writeJpeg(axisChart, httpServletResponse);
             } else {
                 AxisProperties axisProperties = new AxisProperties(xAxisProperties, yAxisProperties);
                 ScatterPlotDataSeries scatterPlotDataSeries = this.createScatterPlotDataSeries(demographicNo, type, mInstrc);
                 if (scatterPlotDataSeries != null) {
                     ScatterPlotAxisChart scatterPlotAxisChart = new ScatterPlotAxisChart(scatterPlotDataSeries, chartProperties, axisProperties, legendProperties, 500, 400);
 
-                    ServletEncoderHelper.encodeJPEG13(scatterPlotAxisChart, 1.0f, httpServletResponse);
+                    writeJpeg(scatterPlotAxisChart, httpServletResponse);
                 }
             }
         } catch (Exception t) {
             MiscUtils.getLogger().error("Error", t);
         }
 
+    }
+
+    /**
+     * Writes the chart to the response as a JPEG image.
+     *
+     * <p>jCharts' {@code ServletEncoderHelper} only accepts a {@code javax.servlet} response and its
+     * {@code JPEGEncoder13} needs the JDK's removed {@code com.sun.image.codec.jpeg} classes, so this uses the
+     * ImageIO-based {@link JPEGEncoder} directly.</p>
+     *
+     * @param chart    Chart the chart to render
+     * @param response HttpServletResponse the response to write to
+     * @throws Exception if the chart cannot be rendered or written
+     */
+    private static void writeJpeg(org.jCharts.Chart chart, HttpServletResponse response) throws Exception {
+        response.setContentType("image/jpeg");
+        JPEGEncoder.encode(chart, 1.0f, response.getOutputStream());
     }
 }

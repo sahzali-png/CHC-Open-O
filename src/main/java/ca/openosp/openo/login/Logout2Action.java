@@ -28,10 +28,10 @@ package ca.openosp.openo.login;
 import ca.openosp.openo.log.LogAction;
 import ca.openosp.openo.log.LogConst;
 
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import org.apache.struts2.ActionSupport;
 import org.apache.struts2.ServletActionContext;

@@ -120,9 +120,9 @@ import ca.openosp.openo.util.ConversionUtils;
 import ca.openosp.openo.util.StringUtils;
 import ca.openosp.openo.util.UtilDateUtilities;
 
-import javax.servlet.ServletContext;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.awt.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -240,7 +240,7 @@ public class ImportDemographicDataAction42Action extends ActionSupport implement
         ServletContext servletContext = ServletActionContext.getServletContext();
 
         // Validate the paths using PathValidationUtils
-        File safeDir = (File) servletContext.getAttribute("javax.servlet.context.tempdir"); // Use a safe directory
+        File safeDir = (File) servletContext.getAttribute("jakarta.servlet.context.tempdir"); // Use a safe directory
         try {
             PathValidationUtils.validateExistingPath(filePath.toFile(), safeDir);
         } catch (SecurityException e) {

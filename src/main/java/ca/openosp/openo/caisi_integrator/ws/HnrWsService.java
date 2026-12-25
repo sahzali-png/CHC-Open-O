@@ -3,12 +3,12 @@ package ca.openosp.openo.caisi_integrator.ws;
 import java.net.MalformedURLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.xml.ws.WebEndpoint;
-import javax.xml.ws.WebServiceFeature;
+import jakarta.xml.ws.WebEndpoint;
+import jakarta.xml.ws.WebServiceFeature;
 import javax.xml.namespace.QName;
 import java.net.URL;
-import javax.xml.ws.WebServiceClient;
-import javax.xml.ws.Service;
+import jakarta.xml.ws.WebServiceClient;
+import jakarta.xml.ws.Service;
 
 /**
  * JAX-WS web service client for the Hospital/Network Report (HNR) integration service.
@@ -24,7 +24,7 @@ import javax.xml.ws.Service;
  * and JAX-WS features for advanced web service capabilities.
  *
  * @see HnrWs
- * @see javax.xml.ws.Service
+ * @see jakarta.xml.ws.Service
  * @since 2026-01-24
  */
 @WebServiceClient(name = "HnrWsService", wsdlLocation = "file:HnrService.wsdl", targetNamespace = "http://ws.caisi_integrator.oscarehr.org/")

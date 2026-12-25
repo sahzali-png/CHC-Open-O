@@ -48,9 +48,9 @@ import ca.openosp.openo.billings.ca.on.bean.BillingEDTOBECOutputSpecificationBea
 import ca.openosp.openo.billings.ca.on.bean.BillingEDTOBECOutputSpecificationBeanHandler;
 import ca.openosp.openo.billings.ca.on.data.BillingClaimsErrorReportBeanHandlerSave;
 
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.*;
 import java.net.URLEncoder;
 import java.util.ArrayList;

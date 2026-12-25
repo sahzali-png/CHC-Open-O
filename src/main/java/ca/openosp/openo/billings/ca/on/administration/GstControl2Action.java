@@ -36,28 +36,28 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.Properties;
 
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import ca.openosp.openo.billing.CA.dao.GstControlDao;
 import ca.openosp.openo.billing.CA.model.GstControl;
 import ca.openosp.openo.utility.SpringUtils;
 
 import org.apache.struts2.ActionSupport;
-import org.apache.struts2.interceptor.ServletRequestAware;
-import org.apache.struts2.interceptor.ServletResponseAware;
+import org.apache.struts2.action.ServletRequestAware;
+import org.apache.struts2.action.ServletResponseAware;
 
 public class GstControl2Action extends ActionSupport implements ServletRequestAware, ServletResponseAware  {
     private HttpServletRequest request;
     private HttpServletResponse response;
     @Override
-    public void setServletRequest(HttpServletRequest request) {
+    public void withServletRequest(HttpServletRequest request) {
         this.request = request;
     }
 
     @Override
-    public void setServletResponse(HttpServletResponse response) {
+    public void withServletResponse(HttpServletResponse response) {
         this.response = response;
     }
 

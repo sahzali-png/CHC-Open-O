@@ -11,8 +11,8 @@ package ca.openosp.openo.olis;
 
 import java.util.TimerTask;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import ca.openosp.Misc;
 import org.joda.time.DateTime;

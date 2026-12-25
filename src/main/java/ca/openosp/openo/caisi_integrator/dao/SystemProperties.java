@@ -10,10 +10,10 @@ import org.apache.openjpa.enhance.FieldSupplier;
 import org.apache.openjpa.enhance.RedefinitionHelper;
 import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.enhance.PCRegistry;
-import javax.persistence.PreRemove;
+import jakarta.persistence.PreRemove;
 import org.apache.openjpa.enhance.StateManager;
-import javax.persistence.Id;
-import javax.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Entity;
 
 /**
  * System properties entity for the CAISI Integrator component of OpenO EMR.

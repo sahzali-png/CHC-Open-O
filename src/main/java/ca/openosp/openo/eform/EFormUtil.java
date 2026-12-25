@@ -65,7 +65,7 @@ import ca.openosp.openo.util.ConversionUtils;
 import ca.openosp.openo.util.OscarRoleObjectPrivilege;
 import ca.openosp.openo.util.UtilDateUtilities;
 
-import javax.persistence.PersistenceException;
+import jakarta.persistence.PersistenceException;
 import java.io.File;
 import java.sql.Connection;
 import java.sql.PreparedStatement;

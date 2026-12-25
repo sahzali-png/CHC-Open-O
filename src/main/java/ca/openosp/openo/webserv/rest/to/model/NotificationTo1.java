@@ -26,7 +26,7 @@ package ca.openosp.openo.webserv.rest.to.model;
 
 import java.util.Calendar;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.JsonNode;

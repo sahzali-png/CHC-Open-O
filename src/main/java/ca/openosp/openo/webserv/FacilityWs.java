@@ -27,7 +27,7 @@ package ca.openosp.openo.webserv;
 
 import java.util.List;
 
-import javax.jws.WebService;
+import jakarta.jws.WebService;
 
 import org.apache.cxf.annotations.GZIP;
 import ca.openosp.openo.commn.model.Facility;

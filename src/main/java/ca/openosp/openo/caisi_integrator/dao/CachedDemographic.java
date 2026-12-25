@@ -13,14 +13,14 @@ import org.apache.openjpa.enhance.PCRegistry;
 import ca.openosp.openo.caisi_integrator.util.MiscUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.openjpa.enhance.StateManager;
-import javax.persistence.Column;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.TemporalType;
-import javax.persistence.Temporal;
+import jakarta.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.TemporalType;
+import jakarta.persistence.Temporal;
 import java.util.Date;
-import javax.persistence.EmbeddedId;
-import javax.persistence.Entity;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
 
 /**
  * Cached patient demographic data entity for the CAISI (Client Access to Integrated Services and Information) Integrator.

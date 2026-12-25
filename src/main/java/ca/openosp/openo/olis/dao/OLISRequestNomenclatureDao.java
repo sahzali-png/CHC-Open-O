@@ -11,7 +11,7 @@ package ca.openosp.openo.olis.dao;
 
 import java.util.List;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.commn.dao.AbstractDaoImpl;
 import ca.openosp.openo.olis.model.OLISRequestNomenclature;

@@ -1,7 +1,7 @@
 package ca.openosp.openo.caisi_integrator.ws;
 
 import ca.openosp.openo.ws.DuplicateHinException;
-import javax.xml.ws.WebFault;
+import jakarta.xml.ws.WebFault;
 
 @WebFault(name = "DuplicateHinException", targetNamespace = "http://ws.hnr.oscarehr.org/")
 public class DuplicateHinExceptionException extends Exception

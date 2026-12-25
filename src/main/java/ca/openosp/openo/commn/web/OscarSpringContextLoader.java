@@ -26,7 +26,7 @@ package ca.openosp.openo.commn.web;
 
 import java.util.ArrayList;
 
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 
 import org.apache.logging.log4j.Logger;
 import ca.openosp.openo.utility.MiscUtils;

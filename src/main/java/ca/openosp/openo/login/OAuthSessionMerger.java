@@ -34,7 +34,7 @@ package ca.openosp.openo.login;
 import ca.openosp.openo.commn.dao.ServiceRequestTokenDao;
 import ca.openosp.openo.commn.model.ServiceRequestToken;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import ca.openosp.openo.utility.SpringUtils;
 

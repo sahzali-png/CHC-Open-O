@@ -4,7 +4,7 @@ package ca.openosp.openo.PMmodule.dao;
 
 import java.util.List;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.PMmodule.model.VacancyClientMatch;
 import ca.openosp.openo.commn.dao.AbstractDaoImpl;

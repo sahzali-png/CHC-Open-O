@@ -27,8 +27,8 @@ package ca.openosp.openo.lab.tld;
 
 import java.util.List;
 
-import javax.servlet.jsp.JspException;
-import javax.servlet.jsp.tagext.TagSupport;
+import jakarta.servlet.jsp.JspException;
+import jakarta.servlet.jsp.tagext.TagSupport;
 
 import ca.openosp.openo.commn.dao.ProviderLabRoutingDao;
 import ca.openosp.openo.commn.model.ProviderLabRoutingModel;

@@ -27,7 +27,7 @@ package ca.openosp.openo.commn.model;
 
 import java.io.Serializable;
 import java.util.Date;
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 /**
  * @author mweston4

@@ -25,7 +25,7 @@
 package ca.openosp.openo.commn.model;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.sql.Timestamp;
 import java.math.BigDecimal;
 import java.util.Date;

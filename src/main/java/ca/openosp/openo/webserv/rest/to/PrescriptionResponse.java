@@ -27,7 +27,7 @@ package ca.openosp.openo.webserv.rest.to;
 import ca.openosp.openo.webserv.rest.to.model.DrugTo1;
 import ca.openosp.openo.webserv.rest.to.model.PrescriptionTo1;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 import java.io.Serializable;
 import java.util.List;
 

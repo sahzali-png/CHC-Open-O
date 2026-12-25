@@ -14,7 +14,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Repository;
 import ca.openosp.openo.util.UtilDateUtilities;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 import java.util.*;
 import java.util.Map.Entry;
 

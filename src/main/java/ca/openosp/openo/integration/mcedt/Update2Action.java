@@ -39,8 +39,8 @@ import ca.openosp.openo.utility.PathValidationUtils;
 import ca.openosp.openo.utility.MiscUtils;
 import ca.openosp.openo.util.ConversionUtils;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.File;
 import java.math.BigInteger;
 import java.nio.file.Files;

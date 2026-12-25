@@ -50,8 +50,8 @@
 <%@page import="ca.openosp.openo.renal.CkdScreenerReportHandler" %>
 <%@page import="ca.openosp.openo.renal.CKDReportContainer" %>
 <%@page import="ca.openosp.openo.PMmodule.dao.ProviderDao" %>
-<%@page import="javax.xml.bind.JAXBContext" %>
-<%@page import="javax.xml.bind.Unmarshaller" %>
+<%@page import="jakarta.xml.bind.JAXBContext" %>
+<%@page import="jakarta.xml.bind.Unmarshaller" %>
 <%@page import="ca.openosp.openo.renal.CkdScreeningReportContainer" %>
 <%@page import="ca.openosp.openo.commn.dao.ORNCkdScreeningReportLogDao" %>
 <%@page import="ca.openosp.openo.commn.model.ORNCkdScreeningReportLog" %>

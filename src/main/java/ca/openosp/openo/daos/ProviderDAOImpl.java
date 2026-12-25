@@ -6,7 +6,7 @@ package ca.openosp.openo.daos;
 import java.util.List;
 
 import ca.openosp.openo.commn.model.Provider;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 
 /**
  * This couldn't possibly work, it's not a spring managed bean according to the xml files.

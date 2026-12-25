@@ -11,8 +11,8 @@ package ca.openosp.openo.hospitalReportManager;
 
 import ca.openosp.openo.managers.SecurityInfoManager;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import ca.openosp.openo.hospitalReportManager.dao.HRMProviderConfidentialityStatementDao;
 import ca.openosp.openo.hospitalReportManager.model.HRMProviderConfidentialityStatement;

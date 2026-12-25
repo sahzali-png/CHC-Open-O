@@ -31,7 +31,7 @@ import ca.openosp.openo.utility.MiscUtils;
 import ca.openosp.openo.eform.EFormUtil;
 import ca.openosp.openo.util.StringUtils;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;

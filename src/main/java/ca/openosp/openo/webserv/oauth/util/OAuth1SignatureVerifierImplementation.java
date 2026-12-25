@@ -35,7 +35,7 @@
 package ca.openosp.openo.webserv.oauth.util;
 
 import java.util.Map;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import ca.openosp.openo.login.AppOAuth1Config;
 import org.springframework.beans.factory.annotation.Autowired;

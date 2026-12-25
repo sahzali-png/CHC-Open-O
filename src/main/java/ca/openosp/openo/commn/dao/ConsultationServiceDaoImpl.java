@@ -7,7 +7,7 @@ package ca.openosp.openo.commn.dao;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.commn.model.ConsultationServices;
 import ca.openosp.openo.encounter.oscarConsultationRequest.config.data.ConsultationServiceDto;

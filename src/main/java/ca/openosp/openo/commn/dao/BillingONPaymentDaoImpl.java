@@ -9,8 +9,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.text.NumberFormat;
-import javax.persistence.NoResultException;
-import javax.persistence.Query;
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.commn.model.BillingONCHeader1;
 import ca.openosp.openo.commn.model.BillingONExt;

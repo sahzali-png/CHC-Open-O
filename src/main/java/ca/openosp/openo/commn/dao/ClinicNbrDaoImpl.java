@@ -15,7 +15,7 @@ package ca.openosp.openo.commn.dao;
 
 import java.util.ArrayList;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.commn.model.ClinicNbr;
 import org.springframework.stereotype.Repository;

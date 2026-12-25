@@ -10,18 +10,18 @@ import org.apache.openjpa.enhance.FieldSupplier;
 import org.apache.openjpa.enhance.RedefinitionHelper;
 import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.enhance.PCRegistry;
-import javax.persistence.PreRemove;
+import jakarta.persistence.PreRemove;
 import org.apache.openjpa.enhance.StateManager;
 import org.apache.openjpa.persistence.jdbc.Index;
-import javax.persistence.TemporalType;
-import javax.persistence.Temporal;
+import jakarta.persistence.TemporalType;
+import jakarta.persistence.Temporal;
 import java.util.Date;
-import javax.persistence.Column;
-import javax.persistence.GenerationType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
+import jakarta.persistence.Column;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
 import org.apache.openjpa.persistence.DataCache;
-import javax.persistence.Entity;
+import jakarta.persistence.Entity;
 
 /**
  * Entity class representing import log records for the CAISI Integrator healthcare data import system.

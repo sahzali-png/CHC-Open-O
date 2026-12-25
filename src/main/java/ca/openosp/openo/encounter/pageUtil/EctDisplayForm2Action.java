@@ -38,7 +38,7 @@ import ca.openosp.openo.encounter.data.EctFormData;
 import ca.openosp.openo.lab.LabRequestReportLink;
 import ca.openosp.openo.util.StringUtils;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;

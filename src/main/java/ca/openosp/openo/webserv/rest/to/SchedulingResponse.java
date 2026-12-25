@@ -27,7 +27,7 @@ package ca.openosp.openo.webserv.rest.to;
 import java.io.Serializable;
 import java.util.List;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 import ca.openosp.openo.webserv.rest.to.model.AppointmentStatusTo1;
 import ca.openosp.openo.webserv.rest.to.model.AppointmentTo1;

@@ -3,7 +3,7 @@ package ca.ontario.health.edt;
 import java.math.BigInteger;
 import java.util.List;
 import java.util.logging.Logger;
-import javax.jws.WebService;
+import jakarta.jws.WebService;
 
 /**
  * Implementation of the EDT (Electronic Data Transfer) web service delegate for Ontario healthcare integration.

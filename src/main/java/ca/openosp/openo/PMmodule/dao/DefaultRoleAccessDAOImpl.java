@@ -6,7 +6,7 @@ package ca.openosp.openo.PMmodule.dao;
 import java.util.List;
 
 import ca.openosp.openo.PMmodule.model.DefaultRoleAccess;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 
 @SuppressWarnings("unchecked")
 public class DefaultRoleAccessDAOImpl extends HibernateDaoSupport implements DefaultRoleAccessDAO {

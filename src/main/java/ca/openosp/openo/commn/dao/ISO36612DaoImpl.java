@@ -8,7 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.InputStream;
 import java.util.Iterator;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import org.apache.commons.io.IOUtils;
 import ca.openosp.openo.commn.model.ISO36612;

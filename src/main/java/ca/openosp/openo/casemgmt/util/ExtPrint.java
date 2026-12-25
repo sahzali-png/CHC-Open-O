@@ -28,7 +28,7 @@ package ca.openosp.openo.casemgmt.util;
 
 import java.io.IOException;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import ca.openosp.openo.casemgmt.service.CaseManagementPrintPdf;
 

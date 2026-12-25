@@ -6,7 +6,7 @@ package ca.openosp.openo.commn.dao;
 import java.util.Date;
 import java.util.List;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.commn.model.SecurityToken;
 import org.springframework.stereotype.Repository;

@@ -18,7 +18,7 @@ import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.util.DateUtils;
 
 import java.util.Locale;
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 import java.util.Date;
 
 import ca.openosp.openo.commn.model.Provider;

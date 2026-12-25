@@ -26,7 +26,7 @@ package ca.openosp.openo.webserv.rest.to.model;
 
 import java.io.Serializable;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 @XmlRootElement
 public class AppointmentStatusTo1 implements Serializable {

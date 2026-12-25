@@ -27,7 +27,7 @@ package ca.openosp.openo.webserv.rest.to;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 import ca.openosp.openo.webserv.rest.to.model.ConsultationServiceTo1;
 import ca.openosp.openo.webserv.rest.to.model.ProfessionalSpecialistTo1;

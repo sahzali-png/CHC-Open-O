@@ -9,8 +9,7 @@ import java.util.List;
 
 import ca.openosp.openo.PMmodule.model.ProgramClientRestriction;
 import ca.openosp.openo.commn.dao.DemographicDao;
-import org.springframework.beans.factory.annotation.Required;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 
 /**
  *
@@ -93,17 +92,14 @@ public class ProgramClientRestrictionDAOImpl extends HibernateDaoSupport impleme
         return pcr;
     }
 
-    @Required
     public void setDemographicDao(DemographicDao demographicDao) {
         this.demographicDao = demographicDao;
     }
 
-    @Required
     public void setProgramDao(ProgramDao programDao) {
         this.programDao = programDao;
     }
 
-    @Required
     public void setProviderDao(ProviderDao providerDao) {
         this.providerDao = providerDao;
     }

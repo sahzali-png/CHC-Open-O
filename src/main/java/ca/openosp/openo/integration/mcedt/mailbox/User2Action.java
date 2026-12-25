@@ -36,8 +36,8 @@ import ca.openosp.openo.commn.model.UserProperty;
 import ca.openosp.openo.utility.SpringUtils;
 import ca.openosp.OscarProperties;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 public class User2Action extends ActionSupport {
     HttpServletRequest request = ServletActionContext.getRequest();

@@ -5,7 +5,7 @@ package ca.openosp.openo.commn.dao;
 import ca.openosp.openo.commn.model.MyGroup;
 import ca.openosp.openo.commn.model.WaitingListName;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 import java.util.ArrayList;
 import java.util.List;
 

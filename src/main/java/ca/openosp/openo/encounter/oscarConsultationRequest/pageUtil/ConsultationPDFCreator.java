@@ -33,7 +33,7 @@ import ca.openosp.openo.clinic.ClinicData;
 import ca.openosp.openo.prescript.data.RxProviderData;
 import ca.openosp.openo.prescript.data.RxProviderData.Provider;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;

@@ -30,16 +30,16 @@ import java.net.URLDecoder;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
-import org.apache.commons.fileupload.FileItem;
-import org.apache.commons.fileupload.FileUploadException;
-import org.apache.commons.fileupload.disk.DiskFileItemFactory;
-import org.apache.commons.fileupload.servlet.ServletFileUpload;
+import org.apache.commons.fileupload2.core.DiskFileItem;
+import org.apache.commons.fileupload2.core.FileUploadException;
+import org.apache.commons.fileupload2.core.DiskFileItemFactory;
+import org.apache.commons.fileupload2.jakarta.servlet6.JakartaServletDiskFileUpload;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import ca.openosp.openo.utility.MiscUtils;
@@ -143,10 +143,7 @@ public class DocumentUploadServlet extends HttpServlet {
         } else {
 
             // Create a factory for disk-based file items
-            DiskFileItemFactory factory = new DiskFileItemFactory();
-
-            // Configure size threshold: small files (<1MB) stay in memory, larger ones go to disk
-            factory.setSizeThreshold(1024 * 1024); // 1 MB threshold
+            DiskFileItemFactory factory;
 
             // Configure a controlled temporary directory for larger file items
             String systemTempDir = System.getProperty("java.io.tmpdir");
@@ -162,7 +159,8 @@ public class DocumentUploadServlet extends HttpServlet {
 
                 // Validate the temp directory is within allowed system temp path
                 PathValidationUtils.validateExistingPath(uploadTempDir, new File(systemTempDir));
-                factory.setRepository(uploadTempDir);
+                // Small files (under 1 MB) stay in memory, larger ones go to the temp directory
+                factory = DiskFileItemFactory.builder().setPath(uploadTempDir.toPath()).setThreshold(1024 * 1024).get();
 
             } catch (SecurityException e) {
                 MiscUtils.getLogger().error("Security validation failed for upload temp directory", e);
@@ -170,21 +168,20 @@ public class DocumentUploadServlet extends HttpServlet {
             }
 
             // Create a new file upload handler
-            ServletFileUpload upload = new ServletFileUpload(factory);
-            upload.setHeaderEncoding("UTF-8");
+            JakartaServletDiskFileUpload upload = new JakartaServletDiskFileUpload(factory);
+            upload.setHeaderCharset(java.nio.charset.StandardCharsets.UTF_8);
 
             // Set file size limits to prevent DoS attacks (50 MB limit for MOH billing files)
-            upload.setFileSizeMax(52428800); // 50 MB per file
-            upload.setSizeMax(52428800);     // 50 MB total request size
+            upload.setMaxFileSize(52428800); // 50 MB per file
+            upload.setMaxSize(52428800);     // 50 MB total request size
 
             try {
                 // Parse the request
-                @SuppressWarnings("unchecked")
-                List<FileItem> /* FileItem */items = upload.parseRequest(request);
+                List<DiskFileItem> items = upload.parseRequest(request);
                 // Process the uploaded items
-                Iterator<FileItem> iter = items.iterator();
+                Iterator<DiskFileItem> iter = items.iterator();
                 while (iter.hasNext()) {
-                    FileItem item = iter.next();
+                    DiskFileItem item = iter.next();
 
                     if (item.isFormField()) { //
                     } else {
@@ -196,7 +193,7 @@ public class DocumentUploadServlet extends HttpServlet {
                             File savedFile = PathValidationUtils.validatePath(pathName, documentDir);
 
                             fileheader = savedFile.getName();
-                            item.write(savedFile);
+                            item.write(savedFile.toPath());
 
                             if (OscarProperties.getInstance().isPropertyActive("moh_file_management_enabled")) {
                                 File inboxDir = new File(inboxFolder);

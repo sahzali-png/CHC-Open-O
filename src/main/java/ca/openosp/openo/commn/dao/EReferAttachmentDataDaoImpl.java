@@ -12,7 +12,7 @@ import org.hibernate.Hibernate;
 import ca.openosp.openo.commn.model.EReferAttachmentData;
 import org.springframework.stereotype.Repository;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 import java.util.List;
 
 @Repository

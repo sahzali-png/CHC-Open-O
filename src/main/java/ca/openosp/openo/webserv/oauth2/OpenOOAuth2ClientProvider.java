@@ -24,8 +24,7 @@ package ca.openosp.openo.webserv.oauth2;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.oauth2.client.*;
-import org.springframework.security.oauth2.client.endpoint.DefaultClientCredentialsTokenResponseClient;
-import org.springframework.security.oauth2.client.endpoint.OAuth2ClientCredentialsGrantRequestEntityConverter;
+import org.springframework.security.oauth2.client.endpoint.RestClientClientCredentialsTokenResponseClient;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
@@ -268,7 +267,7 @@ public abstract class OpenOOAuth2ClientProvider {
         ClientRegistration registration = getClientRegistration();
         ClientRegistrationRepository clientRegistrationRepo = new InMemoryClientRegistrationRepository(registration);
 
-        DefaultClientCredentialsTokenResponseClient tokenResponseClient = getClientCredentialsTokenResponseClient();
+        RestClientClientCredentialsTokenResponseClient tokenResponseClient = getClientCredentialsTokenResponseClient();
 
         OAuth2AuthorizedClientProvider authorizedClientProvider = getAuthorizedClientProvider(tokenResponseClient);
         OAuth2AuthorizedClientService authorizedClientService = new InMemoryOAuth2AuthorizedClientService(clientRegistrationRepo);
@@ -291,13 +290,14 @@ public abstract class OpenOOAuth2ClientProvider {
      * for subclasses using non-standard grant types that expect PKCE parameters.
      * </p>
      *
-     * @return a configured {@link DefaultClientCredentialsTokenResponseClient}
+     * @return a configured {@link RestClientClientCredentialsTokenResponseClient}
      */
-    private DefaultClientCredentialsTokenResponseClient getClientCredentialsTokenResponseClient() {
-        DefaultClientCredentialsTokenResponseClient tokenResponseClient = new DefaultClientCredentialsTokenResponseClient();
-        OAuth2ClientCredentialsGrantRequestEntityConverter requestEntityConverter = new OAuth2ClientCredentialsGrantRequestEntityConverter();
+    private RestClientClientCredentialsTokenResponseClient getClientCredentialsTokenResponseClient() {
+        // Spring Security 7 removed DefaultClientCredentialsTokenResponseClient and its request entity converter;
+        // the RestClient-based client takes the same parameter and header converters directly.
+        RestClientClientCredentialsTokenResponseClient tokenResponseClient = new RestClientClientCredentialsTokenResponseClient();
 
-        requestEntityConverter.addParametersConverter(grantRequest -> {
+        tokenResponseClient.addParametersConverter(grantRequest -> {
             MultiValueMap<String, String> parameters = new LinkedMultiValueMap<>(getCustomTokenParameters());
             MultiValueMap<String, String> pkceParameters = getPkceTokenParameters();
             if (!pkceParameters.isEmpty()) {
@@ -305,8 +305,7 @@ public abstract class OpenOOAuth2ClientProvider {
             }
             return parameters;
         });
-        requestEntityConverter.addHeadersConverter(grantRequest -> getCustomTokenHeaders());
-        tokenResponseClient.setRequestEntityConverter(requestEntityConverter);
+        tokenResponseClient.addHeadersConverter(grantRequest -> getCustomTokenHeaders());
         return tokenResponseClient;
     }
 
@@ -316,7 +315,7 @@ public abstract class OpenOOAuth2ClientProvider {
      * @param tokenResponseClient the client responsible for executing the token request
      * @return a configured {@link OAuth2AuthorizedClientProvider}
      */
-    private OAuth2AuthorizedClientProvider getAuthorizedClientProvider(DefaultClientCredentialsTokenResponseClient tokenResponseClient) {
+    private OAuth2AuthorizedClientProvider getAuthorizedClientProvider(RestClientClientCredentialsTokenResponseClient tokenResponseClient) {
         return OAuth2AuthorizedClientProviderBuilder.builder()
                 .clientCredentials(configurer -> configurer.accessTokenResponseClient(tokenResponseClient))
                 .build();

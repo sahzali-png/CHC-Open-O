@@ -34,7 +34,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map.Entry;
 
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpSession;
 
 import ca.openosp.openo.caisi_integrator.ws.transfer.FacilityConsentPair;
 import ca.openosp.openo.caisi_integrator.ws.transfer.SetConsentTransfer;

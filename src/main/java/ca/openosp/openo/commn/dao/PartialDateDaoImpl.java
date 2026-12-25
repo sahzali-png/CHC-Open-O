@@ -5,8 +5,8 @@ package ca.openosp.openo.commn.dao;
 
 
 import java.util.Date;
-import javax.persistence.NoResultException;
-import javax.persistence.Query;
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.Query;
 
 import org.apache.commons.lang3.math.NumberUtils;
 import ca.openosp.openo.commn.model.PartialDate;

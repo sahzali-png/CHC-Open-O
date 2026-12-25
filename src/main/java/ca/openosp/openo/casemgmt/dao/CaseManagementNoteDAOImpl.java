@@ -22,12 +22,12 @@ import java.util.TreeMap;
 import java.util.UUID;
 
 import org.apache.logging.log4j.Logger;
-import org.hibernate.Criteria;
-import org.hibernate.SQLQuery;
+import org.hibernate.query.NativeQuery;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Predicate;
 import org.hibernate.Session;
-import org.hibernate.criterion.Expression;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
 import org.hibernate.query.NativeQuery;
 import org.hibernate.query.Query;
 
@@ -37,8 +37,8 @@ import ca.openosp.openo.casemgmt.model.CaseManagementSearchBean;
 import ca.openosp.openo.commn.model.Provider;
 import ca.openosp.openo.utility.DbConnectionFilter;
 import ca.openosp.openo.utility.MiscUtils;
-import org.springframework.orm.hibernate5.HibernateTemplate;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateTemplate;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.hibernate.SessionFactory;
 import org.springframework.transaction.annotation.Transactional;
@@ -434,7 +434,7 @@ public class CaseManagementNoteDAOImpl extends HibernateDaoSupport implements Ca
             
             sqlCommand.append("and casemgmt_issue_notes.id=casemgmt_issue.id and casemgmt_issue_notes.note_id=casemgmt_note.note_id");
             
-            SQLQuery query = session.createSQLQuery(sqlCommand.toString());
+            NativeQuery query = session.createNativeQuery(sqlCommand.toString());
             query.setParameter("demographicNo", demographic_no);
             
             if (issueCodes != null && issueCodes.length > 0) {
@@ -528,16 +528,19 @@ public class CaseManagementNoteDAOImpl extends HibernateDaoSupport implements Ca
         List<CaseManagementNote> results = null;
 
         try {
-            Criteria criteria = session.createCriteria(CaseManagementNote.class);
+            CriteriaBuilder cb = session.getCriteriaBuilder();
+            CriteriaQuery<CaseManagementNote> cq = cb.createQuery(CaseManagementNote.class);
+            Root<CaseManagementNote> note = cq.from(CaseManagementNote.class);
+            List<Predicate> where = new ArrayList<Predicate>();
 
-            criteria.add(Expression.eq("demographic_no", searchBean.getDemographicNo()));
+            where.add(cb.equal(note.get("demographic_no"), searchBean.getDemographicNo()));
 
             if (searchBean.getSearchRoleId() > 0) {
-                criteria.add(Expression.eq("reporter_caisi_role", String.valueOf(searchBean.getSearchRoleId())));
+                where.add(cb.equal(note.get("reporter_caisi_role"), String.valueOf(searchBean.getSearchRoleId())));
             }
 
             if (searchBean.getSearchProgramId() > 0) {
-                criteria.add(Expression.eq("program_no", String.valueOf(searchBean.getSearchProgramId())));
+                where.add(cb.equal(note.get("program_no"), String.valueOf(searchBean.getSearchProgramId())));
             }
 
             Date startDate;
@@ -552,10 +555,10 @@ public class CaseManagementNoteDAOImpl extends HibernateDaoSupport implements Ca
             } else {
                 endDate = new Date();
             }
-            criteria.add(Restrictions.between("update_date", startDate, endDate));
+            where.add(cb.between(note.<Date>get("update_date"), startDate, endDate));
 
-            criteria.addOrder(Order.desc("update_date"));
-            results = criteria.list();
+            cq.where(where.toArray(new Predicate[0])).orderBy(cb.desc(note.get("update_date")));
+            results = session.createQuery(cq).list();
 
         } catch (ParseException e) {
             log.warn("Warning", e);
@@ -579,7 +582,7 @@ public class CaseManagementNoteDAOImpl extends HibernateDaoSupport implements Ca
         // Session session = getSession();
         Session session = currentSession();
         try {
-            SQLQuery query = session.createSQLQuery("select * from casemgmt_issue_notes where id=" + issid.longValue());
+            NativeQuery query = session.createNativeQuery("select * from casemgmt_issue_notes where id=" + issid.longValue());
             List results = query.list();
             // log.info("haveIssue - DAO - # of results = " + results.size());
             if (results.size() > 0)
@@ -595,7 +598,7 @@ public class CaseManagementNoteDAOImpl extends HibernateDaoSupport implements Ca
         // Session session=getSession();
         Session session = currentSession();
         try {
-            SQLQuery query = session.createSQLQuery(
+            NativeQuery query = session.createNativeQuery(
                     "select casemgmt_issue.id from casemgmt_issue_notes,casemgmt_issue,issue " +
                     "where issue.issue_id=casemgmt_issue.issue_id and casemgmt_issue.id=casemgmt_issue_notes.id " +
                     "and demographic_no=:demographicId and issue.code=:issueCode");

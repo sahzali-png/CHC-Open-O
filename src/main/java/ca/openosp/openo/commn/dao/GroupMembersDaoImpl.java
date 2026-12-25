@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import ca.openosp.openo.commn.model.GroupMembers;
 import ca.openosp.openo.messenger.data.ContactIdentifier;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 import java.util.Collections;
 import java.util.List;
 

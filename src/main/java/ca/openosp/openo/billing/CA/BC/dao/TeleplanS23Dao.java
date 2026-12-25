@@ -28,7 +28,7 @@ package ca.openosp.openo.billing.CA.BC.dao;
 
 import java.util.List;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.billing.CA.BC.model.TeleplanS23;
 import ca.openosp.openo.commn.dao.AbstractDaoImpl;

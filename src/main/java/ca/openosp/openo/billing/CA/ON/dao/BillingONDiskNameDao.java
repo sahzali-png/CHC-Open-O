@@ -27,7 +27,7 @@ package ca.openosp.openo.billing.CA.ON.dao;
 import java.util.Date;
 import java.util.List;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import ca.openosp.openo.billing.CA.ON.model.BillingONDiskName;
 import ca.openosp.openo.commn.dao.AbstractDaoImpl;

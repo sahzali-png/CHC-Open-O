@@ -7,11 +7,10 @@ import java.util.List;
 
 import org.apache.logging.log4j.Logger;
 import org.hibernate.LockMode;
-import org.hibernate.Query;
+import org.hibernate.query.Query;
 import org.hibernate.Session;
-import org.hibernate.criterion.Example;
 import ca.openosp.openo.utility.MiscUtils;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 
 import ca.openosp.openo.model.security.SecProvider;
 
@@ -91,20 +90,8 @@ public class SecProviderDaoImpl extends HibernateDaoSupport implements SecProvid
 
     @Override
     public List findByExample(SecProviderDao instance) {
-        logger.debug("finding Provider instance by example");
-        Session session = currentSession();
-        try {
-            List results = session.createCriteria(
-                            SecProvider.class).add(
-                            Example.create(instance))
-                    .list();
-            logger.debug("find by example successful, result size: "
-                    + results.size());
-            return results;
-        } catch (RuntimeException re) {
-            logger.error("find by example failed", re);
-            throw re;
-        }
+        throw new UnsupportedOperationException("findByExample is not supported: Hibernate 7 removed "
+                + "query-by-example, and nothing calls this method");
     }
 
     @Override
@@ -237,7 +224,7 @@ public class SecProviderDaoImpl extends HibernateDaoSupport implements SecProvid
         logger.debug("attaching dirty Provider instance");
         Session session = currentSession();
         try {
-            session.saveOrUpdate(instance);
+            session.merge(instance);
             logger.debug("attach successful");
         } catch (RuntimeException re) {
             logger.error("attach failed", re);

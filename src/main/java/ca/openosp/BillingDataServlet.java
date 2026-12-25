@@ -28,8 +28,8 @@ package ca.openosp;
 
 import java.io.IOException;
 
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
 
 import ca.openosp.openo.utility.MiscUtils;
 
@@ -64,13 +64,13 @@ public class BillingDataServlet extends HttpServlet implements java.io.Serializa
      * @throws IOException if an I/O error occurs
      * @throws ServletException if a servlet error occurs
      */
-    public void doPost(javax.servlet.http.HttpServletRequest request, javax.servlet.http.HttpServletResponse response) throws IOException, ServletException {
+    public void doPost(jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response) throws IOException, ServletException {
         try {
 
 //          instantiate the beans and store them so they can be accessed by the called page
             BillingDataBean billingDataBean = new BillingDataBean();
 
-//      	 javax.servlet.ServletRequest.setAttribute("billingDataBean", billingDataBean);
+//      	 jakarta.servlet.ServletRequest.setAttribute("billingDataBean", billingDataBean);
 
 
             billingDataBean.setBilling_no(request.getParameter("billing_no"));

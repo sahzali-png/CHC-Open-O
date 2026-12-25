@@ -12,12 +12,12 @@ import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.enhance.PCRegistry;
 import ca.openosp.openo.caisi_integrator.util.ImageIoUtils;
 import org.apache.openjpa.enhance.StateManager;
-import javax.persistence.Column;
-import javax.persistence.TemporalType;
-import javax.persistence.Temporal;
+import jakarta.persistence.Column;
+import jakarta.persistence.TemporalType;
+import jakarta.persistence.Temporal;
 import java.util.Date;
-import javax.persistence.EmbeddedId;
-import javax.persistence.Entity;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
 
 /**
  * JPA entity representing cached demographic patient images in the CAISI Integrator system.

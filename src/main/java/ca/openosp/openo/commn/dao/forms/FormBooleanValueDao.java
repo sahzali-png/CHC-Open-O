@@ -31,7 +31,7 @@ import org.springframework.stereotype.Repository;
 import ca.openosp.openo.form.model.BooleanValueForm;
 import ca.openosp.openo.form.model.FormBooleanValue;
 
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 import java.util.HashMap;
 
 @Repository

@@ -17,7 +17,7 @@ import ca.openosp.openo.PMmodule.model.Program;
 import ca.openosp.openo.commn.model.Facility;
 import ca.openosp.openo.utility.DbConnectionFilter;
 import ca.openosp.openo.utility.MiscUtils;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 
 import ca.openosp.MyDateFormat;
 import ca.openosp.OscarProperties;
@@ -602,7 +602,7 @@ public class LookupDaoImpl extends HibernateDaoSupport implements LookupDao {
             // Session session = getSession();
             Session session = sessionFactory.getCurrentSession();
             try {
-                session.createSQLQuery(sql)
+                session.createNativeQuery(sql)
                     .setParameter("oldFullCode", oldFullCode)
                     .setParameter("newFullCode", newFullCode)
                     .setParameter("oldTreeCode", oldTreeCode)

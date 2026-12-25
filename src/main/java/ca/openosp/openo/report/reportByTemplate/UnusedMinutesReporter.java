@@ -26,7 +26,7 @@ package ca.openosp.openo.report.reportByTemplate;
 
 import java.util.List;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import ca.openosp.openo.commn.dao.OscarAppointmentDao;
 import ca.openosp.openo.commn.dao.ScheduleTemplateDao;

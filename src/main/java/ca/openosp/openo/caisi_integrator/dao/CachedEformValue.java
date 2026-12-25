@@ -13,9 +13,9 @@ import org.apache.openjpa.enhance.PCRegistry;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.openjpa.enhance.StateManager;
 import org.apache.openjpa.persistence.jdbc.Index;
-import javax.persistence.Column;
-import javax.persistence.EmbeddedId;
-import javax.persistence.Entity;
+import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
 
 /**
  * Represents a cached electronic form (eForm) field value in the CAISI integrator system.

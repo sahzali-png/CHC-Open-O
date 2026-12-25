@@ -27,7 +27,6 @@ import ca.openosp.openo.commn.model.Admission;
 import ca.openosp.openo.commn.model.JointAdmission;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.SpringUtils;
-import org.springframework.beans.factory.annotation.Required;
 import org.springframework.transaction.annotation.Transactional;
 
 import ca.openosp.openo.log.LogAction;
@@ -348,33 +347,27 @@ public class AdmissionManagerImpl implements AdmissionManager {
         }
     }
 
-    @Required
     public void setAdmissionDao(AdmissionDao dao) {
         this.dao = dao;
     }
 
-    @Required
     public void setProgramDao(ProgramDao programDao) {
         this.programDao = programDao;
     }
 
-    @Required
     public void setProgramQueueDao(ProgramQueueDao dao) {
         this.programQueueDao = dao;
     }
 
-    @Required
     public void setClientReferralDAO(ClientReferralDAO dao) {
         this.clientReferralDAO = dao;
     }
 
 
-    @Required
     public void setProgramClientStatusDAO(ProgramClientStatusDAO programClientStatusDAO) {
         this.programClientStatusDAO = programClientStatusDAO;
     }
 
-    @Required
     public void setClientRestrictionManager(ClientRestrictionManager clientRestrictionManager) {
         this.clientRestrictionManager = clientRestrictionManager;
     }

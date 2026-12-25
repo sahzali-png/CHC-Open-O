@@ -42,10 +42,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
-import javax.xml.ws.WebServiceException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import jakarta.xml.ws.WebServiceException;
 
 import ca.openosp.openo.commn.model.*;
 import ca.openosp.openo.util.DateUtils;
@@ -99,7 +99,6 @@ import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.MiscUtils;
 import ca.openosp.openo.utility.SpringUtils;
 import ca.openosp.openo.utility.WebUtils;
-import org.springframework.beans.factory.annotation.Required;
 
 import ca.openosp.OscarProperties;
 import ca.openosp.openo.log.LogAction;
@@ -1498,7 +1497,6 @@ public class ClientManager2Action extends ActionSupport {
         return (StringEscapeUtils.escapeHtml4(display));
     }
 
-    @Required
     public void setClientRestrictionManager(ClientRestrictionManager clientRestrictionManager) {
         this.clientRestrictionManager = clientRestrictionManager;
     }

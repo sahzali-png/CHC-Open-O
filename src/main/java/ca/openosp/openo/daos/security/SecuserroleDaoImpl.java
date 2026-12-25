@@ -8,13 +8,12 @@ import java.util.List;
 
 import org.apache.logging.log4j.Logger;
 import org.hibernate.LockMode;
-import org.hibernate.Query;
+import org.hibernate.query.Query;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Example;
 import ca.openosp.openo.PMmodule.web.formbean.StaffForm;
 import ca.openosp.openo.utility.MiscUtils;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import ca.openosp.openo.model.security.Secuserrole;
@@ -55,7 +54,7 @@ public class SecuserroleDaoImpl extends HibernateDaoSupport implements Secuserro
                 int rowcount = update(obj);
 
                 if (rowcount <= 0) {
-                    session.save(obj);
+                    session.persist(obj);
                 }
 
             }
@@ -78,7 +77,11 @@ public class SecuserroleDaoImpl extends HibernateDaoSupport implements Secuserro
         ;
         try {
             transientInstance.setLastUpdateDate(new Date());
-            session.saveOrUpdate(transientInstance);
+            if (transientInstance.getId() == null) {
+                session.persist(transientInstance);
+            } else {
+                session.merge(transientInstance);
+            }
             logger.debug("save successful");
         } catch (RuntimeException re) {
             logger.error("save failed", re);
@@ -106,7 +109,7 @@ public class SecuserroleDaoImpl extends HibernateDaoSupport implements Secuserro
         Session session = currentSession();
         ;
         try {
-            session.delete(persistentInstance);
+            session.remove(session.contains(persistentInstance) ? persistentInstance : session.merge(persistentInstance));
             logger.debug("delete successful");
         } catch (RuntimeException re) {
             logger.error("delete failed", re);
@@ -201,25 +204,8 @@ public class SecuserroleDaoImpl extends HibernateDaoSupport implements Secuserro
 
     @Override
     public List findByExample(Secuserrole instance) {
-        // Session session = getSession();
-        Session session = currentSession();
-        ;
-        logger.debug("finding Secuserrole instance by example");
-        try {
-            List results = session.createCriteria(
-                            Secuserrole.class).add(
-                            Example.create(instance))
-                    .list();
-            logger.debug("find by example successful, result size: "
-                    + results.size());
-            return results;
-        } catch (RuntimeException re) {
-            logger.error("find by example failed", re);
-            throw re;
-        }
-        // finally {
-        // this.releaseSession(session);
-        // }
+        throw new UnsupportedOperationException("findByExample is not supported: Hibernate 7 removed "
+                + "query-by-example, and nothing calls this method");
     }
 
     @Override
@@ -368,7 +354,7 @@ public class SecuserroleDaoImpl extends HibernateDaoSupport implements Secuserro
         ;
         try {
             instance.setLastUpdateDate(new Date());
-            session.saveOrUpdate(instance);
+            session.merge(instance);
             logger.debug("attach successful");
         } catch (RuntimeException re) {
             logger.error("attach failed", re);

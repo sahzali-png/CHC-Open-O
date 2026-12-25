@@ -12,7 +12,7 @@ package ca.openosp.openo.encounter.oscarConsultationRequest.pageUtil;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.apache.logging.log4j.Logger;
 import ca.openosp.openo.utility.MiscUtils;

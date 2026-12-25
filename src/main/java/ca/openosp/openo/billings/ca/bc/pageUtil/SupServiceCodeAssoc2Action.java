@@ -34,8 +34,8 @@ import org.apache.struts2.ServletActionContext;
 import ca.openosp.openo.utility.SpringUtils;
 import ca.openosp.openo.billings.ca.bc.data.SupServiceCodeAssocDAO;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /**

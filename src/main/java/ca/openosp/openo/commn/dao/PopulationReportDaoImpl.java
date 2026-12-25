@@ -27,7 +27,7 @@ import ca.openosp.openo.commn.model.Stay;
 import ca.openosp.openo.utility.DbConnectionFilter;
 import ca.openosp.openo.utility.MiscUtils;
 import ca.openosp.openo.utility.EncounterUtil.EncounterType;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 
 import ca.openosp.openo.util.SqlUtils;
 

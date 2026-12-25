@@ -31,9 +31,9 @@ import ca.openosp.openo.commn.model.Demographic;
 import ca.openosp.openo.commn.model.DemographicCust;
 import ca.openosp.openo.commn.model.Provider;
 
-import javax.xml.bind.annotation.XmlAccessType;
-import javax.xml.bind.annotation.XmlAccessorType;
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlRootElement;
 import java.io.Serializable;
 import java.text.SimpleDateFormat;
 import java.util.Date;

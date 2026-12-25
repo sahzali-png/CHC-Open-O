@@ -34,7 +34,7 @@
 <%@ page import="ca.openosp.openo.utility.SpringUtils" %>
 <%@ page import="ca.openosp.openo.utility.MiscUtils" %>
 <%@ page import="java.util.Date" %>
-<%@ page import="javax.servlet.http.*" %>
+<%@ page import="jakarta.servlet.http.*" %>
 <%@ page import="org.slf4j.Logger, org.slf4j.LoggerFactory" %>
 
 <%!

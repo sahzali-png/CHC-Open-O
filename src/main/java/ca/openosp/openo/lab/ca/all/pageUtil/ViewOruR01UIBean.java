@@ -28,7 +28,7 @@ package ca.openosp.openo.lab.ca.all.pageUtil;
 
 import java.io.UnsupportedEncodingException;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.apache.commons.text.StringEscapeUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;

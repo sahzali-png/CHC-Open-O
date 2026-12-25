@@ -23,7 +23,7 @@
 
 package ca.openosp.openo.casemgmt.common;
 
-import javax.servlet.jsp.tagext.TagSupport;
+import jakarta.servlet.jsp.tagext.TagSupport;
 
 import ca.openosp.openo.casemgmt.service.CaseManagementManager;
 import org.springframework.context.ApplicationContext;

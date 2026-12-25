@@ -8,7 +8,7 @@ import java.util.List;
 import org.apache.logging.log4j.Logger;
 import ca.openosp.openo.PMmodule.model.ProgramQueue;
 import ca.openosp.openo.utility.MiscUtils;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 
 public class ProgramQueueDaoImpl extends HibernateDaoSupport implements ProgramQueueDao {
 

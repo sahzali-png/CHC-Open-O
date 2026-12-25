@@ -9,7 +9,7 @@ import ca.openosp.openo.PMmodule.model.ProgramProvider;
 import ca.openosp.openo.commn.model.Facility;
 import ca.openosp.openo.utility.MiscUtils;
 import ca.openosp.openo.utility.QueueCache;
-import org.springframework.orm.hibernate5.support.HibernateDaoSupport;
+import ca.openosp.openo.utility.hibernate.HibernateDaoSupport;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Iterator;

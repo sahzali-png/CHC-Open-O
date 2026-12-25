@@ -25,9 +25,9 @@
 
 package ca.openosp.openo.messenger.tld;
 
-import javax.servlet.jsp.JspException;
-import javax.servlet.jsp.JspWriter;
-import javax.servlet.jsp.tagext.TagSupport;
+import jakarta.servlet.jsp.JspException;
+import jakarta.servlet.jsp.JspWriter;
+import jakarta.servlet.jsp.tagext.TagSupport;
 
 import ca.openosp.openo.commn.dao.MessageListDao;
 import ca.openosp.openo.utility.MiscUtils;
