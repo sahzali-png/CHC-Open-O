@@ -42,7 +42,7 @@
 %>
 
 <%@ page
-        import="java.util.*,ca.openosp.openo.billing.ca.bc.data.*,ca.openosp.openo.billing.ca.bc.pageUtil.*,org.apache.commons.beanutils.*" %>
+        import="java.util.*,ca.openosp.openo.billing.ca.bc.data.*,ca.openosp.openo.billing.ca.bc.pageUtil.*,org.apache.commons.beanutils2.*" %>
 <%@page import="ca.openosp.openo.utility.SpringUtils" %>
 <%@page import="ca.openosp.openo.commn.model.Billingreferral" %>
 <%@page import="ca.openosp.openo.commn.dao.BillingreferralDao" %>

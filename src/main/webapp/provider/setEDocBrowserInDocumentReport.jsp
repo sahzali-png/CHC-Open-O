@@ -30,7 +30,7 @@
 <%@ page import="java.util.ResourceBundle"%>
 <%@ page import="org.owasp.encoder.Encode" %>
 <%
-    if (session.getValue("user") == null) response.sendRedirect(request.getContextPath() + "/logout.htm");
+    if (session.getAttribute("user") == null) response.sendRedirect(request.getContextPath() + "/logout.htm");
     if (session.getAttribute("userrole") == null) response.sendRedirect(request.getContextPath() + "/logout.jsp");
 
     ResourceBundle bundle = ResourceBundle.getBundle("oscarResources", request.getLocale());

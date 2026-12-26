@@ -193,7 +193,11 @@
             }
         }
     }
-    String csrfTokenJs = "{'" + CsrfGuard.getInstance().getTokenName() + "': '" + CsrfGuard.getInstance().getTokenValue(request) + "'}";
+    // CSRFGuard 4 keeps tokens per logical session in its token service
+    CsrfGuard csrfGuardInstance = CsrfGuard.getInstance();
+    String csrfSessionKey = csrfGuardInstance.getLogicalSessionExtractor().extractOrCreate(request).getKey();
+    csrfGuardInstance.getTokenService().createMasterTokenIfAbsent(csrfSessionKey);
+    String csrfTokenJs = "{'" + csrfGuardInstance.getTokenName() + "': '" + csrfGuardInstance.getTokenService().getMasterToken(csrfSessionKey) + "'}";
 
 %>
 

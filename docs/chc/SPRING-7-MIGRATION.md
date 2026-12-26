@@ -76,14 +76,19 @@ findings open. The current, supported lines are used instead.
 | File uploads → `commons-fileupload2-jakarta-servlet6` (5 servlets/actions) | commons-fileupload 1.x is `javax`-only. |
 | Struts actions: `com.opensymphony.xwork2.*` → `org.apache.struts2.*`; `*Aware` interfaces → `withServletRequest/withSession` | Struts 7 package moves. |
 | ESAPI `ClickjackFilter` → `ca.openosp.openo.app.ClickjackFilter` (new) | ESAPI has no Jakarta build. Same behaviour: sets `X-Frame-Options`. |
-| `jspc-maven-plugin` 3.0.0 → 5.0.0 with Jasper 11.0.30 | The old plugin compiles `javax` JSPs only. |
+| `jspc-maven-plugin` 3.0.0 → 5.0.0 with Jasper 11.0.30 | The old plugin compiles `javax` JSPs only. `mvn -Pjspc package` now compiles all 1,339 JSPs. |
+| `session.getValue(…)` → `session.getAttribute(…)` (117 calls in 112 JSPs) | `HttpSession.getValue` was removed in Servlet 6; those pages would have failed with HTTP 500 on first use. Found by the JSP precompile. |
+| `org.apache.commons.beanutils` → `beanutils2` in 4 JSPs; `admin/manageFlowsheetsUpload.jsp` → fileupload2 (with a 5 MB limit); `hospitalReportManager/displayHRMReport.jsp` reads the CSRF token through the CSRFGuard 4 token service | Same: classes that no longer exist. |
+| `struts.xml`: `struts.parameters.requireAnnotations=false` | Struts 7 only fills action setters marked `@StrutsParameter`. No OpenO action has it yet, so with the default every form field was dropped (login failed). This keeps the Struts 6 behaviour. **Follow-up:** annotate the actions, then remove the line. |
+| `struts.xml`: `struts.mapper.alwaysSelectFullNamespace=false`, `struts.actionConfig.fallbackToEmptyNamespace=true` | Struts 7 changed both defaults. With the new values every action with a slash in its name (`tickler/ListTicklers`, `messenger/DisplayMessages`, `oscarRx/choosePatient`, …) returned 404. |
+| `struts.xml`: `struts.allowlist.packageNames=ca.openosp` | Struts 7 turns the OGNL allowlist on. OpenO's own classes are allowed; JDK and framework classes stay blocked. |
 | Devcontainer image `tomcat:9.0.124-jdk25-temurin-noble` → `tomcat:11.0.30-jdk25-temurin-noble` | No known vulnerabilities in 11.0.30 (OSV, 2026-12-25). The drugref image is a separate app and stays on Tomcat 9. |
 
 ### CSRF protection (CSRFGuard 4)
 | Change | Why |
 |---|---|
 | `OscarCsrfGuardFilter` rewritten on the CSRFGuard 4 API | The 3.x API it used is gone. |
-| `WEB-INF/csrfguard.js`: placeholders rejoined; token now written into the script | **Existing bug, found during this work:** a formatter commit after 2025-09-09 split the script's `%TOKEN_…%` placeholders, so since then the served script has been a JavaScript syntax error and no CSRF tokens were added to pages. Because `csrf_do_redirect` is off by default, CSRF failures were only logged, not blocked. CSRFGuard 4 also writes the token into the script instead of answering a separate request. |
+| `WEB-INF/csrfguard.js`: placeholders rejoined and the seven on/off placeholders quoted (`'%INJECT_FORMS%'`); token now written into the script | **Existing bug, found during this work:** a formatter commit after 2025-09-09 split the script's `%TOKEN_…%` placeholders, so since then the served script has been a JavaScript syntax error and no CSRF tokens were added to pages. Because `csrf_do_redirect` is off by default, CSRF failures were only logged, not blocked. CSRFGuard 4 also writes the token into the script instead of answering a separate request, and only replaces the on/off settings when they are quoted. Checked in a browser: the pre-migration build throws `Unexpected token '%'` on every page; the migrated build does not, and AJAX posts carry the token. |
 | `CsrfGuardScriptFilter` (new) on `/csrfguard`, and `refererMatchDomain = true` | Because the token is now in the script, another site could include `/csrfguard` with a `<script>` tag and read it. The filter refuses requests the browser marks as cross-site (`Sec-Fetch-Site`), refuses requests with neither that header nor a Referer, and sends `Cross-Origin-Resource-Policy: same-origin`. |
 | `<cxf:logging/>` removed from the two REST endpoint configs | Removed in CXF 4. It logged whole request and response bodies (patient data) at INFO; the root logger is at ERROR, so it never wrote anything by default. Left out on purpose. |
 
@@ -109,7 +114,21 @@ Apache Tomcat `jakartaee-migration` tool (`-profile=EE`), because no Jakarta rel
 - Bytecode stays at Java 21 for now (`<release>21</release>`); see "Not done yet".
 
 ## Test results
-_Filled in below once the runs finish._
+All on JDK 25, 2026-12-25/26.
+
+| Check | Before (upgrade/java-25 at 19f278cb3) | After |
+|---|---|---|
+| Legacy suite (JUnit 4/TestNG) | 3,154 run, 8 failed, 3 skipped | 3,154 run, **7** failed, 3 skipped (the same 7; `QueueDocumentLinkDaoTest` now passes) |
+| Modern suite (JUnit 5) | 305 run, 2 failed, 7 errors | identical |
+| Static HQL check (1,426 queries parsed by Hibernate 7) | n/a | all pass except 3 that were already broken |
+| JSP precompile (`-Pjspc`) | n/a | 1,339 of 1,339 compile |
+| Boot on Tomcat 11.0.30 with the devcontainer `server.xml` and demo database | boots on Tomcat 9 | boots in about 26 s, no errors |
+| Browser smoke test: login, forced password change, day schedule, patient search, tickler list, messenger, inbox, admin, preventions, eChart, Rx, Ontario billing | all load | all load, same as before |
+| Write test: add a tickler | saved | saved |
+
+The failing tests are the same ones that fail before the migration (MCEDT keystore, FHIR builders,
+`PreventionReportBuilderTest`). Lab, HRM, fax, SAML sign-in, REST/SOAP web services, drugref and
+JasperReports output were not exercised by the browser test and need a manual pass.
 
 ## Not done yet
 - **JasperReports stays at 6.21.5.** It has two deserialization advisories (GHSA-7c3f-cg9x-f3gr,
@@ -117,8 +136,10 @@ _Filled in below once the runs finish._
   converter, so the 40 templates (Rourke, BCAR, billing reports) must be converted and each checked by
   eye. Exposure is low: the advisories concern loading serialized `.jasper` files, OpenO only loads
   its own three bundled ones, and template upload is now admin-only.
-- **Not yet started in Tomcat 11.** The test suites pass (see above) but the WAR has not been booted,
-  the JSPs not precompiled (`-Pjspc`), and no screen clicked through.
+- **Struts parameter annotations.** `struts.parameters.requireAnnotations` is off (see Web layer).
+  Turning it on safely means adding `@StrutsParameter` to the setters each of the 439 actions really
+  binds, then testing each screen.
+- **Manual testing still needed** for the areas the smoke test did not reach (see Test results).
 - **Bytecode still Java 21.** Spring 7 reads Java 25 class files, so `<release>25</release>` can now
   be tried.
 - **`context.xml` SameSite setting has never applied.** `src/main/resources/META-INF/context.xml`

@@ -25,7 +25,7 @@
 --%>
 
 <%
-    if (session.getValue("patient") == null) response.sendRedirect("logout.jsp");
+    if (session.getAttribute("patient") == null) response.sendRedirect("logout.jsp");
     String demographic_no = (String) session.getAttribute("demo_no");
 %>
 <%@ page import="java.util.*, java.sql.*, ca.openosp.*,java.net.*"

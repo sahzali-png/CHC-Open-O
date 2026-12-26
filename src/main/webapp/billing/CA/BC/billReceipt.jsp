@@ -41,7 +41,7 @@
 
 <%@page import="ca.openosp.openo.utility.LoggedInInfo" %>
 <%
-    if (session.getValue("user") == null)
+    if (session.getAttribute("user") == null)
         response.sendRedirect(request.getContextPath() + "/logout.jsp");
 %>
 <%@page import="java.util.*, ca.openosp.openo.demographic.data.*" %>

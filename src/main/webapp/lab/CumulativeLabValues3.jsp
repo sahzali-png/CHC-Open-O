@@ -311,7 +311,7 @@
                         %>
 
                         <th><a
-                                href="javascript:reportWindow('<%= request.getContextPath() %>/lab/CA/ALL/labDisplay.jsp?segmentID=<%=Encode.forUriComponent(String.valueOf(lab_no))%>&providerNo=<%=Encode.forUriComponent(String.valueOf(session.getValue("user")))%>')"><%=Encode.forHtml(String.valueOf(UtilDateUtilities.DateToString(labDate, "dd MMM yy")))%>
+                                href="javascript:reportWindow('<%= request.getContextPath() %>/lab/CA/ALL/labDisplay.jsp?segmentID=<%=Encode.forUriComponent(String.valueOf(lab_no))%>&providerNo=<%=Encode.forUriComponent(String.valueOf(session.getAttribute("user")))%>')"><%=Encode.forHtml(String.valueOf(UtilDateUtilities.DateToString(labDate, "dd MMM yy")))%>
                         </a>
                         </th>
                         <%}%>

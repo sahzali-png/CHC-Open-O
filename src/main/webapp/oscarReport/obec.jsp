@@ -44,7 +44,7 @@
 <%@ page
         import="java.math.*, java.util.*, java.sql.*, ca.openosp.*, ca.openosp.openo.util.DateUtils, java.net.*" %>
 <%
-    if (session.getValue("user") == null)
+    if (session.getAttribute("user") == null)
         response.sendRedirect(request.getContextPath() + "/logout.jsp");
     String user_no;
     user_no = (String) session.getAttribute("user");

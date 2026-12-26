@@ -47,10 +47,10 @@
 <%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 
-<%@ page import="org.apache.commons.fileupload.DiskFileUpload" %>
-<%@ page import="org.apache.commons.fileupload.FileUpload" %>
-<%@ page import="org.apache.commons.fileupload.FileItem" %>
-<%@ page import="org.apache.commons.fileupload.FileUploadException" %>
+<%@ page import="org.apache.commons.fileupload2.core.DiskFileItem" %>
+<%@ page import="org.apache.commons.fileupload2.core.DiskFileItemFactory" %>
+<%@ page import="org.apache.commons.fileupload2.core.FileUploadException" %>
+<%@ page import="org.apache.commons.fileupload2.jakarta.servlet6.JakartaServletDiskFileUpload" %>
 <%@ page import="java.io.File" %>
 <%@ page import="java.io.StringWriter" %>
 <%@ page import="ca.openosp.openo.encounter.oscarMeasurements.MeasurementTemplateFlowSheetConfig" %>
@@ -60,21 +60,22 @@
 <%@ page import="ca.openosp.openo.utility.SpringUtils" %>
 
 <%
-    boolean isMultipart = FileUpload.isMultipartContent(request);
-    DiskFileUpload upload = new DiskFileUpload();
+    // Flowsheet definitions are small XML files; keep them in memory and cap the request size
+    JakartaServletDiskFileUpload upload = new JakartaServletDiskFileUpload(DiskFileItemFactory.builder().get());
+    upload.setMaxFileSize(5L * 1024 * 1024);
+    upload.setMaxSize(5L * 1024 * 1024);
 
     try {
-        //           Parse the request
-        @SuppressWarnings("unchecked")
-        List<FileItem> items = upload.parseRequest(request);
-        //Process the uploaded items
-        Iterator<FileItem> iter = items.iterator();
+        // Parse the request
+        List<DiskFileItem> items = upload.parseRequest(request);
+        // Process the uploaded items
+        Iterator<DiskFileItem> iter = items.iterator();
         while (iter.hasNext()) {
-            FileItem item = iter.next();
+            DiskFileItem item = iter.next();
 
             if (item.isFormField()) {
             } else {
-                String contents = item.getString();
+                String contents = item.getString(java.nio.charset.StandardCharsets.UTF_8);
 
                 //validate the data
                 //TODO: make sure no duplicates

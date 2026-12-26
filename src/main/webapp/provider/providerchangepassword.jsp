@@ -28,7 +28,7 @@
 <%@ page import="ca.openosp.openo.commn.dao.SecurityDao" %>
 <%@ page import="org.owasp.encoder.Encode" %>
 <%
-    if (session.getValue("user") == null)
+    if (session.getAttribute("user") == null)
         response.sendRedirect(request.getContextPath() + "/logout.jsp");
 
     String errormsg = "";

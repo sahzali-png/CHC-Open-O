@@ -6,6 +6,16 @@
     <constant name="struts.devMode" value="${struts.devMode}"/>
     <constant name="struts.objectFactory" value="spring"/>
     <constant name="struts.enable.SlashesInActionNames" value="true" />
+    <!-- Struts 7 changed this default to true, which reads /tickler/ListTicklers.do as namespace
+         "/tickler" + action "ListTicklers". All OpenO actions live in the "/" package with the slash in
+         their name, so keep the Struts 2/6 value. -->
+    <constant name="struts.mapper.alwaysSelectFullNamespace" value="false" />
+    <!-- Also a Struts 7 default change (was true): look an action up in the default namespace when the
+         request's namespace has none. -->
+    <constant name="struts.actionConfig.fallbackToEmptyNamespace" value="true" />
+    <!-- Struts 7 turns on the OGNL allowlist by default. Allow OpenO's own classes (actions and the beans
+         their forms bind to); JDK and framework internals stay blocked. -->
+    <constant name="struts.allowlist.packageNames" value="ca.openosp" />
     <constant name="struts.serve.static" value="true" />
     <constant name="struts.serve.static.browserCache" value="true" />
     <constant name="struts.action.excludePattern" value=".*\.(css|js|png|jpg|gif)$|^/ws/.*|^/servlet/(ca\.openosp\.DocumentUploadServlet|oscar\.DocumentTeleplanReportUploadServlet)$" />
@@ -15,6 +25,12 @@
          MessageResources_mcedt keep winning for the few keys they share (errors.*, message). -->
     <constant name="struts.custom.i18n.resources" value="MessageResources_program,oscarResources,MessageResources_mcedt"/>
     <constant name="struts.multipart.maxSize" value="524288000" />
+    <!-- Struts 7 only injects request parameters into setters annotated with @StrutsParameter.
+         No OpenO action is annotated yet, so with the default every form field is silently dropped
+         (login fails, saves lose data). This keeps the Struts 2/6 behaviour; OGNL's excluded-pattern
+         and allowlist checks still apply. Annotating the actions and removing this line is follow-up
+         work (docs/chc/SPRING-7-MIGRATION.md). -->
+    <constant name="struts.parameters.requireAnnotations" value="false" />
     <!-- Default package extending struts-default -->
 	<package name="default" namespace="/" extends="struts-default">
         <interceptors>

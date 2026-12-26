@@ -39,7 +39,7 @@
     }
 %>
 <%@page import="ca.openosp.openo.util.*" %>
-<%@page import="org.apache.commons.beanutils.BeanUtils" %>
+<%@page import="org.apache.commons.beanutils2.BeanUtils" %>
 <%@page import="org.springframework.web.context.support.WebApplicationContextUtils" %>
 <%@page import="org.springframework.web.context.WebApplicationContext" %>
 <%@page import="ca.openosp.openo.caisi_integrator.ws.DemographicWs" %>

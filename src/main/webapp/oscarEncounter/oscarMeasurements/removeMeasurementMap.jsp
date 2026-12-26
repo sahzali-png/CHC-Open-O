@@ -97,7 +97,7 @@
                                                                                                         name="type"
                                                                                                         value=""> <input
         type="hidden" name="provider_no"
-        value="<%=Encode.forHtmlAttribute(String.valueOf(session.getValue("user")))%>">
+        value="<%=Encode.forHtmlAttribute(String.valueOf(session.getAttribute("user")))%>">
     <table width="100%" height="100%" border="0">
         <tr class="MainTableTopRow">
             <td class="MainTableTopRow" colspan="9" align="left">

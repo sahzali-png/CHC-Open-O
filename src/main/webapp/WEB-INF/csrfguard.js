@@ -209,7 +209,7 @@
         /** check exact or subdomain match **/
         if (current == target) {
             result = true;
-        } else if (%DOMAIN_STRICT% == false
+        } else if ('%DOMAIN_STRICT%' == false
     )
         {
             if (target.charAt(0) == '.') {
@@ -355,7 +355,7 @@
         /** obtain reference to page tokens if enabled **/
         var pageTokens = {};
 
-        if (%TOKENS_PER_PAGE% == true
+        if ('%TOKENS_PER_PAGE%' == true
     )
         {
             pageTokens = requestPageTokens();
@@ -367,13 +367,13 @@
 
         //these are read from the csrf guard config file(s)
         var injectForms =
-    %INJECT_FORMS%;
+    '%INJECT_FORMS%';
         var injectGetForms =
-    %INJECT_GET_FORMS%;
+    '%INJECT_GET_FORMS%';
         var injectFormAttributes =
-    %INJECT_FORM_ATTRIBUTES%;
+    '%INJECT_FORM_ATTRIBUTES%';
         var injectAttributes =
-    %INJECT_ATTRIBUTES%;
+    '%INJECT_ATTRIBUTES%';
 
         for (var i = 0; i < len; i++) {
             var element = all[i];
@@ -449,7 +449,7 @@
         var token_value = "%TOKEN_VALUE%";
 
         /** optionally include Ajax support **/
-        if (%INJECT_XHR% == true
+        if ('%INJECT_XHR%' == true
     )
         {
             if (navigator.appName == "Microsoft Internet Explorer") {

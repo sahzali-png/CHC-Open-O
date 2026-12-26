@@ -28,7 +28,7 @@
 <%@page import="ca.openosp.openo.utility.LocaleUtils" %>
 <%@page import="ca.openosp.openo.utility.WebUtils" %>
 <%
-    if (session.getValue("user") == null) response.sendRedirect(request.getContextPath() + "/logout.jsp");
+    if (session.getAttribute("user") == null) response.sendRedirect(request.getContextPath() + "/logout.jsp");
 %>
 <%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 <%@ taglib uri="jakarta.tags.core" prefix="c" %>

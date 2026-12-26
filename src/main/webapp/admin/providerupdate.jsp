@@ -52,7 +52,7 @@
 <%@page import="ca.openosp.openo.commn.model.ProviderArchive" %>
 <%@page import="ca.openosp.openo.commn.dao.ProviderArchiveDao" %>
 <%@page import="ca.openosp.openo.utility.SpringUtils" %>
-<%@page import="org.apache.commons.beanutils.BeanUtils" %>
+<%@page import="org.apache.commons.beanutils2.BeanUtils" %>
 <%@page import="ca.openosp.openo.commn.model.ProviderSite" %>
 <%@page import="ca.openosp.openo.commn.model.ProviderSitePK" %>
 <%@page import="ca.openosp.openo.commn.dao.ProviderSiteDao" %>
