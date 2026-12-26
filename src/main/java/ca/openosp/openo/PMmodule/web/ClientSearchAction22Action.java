@@ -127,6 +127,10 @@ public class ClientSearchAction22Action extends ActionSupport {
 
 
         formBean.setProgramDomain((List) request.getSession().getAttribute("program_domain"));
+        // the out-of-domain checkbox is only offered when the feature is on; never trust the posted flag otherwise
+        if (!clientManager.isOutsideOfDomainEnabled()) {
+            formBean.setSearchOutsideDomain(false);
+        }
 
         /* do the search */
         request.setAttribute("clients", clientManager.search(formBean));
@@ -146,6 +150,10 @@ public class ClientSearchAction22Action extends ActionSupport {
 
 
         formBean.setProgramDomain((List) request.getSession().getAttribute("program_domain"));
+        // the out-of-domain checkbox is only offered when the feature is on; never trust the posted flag otherwise
+        if (!clientManager.isOutsideOfDomainEnabled()) {
+            formBean.setSearchOutsideDomain(false);
+        }
 
         /* do the search */
         request.setAttribute("clients", clientManager.search(formBean));

@@ -96,6 +96,10 @@ findings open. The current, supported lines are used instead.
 ### Bugs that predate the migration, fixed on the way
 | Where | Problem | Fix |
 |---|---|---|
+| `Login2Action` (MFA) | **Security.** Whether a code was checked against the account's stored secret or against a first-time-setup secret in the session was decided by a hidden form field, `mfaRegistrationFlow`. Posting `true` for an account that was already set up made the check use whatever setup secret the session held; with none it threw a NullPointerException (HTTP 500). In testing, the session was replaced between two password logins, so a cross-account takeover did not reproduce, but nothing in the MFA code itself prevented it. | Setup mode is now worked out from the account (`isMfaRegistrationRequired`). The setup secret is tied in the session to the security id it was issued for, and cleared once saved. The field is no longer bound. Checked: first-time setup, a later code login, and a forged `true` (now "Invalid MFA Code"). |
+| `CaseManagementView2Action` `save` / `patientCPPSave` | **Security.** No permission or patient check before writing a CPP, which `saveCPP` also copies into the patient's eChart history. A request with `demographicNo=X` could write (now: blank) history for any patient. No screen posts to these methods. | Both now require `_eChart` write and access to that patient (`PatientAccessGuard`). |
+| `EctConDisplayService2Action`, `EctConDisplayInstitution2Action` (`oscarEncounter/UpdateServiceSpecialists`, `UpdateInstitutionDepartment`) | **Security.** They delete and rewrite the service–specialist and institution–department mappings but checked only *read* access to `_con`. | Require `_con` update, like the other `EctConEdit*` actions. |
+| `ClientSearchAction22Action` `search` / `attachSearch` | **Security.** The "search outside my programs" checkbox is only shown when that feature is on, but a posted `criteria.searchOutsideDomain=on` was honoured regardless. | Forced off unless `ClientManager.isOutsideOfDomainEnabled()`. |
 | `ManagePatientLetters2Action`, `report/ManageLetters.jsp` | **Security.** Any user with *read* access to reports could upload a letter template. Templates are JRXML, whose expressions are Java code run on the server when a letter is generated. | Uploading now needs `_admin` write rights; the upload form is hidden from everyone else. Viewing and generating letters is unchanged. |
 | `QueueDaoImpl.getQueueid` | **Security.** The queue name was concatenated into the query (injection), and unquoted, so it never matched. | Bound as a parameter. |
 | `DrugDaoImpl.findByParameter` | **Security.** Column and value concatenated into native SQL; a drug name with an apostrophe broke it. | Column checked against a fixed list; value bound. |
@@ -144,6 +148,12 @@ JasperReports output were not exercised by the browser test and need a manual pa
   by a form, and those could be unmarked one by one to tighten things further.
 - **When a form field stops saving**, the likely cause is a missing annotation: find it with the
   `StrutsParameterAuthorizer` logger described in `struts.xml`.
+- **MFA sign-in cannot be finished from the UI**, before or after the migration: the code page posts to
+  `/mfa/loginMfa.do`, which exists only in the old Struts 1 config. Map it (or point the form at
+  `login.do`).
+- **Open security findings in consultations:** `EctConsultationFormRequest2Action` and
+  `EctConsultationFormFax2Action` trust the posted patient and request numbers without a patient
+  access check, and the specialist eData URL is stored unvalidated and later called by the server.
 - **Program management (`PMmodule/ProgramManager.do`) does not work, before or after the migration.**
   The action fails to start (no `VacancyTemplateManager` bean since commit 2b69c3b35, 2025-12-19), and
   its results name Struts 1 Tiles definitions (`page.pmm.admin.list`) that Struts 2 cannot render.

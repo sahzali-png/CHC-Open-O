@@ -56,7 +56,8 @@ public class EctConDisplayService2Action extends ActionSupport {
     public String execute()
             throws ServletException, IOException {
 
-        if (!securityInfoManager.hasPrivilege(LoggedInInfo.getLoggedInInfoFromSession(request), "_con", "r", null)) {
+        // this action rewrites the stored mappings, so it needs update rights like the other EctConEdit* actions
+        if (!securityInfoManager.hasPrivilege(LoggedInInfo.getLoggedInInfoFromSession(request), "_con", "u", null)) {
             throw new SecurityException("missing required sec object (_con)");
         }
 

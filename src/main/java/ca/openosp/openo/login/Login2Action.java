@@ -136,11 +136,30 @@ public final class Login2Action extends ActionSupport {
         if (isMfaVerifyFlow) {
             cl = request.getSession().getAttribute("cl") == null ? new LoginCheckLogin()
                     : (LoginCheckLogin) request.getSession().getAttribute("cl");
-            
+            if (cl.getSecurity() == null) {
+                // no password step in this session: nothing to verify the code against
+                return "failure";
+            }
+
+            // Whether this is first-time MFA setup is decided from the stored account, never from the request:
+            // trusting a posted flag let a code for a secret planted in the session pass for any account.
+            boolean registrationFlow;
+            try {
+                registrationFlow = this.mfaManager.isMfaRegistrationRequired(cl.getSecurity().getId());
+            } catch (IllegalStateException e) {
+                return "failure";
+            }
+
             // Handle MFA validation
             Object mfaSecret;
-            if (this.mfaRegistrationFlow) {
-                mfaSecret = request.getSession().getAttribute("mfaSecret").toString();
+            if (registrationFlow) {
+                Object pendingSecret = request.getSession().getAttribute(MFA_SECRET_ATTR);
+                Object pendingOwner = request.getSession().getAttribute(MFA_SECRET_OWNER_ATTR);
+                if (pendingSecret == null || !cl.getSecurity().getId().equals(pendingOwner)) {
+                    // the setup secret in the session was issued for a different account (or none)
+                    return "failure";
+                }
+                mfaSecret = pendingSecret.toString();
             } else {
                 Security security = cl.getSecurity();
                 try {
@@ -154,7 +173,7 @@ public final class Login2Action extends ActionSupport {
             Totp totp = new Totp(mfaSecret.toString());
             
             if (totp.verify(this.code)) {
-                if (this.mfaRegistrationFlow) {
+                if (registrationFlow) {
                     Security security = cl.getSecurity();
                     LoggedInInfo loggedInInfo = LoggedInUserFilter.generateLoggedInInfoFromSession(request);
                     try {
@@ -162,11 +181,13 @@ public final class Login2Action extends ActionSupport {
                     } catch (Exception e) {
                         throw new RuntimeException(e);
                     }
+                    request.getSession().removeAttribute(MFA_SECRET_ATTR);
+                    request.getSession().removeAttribute(MFA_SECRET_OWNER_ATTR);
                 }
                 // Continue with post-authentication flow after successful MFA
                 return resumePostAuthenticationFlow(cl, ip, isMobileOptimized, submitType, ajaxResponse);
             } else {
-                if (this.mfaRegistrationFlow) {
+                if (registrationFlow) {
                     request.setAttribute("mfaRegistrationRequired", true);
                     request.setAttribute("qrData", this.mfaManager.getQRCodeImageData(cl.getSecurity().getId(), mfaSecret.toString()));
                 }
@@ -468,10 +489,12 @@ public final class Login2Action extends ActionSupport {
 
                     try {
                         if (this.mfaManager.isMfaRegistrationRequired(sec.getId())) {
-                            Object mfaSecret = request.getSession().getAttribute("mfaSecret");
-                            if (mfaSecret == null) {
+                            // reuse the pending setup secret only if it was issued for this same account
+                            Object mfaSecret = request.getSession().getAttribute(MFA_SECRET_ATTR);
+                            if (mfaSecret == null || !sec.getId().equals(request.getSession().getAttribute(MFA_SECRET_OWNER_ATTR))) {
                                 mfaSecret = MfaManager.generateMfaSecret();
-                                request.getSession().setAttribute("mfaSecret", mfaSecret);
+                                request.getSession().setAttribute(MFA_SECRET_ATTR, mfaSecret);
+                                request.getSession().setAttribute(MFA_SECRET_OWNER_ATTR, sec.getId());
                             }
                             request.setAttribute("mfaRegistrationRequired", true);
                             request.setAttribute("qrData", this.mfaManager.getQRCodeImageData(sec.getId(), mfaSecret.toString()));
@@ -820,6 +843,11 @@ public final class Login2Action extends ActionSupport {
     private String code;
     private boolean mfaRegistrationFlow;
 
+    /** Session attribute holding the MFA secret offered during first-time setup. */
+    private static final String MFA_SECRET_ATTR = "mfaSecret";
+    /** Session attribute holding the security id that {@link #MFA_SECRET_ATTR} was issued for. */
+    private static final String MFA_SECRET_OWNER_ATTR = "mfaSecretSecurityId";
+
     public String getUsername() {
         return username;
     }
@@ -896,7 +924,12 @@ public final class Login2Action extends ActionSupport {
         return mfaRegistrationFlow;
     }
 
-    @StrutsParameter
+    /**
+     * Not bound from the request (no {@code @StrutsParameter}): whether a login is first-time MFA setup is
+     * worked out from the account in {@code execute()}. The MFA page still posts this field; Struts ignores it.
+     *
+     * @param mfaRegistrationFlow boolean ignored by the login logic
+     */
     public void setMfaRegistrationFlow(boolean mfaRegistrationFlow) {
         this.mfaRegistrationFlow = mfaRegistrationFlow;
     }

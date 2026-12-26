@@ -61,6 +61,7 @@ import ca.openosp.openo.casemgmt.web.formbeans.CaseManagementViewFormBean;
 import ca.openosp.openo.managers.TicklerManager;
 import ca.openosp.openo.provider.web.CppPreferencesUIBean;
 import ca.openosp.openo.utility.LoggedInInfo;
+import ca.openosp.openo.utility.PatientAccessGuard;
 import ca.openosp.openo.utility.MiscUtils;
 import ca.openosp.openo.utility.CppUtils;
 import ca.openosp.openo.utility.JsDateSerializer;
@@ -197,6 +198,9 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
 
         if (session.getAttribute("userrole") != null) {
             CaseManagementCPP cpp = this.getCpp();
+            // saveCPP also rewrites the patient's eChart history, so require chart write access to that patient
+            PatientAccessGuard.requirePatientAccess(loggedInInfo,
+                    PatientAccessGuard.parseDemographicNo(cpp.getDemographic_no()), "_eChart", "w");
             cpp.setUpdate_date(new Date());
 
             caseManagementMgr.saveCPP(cpp, providerNo);
@@ -211,6 +215,10 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
 
         LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
         String providerNo = loggedInInfo.getLoggedInProviderNo();
+
+        // saveCPP also rewrites the patient's eChart history, so require chart write access to that patient
+        PatientAccessGuard.requirePatientAccess(loggedInInfo,
+                PatientAccessGuard.parseDemographicNo(this.getDemographicNo()), "_eChart", "w");
 
         CaseManagementCPP cpp = this.getCpp();
         cpp.setUpdate_date(new Date());
