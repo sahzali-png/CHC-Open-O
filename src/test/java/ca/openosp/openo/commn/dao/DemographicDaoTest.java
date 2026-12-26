@@ -27,12 +27,18 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import ca.openosp.openo.PMmodule.model.ProgramProvider;
+import ca.openosp.openo.PMmodule.web.formbean.ClientSearchFormBean;
 import ca.openosp.openo.commn.Gender;
+import ca.openosp.openo.commn.dao.AdmissionDao;
+import ca.openosp.openo.commn.model.Admission;
 import ca.openosp.openo.commn.dao.DemographicDao;
 import ca.openosp.openo.commn.dao.utils.EntityDataGenerator;
 import ca.openosp.openo.commn.dao.utils.SchemaUtils;
@@ -176,6 +182,53 @@ public class DemographicDaoTest extends DaoTestFixtures {
         assertNotNull(dao.getClientsByHealthCard(entity.getHin(), entity.getHcType()));
         assertEquals(1, dao.getClientsByHealthCard(entity.getHin(), entity.getHcType()).size());
 
+    }
+
+    /**
+     * A lookup by client number must stay within the provider's programs unless out-of-domain search is on.
+     */
+    @Test
+    public void testClientNumberSearchIsLimitedToProgramDomain() throws Exception {
+        AdmissionDao admissionDao = SpringUtils.getBean(AdmissionDao.class);
+        Demographic inside = saveClientAdmittedTo(admissionDao, 10034);
+        Demographic outside = saveClientAdmittedTo(admissionDao, 10001);
+
+        assertEquals(1, dao.search(numberSearch(inside, false)).size());
+        assertEquals(0, dao.search(numberSearch(outside, false)).size());
+        assertEquals(1, dao.search(numberSearch(outside, true)).size());
+
+        ClientSearchFormBean noPrograms = numberSearch(inside, false);
+        noPrograms.setProgramDomain(new ArrayList<ProgramProvider>());
+        assertEquals(0, dao.search(noPrograms).size());
+    }
+
+    private Demographic saveClientAdmittedTo(AdmissionDao admissionDao, int programId) throws Exception {
+        Demographic client = new Demographic();
+        EntityDataGenerator.generateTestDataForModelClass(client);
+        client.setDemographicNo(null);
+        client.setAnonymous(null);
+        dao.save(client);
+        Admission admission = new Admission();
+        admission.setProgramId(programId);
+        admission.setClient(client);
+        admission.setClientId(client.getDemographicNo());
+        admission.setProviderNo(client.getProviderNo());
+        admission.setAdmissionDate(new Date());
+        admission.setAdmissionStatus("current");
+        admissionDao.saveAdmission(admission);
+        return client;
+    }
+
+    private ClientSearchFormBean numberSearch(Demographic client, boolean outsideDomain) {
+        ProgramProvider staffed = new ProgramProvider();
+        staffed.setProgramId(10034L);
+        List<ProgramProvider> domain = new ArrayList<ProgramProvider>();
+        domain.add(staffed);
+        ClientSearchFormBean bean = new ClientSearchFormBean();
+        bean.setDemographicNo(String.valueOf(client.getDemographicNo()));
+        bean.setProgramDomain(domain);
+        bean.setSearchOutsideDomain(outsideDomain);
+        return bean;
     }
 
     @Test

@@ -1893,6 +1893,14 @@ public class DemographicDaoImpl extends HibernateDaoSupport implements Applicati
                 return new ArrayList<Demographic>();
             }
             where.add(cb.equal(d.get("DemographicNo"), Integer.valueOf(clientNo)));
+            // a lookup by client number is still limited to the provider's programs
+            if (!bean.isSearchOutsideDomain()) {
+                Predicate inDomain = programDomainPredicate(bean, cq, cb, d, false);
+                if (inDomain == null) {
+                    return new ArrayList<Demographic>();
+                }
+                where.add(inDomain);
+            }
             return runSearch(session, cq, where);
         }
 
@@ -1914,40 +1922,58 @@ public class DemographicDaoImpl extends HibernateDaoSupport implements Applicati
 
         if (!bean.isSearchOutsideDomain()) {
             // Limit the search to clients admitted to the provider's programs.
-            if (bean.getProgramDomain() == null) {
-                bean.setProgramDomain(new ArrayList<ProgramProvider>());
-            }
-            List<Integer> programIds = new ArrayList<Integer>();
-            for (Object o : bean.getProgramDomain()) {
-                Long programId = ((ProgramProvider) o).getProgramId();
-                if (programId != null) {
-                    programIds.add(programId.intValue());
-                }
-            }
-            if (programIds.isEmpty()) {
+            Predicate inDomain = programDomainPredicate(bean, cq, cb, d, true);
+            if (inDomain == null) {
                 logger.info("providers not staff in any program, ie. can't see ANYONE.");
                 return new ArrayList<Demographic>();
             }
-            Subquery<Integer> admitted = cq.subquery(Integer.class);
-            Root<Admission> a = admitted.from(Admission.class);
-            List<Predicate> subWhere = new ArrayList<Predicate>();
-            subWhere.add(a.get("programId").in(programIds));
-            if (bean.getDateFrom() != null && bean.getDateFrom().length() > 0) {
-                Date from = MyDateFormat.getSysDate(bean.getDateFrom().trim());
-                subWhere.add(cb.greaterThanOrEqualTo(a.<Date>get("admissionDate"), from));
-            }
-            if (bean.getDateTo() != null && bean.getDateTo().length() > 0) {
-                Date to = MyDateFormat.getSysDate(bean.getDateTo().trim());
-                subWhere.add(cb.lessThanOrEqualTo(a.<Date>get("admissionDate"), to));
-            }
-            admitted.select(a.<Integer>get("clientId")).where(subWhere.toArray(new Predicate[0]));
-            where.add(d.get("DemographicNo").in(admitted));
+            where.add(inDomain);
         }
 
         addActiveAndGender(bean, cb, d, where);
         where.add(cb.or(cb.notEqual(d.get("anonymous"), "one-time-anonymous"), cb.isNull(d.get("anonymous"))));
 
         return runSearch(session, cq, where);
+    }
+
+    /**
+     * Builds the restriction to clients admitted to one of the programs in the search bean's program domain.
+     *
+     * @param bean ClientSearchFormBean the search criteria holding the provider's program domain and optional admission dates
+     * @param cq CriteriaQuery&lt;Demographic&gt; the query the subquery is attached to
+     * @param cb CriteriaBuilder the criteria builder
+     * @param d Root&lt;Demographic&gt; the demographic root
+     * @param withAdmissionDates boolean whether the bean's admission date range also applies
+     * @return Predicate the restriction, or null when the provider is in no program and may see no client
+     */
+    private Predicate programDomainPredicate(ClientSearchFormBean bean, CriteriaQuery<Demographic> cq,
+            CriteriaBuilder cb, Root<Demographic> d, boolean withAdmissionDates) {
+        List<Integer> programIds = new ArrayList<Integer>();
+        if (bean.getProgramDomain() != null) {
+            for (Object o : bean.getProgramDomain()) {
+                Long programId = ((ProgramProvider) o).getProgramId();
+                if (programId != null) {
+                    programIds.add(programId.intValue());
+                }
+            }
+        }
+        if (programIds.isEmpty()) {
+            return null;
+        }
+        Subquery<Integer> admitted = cq.subquery(Integer.class);
+        Root<Admission> a = admitted.from(Admission.class);
+        List<Predicate> subWhere = new ArrayList<Predicate>();
+        subWhere.add(a.get("programId").in(programIds));
+        if (withAdmissionDates && bean.getDateFrom() != null && bean.getDateFrom().length() > 0) {
+            Date from = MyDateFormat.getSysDate(bean.getDateFrom().trim());
+            subWhere.add(cb.greaterThanOrEqualTo(a.<Date>get("admissionDate"), from));
+        }
+        if (withAdmissionDates && bean.getDateTo() != null && bean.getDateTo().length() > 0) {
+            Date to = MyDateFormat.getSysDate(bean.getDateTo().trim());
+            subWhere.add(cb.lessThanOrEqualTo(a.<Date>get("admissionDate"), to));
+        }
+        admitted.select(a.<Integer>get("clientId")).where(subWhere.toArray(new Predicate[0]));
+        return d.get("DemographicNo").in(admitted);
     }
 
     /**
