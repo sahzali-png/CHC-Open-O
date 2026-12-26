@@ -78,8 +78,9 @@
 
     // Only _admin write may change the eData URL and keys: the server posts consultation data to that URL.
     // For other users the inputs are disabled (so they are not submitted) and the keys are not shown.
-    boolean canEditEData = SpringUtils.getBean(SecurityInfoManager.class).hasPrivilege(
-            LoggedInInfo.getLoggedInInfoFromSession(request), "_admin", "w", null);
+    SecurityInfoManager eDataSecurityInfoManager = (SecurityInfoManager) SpringUtils.getBean(SecurityInfoManager.class);
+    boolean canEditEData = eDataSecurityInfoManager.hasPrivilege(
+            LoggedInInfo.getLoggedInInfoFromSession(request), "_admin", "w", (String) null);
     pageContext.setAttribute("canEditEData", canEditEData);
 
     ConsultationServiceDao specialtyDao = SpringUtils.getBean(ConsultationServiceDao.class);

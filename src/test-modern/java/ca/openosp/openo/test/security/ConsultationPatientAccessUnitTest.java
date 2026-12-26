@@ -14,7 +14,7 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
  */
-package ca.openosp.openo.encounter.oscarConsultationRequest.pageUtil;
+package ca.openosp.openo.test.security;
 
 import ca.openosp.openo.commn.dao.ClinicDAO;
 import ca.openosp.openo.commn.dao.ConsultationRequestDao;
@@ -25,6 +25,8 @@ import ca.openosp.openo.commn.dao.FaxJobDao;
 import ca.openosp.openo.commn.model.ConsultationRequest;
 import ca.openosp.openo.commn.model.EFormData;
 import ca.openosp.openo.documentManager.DocumentAttachmentManager;
+import ca.openosp.openo.encounter.oscarConsultationRequest.pageUtil.EctConsultationFormFax2Action;
+import ca.openosp.openo.encounter.oscarConsultationRequest.pageUtil.EctConsultationFormRequest2Action;
 import ca.openosp.openo.managers.ConsultationManager;
 import ca.openosp.openo.managers.DigitalSignatureManager;
 import ca.openosp.openo.managers.FaxManager;

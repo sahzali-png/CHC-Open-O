@@ -14,9 +14,11 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
  */
-package ca.openosp.openo.utility;
+package ca.openosp.openo.test.security;
 
 import ca.openosp.openo.commn.hl7.v2.oscar_to_oscar.SendingUtils;
+import ca.openosp.openo.utility.EDataUrlValidator;
+import ca.openosp.openo.utility.LoggedInInfo;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;

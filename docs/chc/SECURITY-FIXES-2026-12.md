@@ -158,15 +158,69 @@ The CAISI and admin messages (`program.*`, `facility.*`, `admit.*`, `errors.deta
 example, only the facility name after "facility saved"). That bundle is now listed in `struts.xml`, so they show
 their full sentences.
 
+### 2.11 Consultation requests, consultation fax and specialist eData
+
+These three issues predate the Struts 7 migration: the same request parameters were bound before it.
+
+**Consultation request** (`EctConsultationFormRequest2Action`). It checked only `_con` write and then trusted the
+posted `demographicNo` and `requestId`. Now:
+
+| Submission | What is checked |
+|---|---|
+| New request (`Submit…`) | The posted patient, through `PatientAccessGuard`, plus `_con` write for that patient. |
+| Update (`Update…`) and print preview of a saved request (`And Print Preview`) | The stored consultation is loaded by `requestId`; a posted `demographicNo` that is missing or differs from the stored one is refused; the user needs access to the stored patient and `_con` write for that patient. This happens before the old version is archived. |
+| `…And Print Preview`, `…And Fax`, `…esend` | Only run on the consultation saved by `Submit` or `Update` in the same request; on their own they are refused. |
+| Attachments and specialist | A posted eForm attachment, or (with `ENABLE_HEALTH_CARE_TEAM_IN_CONSULTATION_REQUESTS`) Health Care Team contact, that belongs to another patient is refused before anything is saved. Attached eForms are rendered by consultation id alone, so another patient's eForm would otherwise go out with the fax. |
+
+`ConsultationPDFCreator` now prefers the checked `reqId` request attribute over a `reqId` parameter, so a second
+parameter cannot swap in a different consultation for the PDF.
+
+**Consultation fax** (`EctConsultationFormFax2Action`). It checked only `_con` read, then rendered and faxed the
+consultation for the posted `requestId`/`demographicNo`. Now the consultation is loaded by `requestId`, the
+patient is taken from it, a posted `demographicNo` that differs is refused, the user needs access to that patient
+plus `_con` read for that patient, and sending needs `_fax` write (the same right `Fax2Action` requires). The
+fax log line no longer contains the recipient's name and number.
+
+**Specialist eData URL** (`EctConAddSpecialist2Action`, `EctConEditSpecialists2Action`, `SendingUtils`). The
+server posts consultation requests, documents and lab results (encrypted HL7) to the specialist's eData URL.
+Anyone with `_con` write could set it to any address, including the clinic's own network. Now:
+
+- Changing the eData URL, OSCAR key, service key or service name needs `_admin` write. Other users see the URL
+  and service name read-only, do not get the keys on the edit page, and can still edit the rest of the
+  specialist.
+- A new or changed URL must be `https`, without a user name or password, to a host listed in the new
+  `oscar.properties` setting `consultation.edata.allowed_hosts` (comma-separated, exact host names). A refused
+  URL is shown on the page and nothing is saved.
+- `SendingUtils` checks the URL again before encrypting or logging anything, and the HTTP client resolves the
+  host through `EDataUrlValidator`, which refuses loopback, private, link-local, carrier-grade NAT, unique-local
+  IPv6, multicast and reserved addresses (also when embedded in IPv6) on every connection, so a DNS change after
+  the check does not get through. Redirects are not followed.
+
+**Before deploying:**
+
+- A site that uses eData (OSCAR-to-OSCAR e-referral or "send lab/document to specialist") must list each
+  receiving host in `consultation.edata.allowed_hosts`. With the setting empty, nothing is sent, and existing
+  `http://` URLs stop working until an administrator changes them to `https://`.
+- Users who fax consultations need `_fax` write (doctor and admin have it in the default roles). A custom role
+  with `_con` but not `_fax` can no longer fax consultations.
+- Only `_admin` write may change eData settings; a role with only `_admin.consult` can still manage specialists
+  but not their eData fields.
+
 ## 3. Tests
 
 New modern tests: `XmlSecurityUtilsTest`, `SafeDeserializationTest`, `AuditLogManagerCredentialsFileTest`,
-`ActionPrivilegeCheckTest` (11 tests), and `PatientAccessGuardTest` (9 tests) for section 2.9, and `TextArgsTest` (3 tests) for section 2.10. All pass.
+`ActionPrivilegeCheckTest` (11 tests), and `PatientAccessGuardTest` (9 tests) for section 2.9, `TextArgsTest` (3 tests) for section 2.10,
+and `EDataUrlValidatorTest` (49 tests), `ConsultationPatientAccessUnitTest` (11 tests) and `SpecialistEDataUnitTest` (6 tests)
+for section 2.11. All pass.
 
 | Suite | Before these fixes | After |
 |---|---|---|
 | Modern (JUnit 5) | 282 run, 2 failures, 7 errors | 302 run, 2 failures, 7 errors |
 | Legacy (JUnit 4) | 3154 run, 8 failures | 3154 run, 8 failures |
+| Section 2.11, modern | 305 run, 2 failures, 7 errors | 371 run, 2 failures, 7 errors |
+| Section 2.11, legacy | 3154 run, 7 failures, 3 skipped | 3154 run, 7 failures, 3 skipped |
+
+For section 2.11 the baseline is the `upgrade/java-25` head it branched from. Its runs used JDK 21 (bytecode release 21) and MariaDB 10.11.
 
 The remaining failures are the known ones listed in `JAVA-25-TEST-GUIDE.md`; none is new.
 

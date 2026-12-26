@@ -151,9 +151,8 @@ JasperReports output were not exercised by the browser test and need a manual pa
 - **MFA sign-in cannot be finished from the UI**, before or after the migration: the code page posts to
   `/mfa/loginMfa.do`, which exists only in the old Struts 1 config. Map it (or point the form at
   `login.do`).
-- **Open security findings in consultations:** `EctConsultationFormRequest2Action` and
-  `EctConsultationFormFax2Action` trust the posted patient and request numbers without a patient
-  access check, and the specialist eData URL is stored unvalidated and later called by the server.
+- ~~Open security findings in consultations~~: fixed, see section 2.11 of
+  [SECURITY-FIXES-2026-12.md](SECURITY-FIXES-2026-12.md).
 - **Program management (`PMmodule/ProgramManager.do`) does not work, before or after the migration.**
   The action fails to start (no `VacancyTemplateManager` bean since commit 2b69c3b35, 2025-12-19), and
   its results name Struts 1 Tiles definitions (`page.pmm.admin.list`) that Struts 2 cannot render.

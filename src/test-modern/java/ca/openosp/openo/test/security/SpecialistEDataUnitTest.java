@@ -14,11 +14,12 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
  */
-package ca.openosp.openo.encounter.oscarConsultationRequest.config.pageUtil;
+package ca.openosp.openo.test.security;
 
 import ca.openosp.OscarProperties;
 import ca.openosp.openo.commn.dao.ProfessionalSpecialistDao;
 import ca.openosp.openo.commn.model.ProfessionalSpecialist;
+import ca.openosp.openo.encounter.oscarConsultationRequest.config.pageUtil.EctConAddSpecialist2Action;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.test.unit.OpenOUnitTestBase;
 import ca.openosp.openo.utility.EDataUrlValidator;

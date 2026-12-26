@@ -79,7 +79,7 @@ public final class EDataUrlValidator {
      * @return URI the parsed URL
      * @throws SecurityException if the URL is not acceptable
      */
-    static URI validateForStorage(String url, Set<String> allowedHosts) {
+    public static URI validateForStorage(String url, Set<String> allowedHosts) {
         if (url == null || url.trim().isEmpty()) {
             throw new SecurityException("eData URL is empty");
         }
@@ -251,7 +251,7 @@ public final class EDataUrlValidator {
      * @param value String the comma-separated host names, may be null
      * @return Set&lt;String&gt; the host names in lower case, without blanks
      */
-    static Set<String> parseAllowedHosts(String value) {
+    public static Set<String> parseAllowedHosts(String value) {
         if (value == null || value.trim().isEmpty()) {
             return Collections.emptySet();
         }
