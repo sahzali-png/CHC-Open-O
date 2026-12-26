@@ -49,12 +49,13 @@ public class EctConEditSpecialists2Action extends ActionSupport {
     HttpServletRequest request = ServletActionContext.getRequest();
     HttpServletResponse response = ServletActionContext.getResponse();
 
-    private static SecurityInfoManager securityInfoManager = SpringUtils.getBean(SecurityInfoManager.class);
+    private final SecurityInfoManager securityInfoManager = SpringUtils.getBean(SecurityInfoManager.class);
 
     @Override
     public String execute() throws ServletException, IOException {
 
-        if (!securityInfoManager.hasPrivilege(LoggedInInfo.getLoggedInInfoFromSession(request), "_con", "u", null)) {
+        LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
+        if (!securityInfoManager.hasPrivilege(loggedInInfo, "_con", "u", null)) {
             throw new SecurityException("missing required sec object (_con)");
         }
 
@@ -79,6 +80,12 @@ public class EctConEditSpecialists2Action extends ActionSupport {
 
         // not delete request, just update one entry
         ProfessionalSpecialist professionalSpecialist = professionalSpecialistDao.find(Integer.parseInt(specId));
+        if (professionalSpecialist == null) {
+            throw new SecurityException("specialist not found");
+        }
+        // The eData keys are credentials for posting consultation data to the specialist's eData URL; only users
+        // who may change them (_admin write, see EctConAddSpecialist2Action) get them on the edit page.
+        boolean canEditEData = securityInfoManager.hasPrivilege(loggedInInfo, "_admin", "w", null);
 
         int updater = 0;
         request.setAttribute("fName", professionalSpecialist.getFirstName());
@@ -94,8 +101,8 @@ public class EctConEditSpecialists2Action extends ActionSupport {
         request.setAttribute("specType", professionalSpecialist.getSpecialtyType());
         request.setAttribute("specId", specId);
         request.setAttribute("eDataUrl", professionalSpecialist.geteDataUrl());
-        request.setAttribute("eDataOscarKey", professionalSpecialist.geteDataOscarKey());
-        request.setAttribute("eDataServiceKey", professionalSpecialist.geteDataServiceKey());
+        request.setAttribute("eDataOscarKey", canEditEData ? professionalSpecialist.geteDataOscarKey() : null);
+        request.setAttribute("eDataServiceKey", canEditEData ? professionalSpecialist.geteDataServiceKey() : null);
         request.setAttribute("eDataServiceName", professionalSpecialist.geteDataServiceName());
         request.setAttribute("annotation", professionalSpecialist.getAnnotation());
         request.setAttribute("referralNo", professionalSpecialist.getReferralNo());

@@ -34,10 +34,12 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.Logger;
 import ca.openosp.openo.commn.dao.ProfessionalSpecialistDao;
 import ca.openosp.openo.commn.model.ProfessionalSpecialist;
 import ca.openosp.openo.managers.SecurityInfoManager;
+import ca.openosp.openo.utility.EDataUrlValidator;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.MiscUtils;
 import ca.openosp.openo.utility.SpringUtils;
@@ -55,13 +57,14 @@ public class EctConAddSpecialist2Action extends ActionSupport {
     private static final Logger logger = MiscUtils.getLogger();
 
     private ProfessionalSpecialistDao professionalSpecialistDao = (ProfessionalSpecialistDao) SpringUtils.getBean(ProfessionalSpecialistDao.class);
-    private static SecurityInfoManager securityInfoManager = SpringUtils.getBean(SecurityInfoManager.class);
+    private final SecurityInfoManager securityInfoManager = SpringUtils.getBean(SecurityInfoManager.class);
 
     @Override
     public String execute()
             throws ServletException, IOException {
 
-        if (!securityInfoManager.hasPrivilege(LoggedInInfo.getLoggedInInfoFromSession(request), "_con", "w", null)) {
+        LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
+        if (!securityInfoManager.hasPrivilege(loggedInInfo, "_con", "w", null)) {
             throw new SecurityException("missing required sec object (_con)");
         }
 
@@ -72,6 +75,9 @@ public class EctConAddSpecialist2Action extends ActionSupport {
         if (whichType == 1) //create
         {
             professionalSpecialist = new ProfessionalSpecialist();
+            if (!checkEDataFields(loggedInInfo, professionalSpecialist)) {
+                return SUCCESS;
+            }
             populateFields(professionalSpecialist);
             if (professionalSpecialist.getReferralNo() != null && professionalSpecialist.getReferralNo().length() > 0) {
                 if (referralNoValid(professionalSpecialist.getReferralNo())) {
@@ -91,6 +97,12 @@ public class EctConAddSpecialist2Action extends ActionSupport {
 
             Integer specId = Integer.parseInt(this.getSpecId());
             professionalSpecialist = professionalSpecialistDao.find(specId);
+            if (professionalSpecialist == null) {
+                throw new SecurityException("specialist not found");
+            }
+            if (!checkEDataFields(loggedInInfo, professionalSpecialist)) {
+                return SUCCESS;
+            }
             populateFields(professionalSpecialist);
             if (professionalSpecialist.getReferralNo() != null && professionalSpecialist.getReferralNo().length() > 0) {
                 if (referralNoValid(professionalSpecialist.getReferralNo())) {
@@ -116,6 +128,59 @@ public class EctConAddSpecialist2Action extends ActionSupport {
         String added = "" + professionalSpecialist.getFirstName() + " " + professionalSpecialist.getLastName();
         request.setAttribute("Added", added);
         return SUCCESS;
+    }
+
+    /**
+     * Checks the submitted eData fields (URL, OSCAR key, service key and service name) before they are stored.
+     *
+     * <p>The server posts consultation data to the eData URL, so only a user holding {@code _admin} write may
+     * change these fields; for anyone else a submitted value that differs from the stored one is refused. A
+     * changed, non-blank URL must also pass {@link EDataUrlValidator#validateForStorage(String)}.</p>
+     *
+     * @param loggedInInfo LoggedInInfo the current user's session information
+     * @param existing ProfessionalSpecialist the stored specialist, or a new empty one when creating
+     * @return boolean true if the fields may be stored; false if the URL is not acceptable, in which case the
+     *         request attribute {@code edataurlinvalid} is set for the page
+     * @throws SecurityException if a user without {@code _admin} write tries to change an eData field
+     */
+    private boolean checkEDataFields(LoggedInInfo loggedInInfo, ProfessionalSpecialist existing) {
+        if (!eDataFieldsSubmitted()) {
+            return true;
+        }
+        boolean urlChanged = changed(this.geteDataUrl(), existing.geteDataUrl());
+        boolean anyChanged = urlChanged
+                || changed(this.geteDataOscarKey(), existing.geteDataOscarKey())
+                || changed(this.geteDataServiceKey(), existing.geteDataServiceKey())
+                || changed(this.geteDataServiceName(), existing.geteDataServiceName());
+        if (!anyChanged) {
+            return true;
+        }
+        if (!securityInfoManager.hasPrivilege(loggedInInfo, "_admin", "w", null)) {
+            throw new SecurityException("missing required sec object (_admin) to change specialist eData settings");
+        }
+        if (urlChanged && StringUtils.isNotBlank(this.geteDataUrl())) {
+            try {
+                EDataUrlValidator.validateForStorage(this.geteDataUrl());
+            } catch (SecurityException e) {
+                logger.warn("Refused specialist eData URL: " + e.getMessage());
+                request.setAttribute("edataurlinvalid", e.getMessage());
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Tells whether the request carried any of the eData fields.
+     *
+     * @return boolean true if at least one eData parameter was submitted
+     */
+    private boolean eDataFieldsSubmitted() {
+        return eDataUrl != null || eDataOscarKey != null || eDataServiceKey != null || eDataServiceName != null;
+    }
+
+    private static boolean changed(String submitted, String stored) {
+        return !StringUtils.trimToEmpty(submitted).equals(StringUtils.trimToEmpty(stored));
     }
 
     private boolean referralNoInUse(String referralNo) {
@@ -153,10 +218,14 @@ public class EctConAddSpecialist2Action extends ActionSupport {
         professionalSpecialist.setWebSite(this.getWebsite());
         professionalSpecialist.setEmailAddress(this.getEmail());
         professionalSpecialist.setSpecialtyType(this.getSpecType());
-        professionalSpecialist.seteDataUrl(this.geteDataUrl());
-        professionalSpecialist.seteDataOscarKey(this.geteDataOscarKey());
-        professionalSpecialist.seteDataServiceKey(this.geteDataServiceKey());
-        professionalSpecialist.seteDataServiceName(this.geteDataServiceName());
+        // eData fields are only replaced when the form sent them; the page leaves them out for users
+        // without _admin write (see checkEDataFields), and the stored values are then kept
+        if (eDataFieldsSubmitted()) {
+            professionalSpecialist.seteDataUrl(StringUtils.trimToNull(this.geteDataUrl()));
+            professionalSpecialist.seteDataOscarKey(this.geteDataOscarKey());
+            professionalSpecialist.seteDataServiceKey(this.geteDataServiceKey());
+            professionalSpecialist.seteDataServiceName(this.geteDataServiceName());
+        }
         professionalSpecialist.setAnnotation(this.getAnnotation());
         professionalSpecialist.setReferralNo(this.getReferralNo());
         professionalSpecialist.setInstitutionId(Integer.parseInt(this.getInstitution()));

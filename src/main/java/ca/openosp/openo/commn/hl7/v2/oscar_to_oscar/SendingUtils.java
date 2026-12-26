@@ -45,22 +45,23 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
-import javax.net.ssl.SSLContext;
 
 import org.apache.commons.codec.binary.Base64;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.HttpClient;
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
-import org.apache.http.conn.ClientConnectionManager;
-import org.apache.http.conn.scheme.Scheme;
-import org.apache.http.conn.scheme.SchemeRegistry;
-import org.apache.http.conn.ssl.SSLSocketFactory;
+import org.apache.http.conn.DnsResolver;
+import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
+import org.apache.http.ssl.SSLContexts;
 import org.apache.http.entity.mime.MultipartEntity;
 import org.apache.http.entity.mime.content.StringBody;
-import org.apache.http.impl.client.DefaultHttpClient;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.util.EntityUtils;
 import org.apache.logging.log4j.Logger;
 import ca.openosp.openo.commn.model.ProfessionalSpecialist;
 import ca.openosp.openo.commn.model.Provider;
+import ca.openosp.openo.utility.EDataUrlValidator;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.MiscUtils;
 
@@ -71,7 +72,8 @@ import ca.uhn.hl7v2.model.AbstractMessage;
 public final class SendingUtils {
 
     private static final Logger logger = MiscUtils.getLogger();
-    private static final Integer CONNECTION_TIME_OUT = 10000;
+    private static final int CONNECTION_TIME_OUT = 10000;
+    private static final int SOCKET_TIME_OUT = 60000;
 
     public static int send(LoggedInInfo loggedInInfo, AbstractMessage message, ProfessionalSpecialist professionalSpecialist) throws InvalidKeyException, SignatureException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, InvalidKeySpecException, IOException, HL7Exception {
         return (send(loggedInInfo, message, professionalSpecialist.geteDataUrl(), professionalSpecialist.geteDataOscarKey(), professionalSpecialist.geteDataServiceKey(), professionalSpecialist.geteDataServiceName()));
@@ -86,7 +88,29 @@ public final class SendingUtils {
         return (send(loggedInInfo, dataBytes, url, publicOscarKey, publicServiceKey, serviceName));
     }
 
+    /**
+     * Signs, encrypts and posts HL7 data to a receiver's eData URL.
+     *
+     * @param loggedInInfo LoggedInInfo the sending user's session information; must not be null
+     * @param dataBytes byte[] the HL7 message
+     * @param url String the receiver's eData URL; must pass {@link EDataUrlValidator}
+     * @param receiverOscarKey PublicKey the receiver's public key, used to encrypt the message key
+     * @param publicServiceKey PrivateKey this clinic's service key, used to sign the message
+     * @param serviceName String the receiving service name
+     * @return int the HTTP status code returned by the receiver
+     * @throws SecurityException if the URL, or an address its host resolves to, is not allowed
+     * @throws IOException if the connection fails
+     * @throws InvalidKeyException if a key is not usable
+     * @throws SignatureException if signing fails
+     * @throws NoSuchAlgorithmException if a cipher is not available
+     * @throws NoSuchPaddingException if a padding is not available
+     * @throws IllegalBlockSizeException if encryption fails
+     * @throws BadPaddingException if encryption fails
+     */
     public static int send(LoggedInInfo loggedInInfo, byte[] dataBytes, String url, PublicKey receiverOscarKey, PrivateKey publicServiceKey, String serviceName) throws InvalidKeyException, SignatureException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, IOException {
+        // refuse a disallowed URL before anything is encrypted or written to the audit log
+        EDataUrlValidator.validateForStorage(url);
+
         byte[] signature = getSignature(dataBytes, publicServiceKey);
         SecretKey senderSecretKey = createSecretKey();
         byte[] encryptedBytes = encryptData(dataBytes, senderSecretKey);
@@ -102,7 +126,26 @@ public final class SendingUtils {
         return (postData(url, encryptedBytes, encryptedSecretKey, signature, serviceName));
     }
 
+    /**
+     * Posts the encrypted message to the specialist's eData URL.
+     *
+     * <p>The URL is checked with {@link EDataUrlValidator} before connecting: it must be an https URL whose host is
+     * on the {@value EDataUrlValidator#ALLOWED_HOSTS_PROPERTY} allowlist. The HTTP client resolves the host through
+     * {@link EDataUrlValidator#resolvePublicAddresses(String)}, so a private, loopback or link-local address is
+     * refused even if the host's DNS changes after the check, and redirects are not followed.</p>
+     *
+     * @param url String the eData URL
+     * @param encryptedBytes byte[] the AES-encrypted HL7 message
+     * @param encryptedSecretKey byte[] the RSA-encrypted AES key
+     * @param signature byte[] the message signature
+     * @param serviceName String the receiving service name
+     * @return int the HTTP status code returned by the receiver
+     * @throws IOException if the connection fails
+     * @throws SecurityException if the URL or the address it resolves to is not allowed
+     */
     private static int postData(String url, byte[] encryptedBytes, byte[] encryptedSecretKey, byte[] signature, String serviceName) throws IOException {
+        EDataUrlValidator.validateForSending(url);
+
         MultipartEntity multipartEntity = new MultipartEntity();
 
         String filename = serviceName + '_' + System.currentTimeMillis() + ".hl7";
@@ -115,41 +158,36 @@ public final class SendingUtils {
         HttpPost httpPost = new HttpPost(url);
         httpPost.setEntity(multipartEntity);
 
-        HttpClient httpClient = getSecureHttpClient();
-        httpClient.getParams().setParameter("http.connection.timeout", CONNECTION_TIME_OUT);
-        HttpResponse httpResponse = httpClient.execute(httpPost);
-        int statusCode = httpResponse.getStatusLine().getStatusCode();
-        logger.debug("StatusCode:" + statusCode);
-        return (statusCode);
+        try (CloseableHttpClient httpClient = getSecureHttpClient();
+             CloseableHttpResponse httpResponse = httpClient.execute(httpPost)) {
+            int statusCode = httpResponse.getStatusLine().getStatusCode();
+            EntityUtils.consumeQuietly(httpResponse.getEntity());
+            logger.debug("StatusCode:" + statusCode);
+            return (statusCode);
+        }
     }
 
     /**
-     * Creates an HttpClient with proper certificate validation.
-     * Previous implementation was vulnerable to man-in-the-middle attacks (CWE-295).
-     * For environments requiring self-signed certificates, configure proper trust stores instead.
+     * Builds the HTTP client used for eData: default certificate and host name checks, a DNS resolver that only
+     * returns public addresses of allowlisted hosts, no redirects, no proxy, and a connection timeout.
+     *
+     * @return CloseableHttpClient the client; the caller closes it
      */
-    private static HttpClient getSecureHttpClient() {
-        try {
-            // Use default SSL context with proper certificate validation
-            SSLContext sslContext = SSLContext.getInstance("TLS");
-            // Initialize with null key managers and trust managers to use default certificate validation
-            sslContext.init(null, null, new java.security.SecureRandom());
-
-            // Create SSL socket factory with proper hostname verification
-            SSLSocketFactory sslSocketFactory = new SSLSocketFactory(sslContext, 
-                SSLSocketFactory.STRICT_HOSTNAME_VERIFIER);
-
-            HttpClient httpClient = new DefaultHttpClient();
-            ClientConnectionManager connectionManager = httpClient.getConnectionManager();
-            SchemeRegistry schemeRegistry = connectionManager.getSchemeRegistry();
-            schemeRegistry.register(new Scheme("https", sslSocketFactory, 443));
-            
-            logger.info("Using secure SSL configuration with proper certificate validation for HL7 sending");
-            return (new DefaultHttpClient(connectionManager, httpClient.getParams()));
-        } catch (Exception e) {
-            logger.error("Unexpected error creating secure HTTP client", e);
-            return (null);
-        }
+    private static CloseableHttpClient getSecureHttpClient() {
+        RequestConfig requestConfig = RequestConfig.custom()
+                .setConnectTimeout(CONNECTION_TIME_OUT)
+                .setConnectionRequestTimeout(CONNECTION_TIME_OUT)
+                .setSocketTimeout(SOCKET_TIME_OUT)
+                .setRedirectsEnabled(false)
+                .build();
+        DnsResolver publicOnlyResolver = EDataUrlValidator::resolvePublicAddresses;
+        return HttpClients.custom()
+                .setSSLSocketFactory(new SSLConnectionSocketFactory(SSLContexts.createDefault(),
+                        SSLConnectionSocketFactory.getDefaultHostnameVerifier()))
+                .setDnsResolver(publicOnlyResolver)
+                .disableRedirectHandling()
+                .setDefaultRequestConfig(requestConfig)
+                .build();
     }
 
     private static byte[] encryptEncryptionKey(SecretKey senderSecretKey, PublicKey receiverOscarKey) throws NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException {

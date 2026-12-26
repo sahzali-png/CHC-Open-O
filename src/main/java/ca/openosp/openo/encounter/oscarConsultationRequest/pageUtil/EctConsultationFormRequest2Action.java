@@ -43,6 +43,7 @@ import org.apache.commons.text.StringEscapeUtils;
 import org.apache.commons.lang3.time.DateUtils;
 import org.apache.logging.log4j.Logger;
 import org.apache.struts2.ServletActionContext;
+import org.owasp.encoder.Encode;
 import ca.openosp.openo.commn.hl7.v2.oscar_to_oscar.OruR01;
 import ca.openosp.openo.commn.hl7.v2.oscar_to_oscar.OruR01.ObservationData;
 import ca.openosp.openo.commn.hl7.v2.oscar_to_oscar.RefI12;
@@ -95,11 +96,35 @@ public class EctConsultationFormRequest2Action extends ActionSupport {
     @Override
     public String execute() throws ServletException, IOException {
 
-        if (!securityInfoManager.hasPrivilege(LoggedInInfo.getLoggedInInfoFromSession(request), "_con", "w", null)) {
+        LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
+        if (!securityInfoManager.hasPrivilege(loggedInInfo, "_con", "w", null)) {
             throw new SecurityException("missing required sec object (_con)");
         }
 
-        LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
+        // Patient-level check: the role check above says only that the user may use consultations at all.
+        // A new request is checked against the posted patient; any other submission is checked against the
+        // patient the stored consultation belongs to, and the posted patient must match it.
+        String submissionType = this.getSubmission();
+        if (submissionType == null) {
+            throw new SecurityException("missing submission type");
+        }
+        if (submissionType.startsWith("Submit")) {
+            PatientAccessGuard.requirePatientAccess(loggedInInfo,
+                    PatientAccessGuard.parseDemographicNo(this.getDemographicNo()), "_con", "w");
+        } else if (submissionType.startsWith("Update") || submissionType.equalsIgnoreCase("And Print Preview")) {
+            Integer storedDemographicNo = requireStoredConsultationAccess(loggedInInfo, this.getRequestId(),
+                    this.getDemographicNo());
+            this.setDemographicNo(String.valueOf(storedDemographicNo));
+        } else if (submissionType.endsWith("And Print Preview") || submissionType.endsWith("And Fax")
+                || submissionType.endsWith("esend")) {
+            // preview, fax and e-send act on the consultation saved by Submit or Update in this same request
+            throw new SecurityException("consultation must be saved before it is previewed, faxed or sent");
+        }
+        if (submissionType.startsWith("Submit") || submissionType.startsWith("Update")) {
+            // checked before anything is saved or archived
+            requireEFormsOfPatient(this.geteFormNo(), this.getDemographicNo());
+            requireContactOfPatient(loggedInInfo, this.getSpecialist(), this.getDemographicNo());
+        }
 
         String appointmentHour = this.getAppointmentHour();
         String appointmentPm = this.getAppointmentPm();
@@ -276,7 +301,8 @@ public class EctConsultationFormRequest2Action extends ActionSupport {
             request.setAttribute("transType", "2");
 
         } else if (submission.startsWith("Update")) {
-            requestId = this.getRequestId();
+            // requestId and demographicNo were checked against the stored consultation at the top of execute()
+            requestId = this.getRequestId().trim();
             consultationManager.archiveConsultationRequest(Integer.parseInt(requestId));
 
             try {
@@ -405,7 +431,7 @@ public class EctConsultationFormRequest2Action extends ActionSupport {
             request.setAttribute("transType", "1");
 
         } else if (submission.equalsIgnoreCase("And Print Preview")) {
-            renderConsultationFormWithAttachments(request, response, this.getRequestId(), demographicNo);
+            renderConsultationFormWithAttachments(request, response, this.getRequestId().trim(), demographicNo);
             generatePDFResponse(request, response);
             return null;
         }
@@ -507,17 +533,114 @@ public class EctConsultationFormRequest2Action extends ActionSupport {
                 logger.error("Error contacting remote server.", e);
 
                 WebUtils.addLocalisedErrorMessage(request, "oscarEncounter.oscarConsultationRequest.ConfirmConsultationRequest.msgCreatedUpdateESendError");
-                String forward = "/oscarEncounter/oscarConsultationRequest/ConsultationFormRequest.jsp" + "?de=" + demographicNo +
-                        "&requestId=" + requestId;
+                String forward = request.getContextPath() + "/oscarEncounter/oscarConsultationRequest/ConsultationFormRequest.jsp"
+                        + "?de=" + Encode.forUriComponent(demographicNo)
+                        + "&requestId=" + Encode.forUriComponent(requestId);
                 response.sendRedirect(forward);
                 return NONE;
             }
         }
 
         String contextPath = request.getContextPath();
-        String forward = contextPath + "/oscarEncounter/oscarConsultationRequest/ConfirmConsultationRequest.jsp?de=" + demographicNo;
+        String forward = contextPath + "/oscarEncounter/oscarConsultationRequest/ConfirmConsultationRequest.jsp?de="
+                + Encode.forUriComponent(demographicNo);
         response.sendRedirect(forward);
         return NONE;
+    }
+
+    /**
+     * Loads a stored consultation request and requires the logged-in user to have access to its patient.
+     *
+     * <p>The patient is taken from the stored consultation, never from the request. A request whose posted
+     * patient number is missing or differs from the stored one is refused, so the two cannot be mixed to read
+     * or overwrite another patient's consultation.</p>
+     *
+     * @param loggedInInfo LoggedInInfo the current user's session information
+     * @param requestIdValue String the posted consultation request id
+     * @param postedDemographicNo String the posted patient number
+     * @return Integer the patient number of the stored consultation
+     * @throws SecurityException if the id is not a valid consultation, the posted patient does not match the
+     *                           stored one, or the user may not access that patient (or lacks {@code _con} write
+     *                           for that patient)
+     */
+    private Integer requireStoredConsultationAccess(LoggedInInfo loggedInInfo, String requestIdValue,
+                                                    String postedDemographicNo) {
+        Integer consultationId = PatientAccessGuard.parseDemographicNo(requestIdValue);
+        if (consultationId == null) {
+            throw new SecurityException("missing consultation request id");
+        }
+        ConsultationRequestDao consultationRequestDao = SpringUtils.getBean(ConsultationRequestDao.class);
+        ConsultationRequest stored = consultationRequestDao.find(consultationId);
+        if (stored == null || stored.getDemographicId() == null) {
+            throw new SecurityException("consultation request not found");
+        }
+        Integer storedDemographicNo = stored.getDemographicId();
+        Integer posted = PatientAccessGuard.parseDemographicNo(postedDemographicNo);
+        if (!storedDemographicNo.equals(posted)) {
+            throw new SecurityException("patient does not match the consultation request");
+        }
+        PatientAccessGuard.requirePatientAccess(loggedInInfo, storedDemographicNo, "_con", "w");
+        return storedDemographicNo;
+    }
+
+    /**
+     * When consultation requests use the Health Care Team (setting
+     * {@code ENABLE_HEALTH_CARE_TEAM_IN_CONSULTATION_REQUESTS}), the posted specialist is a patient contact id;
+     * refuses one that belongs to a different patient than the consultation.
+     *
+     * @param loggedInInfo LoggedInInfo the current user's session information
+     * @param specialist String the posted specialist value, may be blank
+     * @param demographicNo String the consultation's patient number, already checked
+     * @throws SecurityException if the value is not a number or the contact belongs to another patient
+     */
+    private static void requireContactOfPatient(LoggedInInfo loggedInInfo, String specialist, String demographicNo) {
+        if (StringUtils.isBlank(specialist) || !OscarProperties.getInstance()
+                .getBooleanProperty("ENABLE_HEALTH_CARE_TEAM_IN_CONSULTATION_REQUESTS", "true")) {
+            return;
+        }
+        Integer contactId;
+        try {
+            contactId = Integer.valueOf(specialist.trim());
+        } catch (NumberFormatException e) {
+            throw new SecurityException("invalid specialist");
+        }
+        DemographicContactDao demographicContactDao = SpringUtils.getBean(DemographicContactDao.class);
+        DemographicContact demographicContact = demographicContactDao.find(contactId);
+        Integer patient = PatientAccessGuard.parseDemographicNo(demographicNo);
+        if (demographicContact != null && !patient.equals(demographicContact.getDemographicNo())) {
+            throw new SecurityException("contact does not belong to the consultation's patient");
+        }
+    }
+
+    /**
+     * Refuses eForm attachments that belong to a different patient than the consultation. Attached eForms are
+     * rendered into the preview and the fax by consultation id alone, so an eForm id from another patient would
+     * otherwise be disclosed with this consultation.
+     *
+     * @param eFormIds String[] the posted eForm data ids, may be null
+     * @param demographicNo String the consultation's patient number, already checked
+     * @throws SecurityException if an id is not a number or the eForm belongs to another patient
+     */
+    private static void requireEFormsOfPatient(String[] eFormIds, String demographicNo) {
+        if (eFormIds == null || eFormIds.length == 0) {
+            return;
+        }
+        EFormDataDao eFormDataDao = SpringUtils.getBean(EFormDataDao.class);
+        Integer patient = PatientAccessGuard.parseDemographicNo(demographicNo);
+        for (String id : eFormIds) {
+            if (StringUtils.isBlank(id)) {
+                continue;
+            }
+            EFormData eFormData;
+            try {
+                eFormData = eFormDataDao.find(Integer.valueOf(id.trim()));
+            } catch (NumberFormatException e) {
+                throw new SecurityException("invalid eForm attachment");
+            }
+            if (eFormData != null && !patient.equals(eFormData.getDemographicId())) {
+                throw new SecurityException("eForm attachment does not belong to the consultation's patient");
+            }
+        }
     }
 
     private ConsultationRequestExt createExtEntry(String requestId, String name, String value) {

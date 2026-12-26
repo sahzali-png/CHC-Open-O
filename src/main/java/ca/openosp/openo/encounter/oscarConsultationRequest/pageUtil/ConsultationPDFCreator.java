@@ -83,7 +83,13 @@ public class ConsultationPDFCreator extends PdfPageEventHelper {
 
         this.os = os;
         reqFrm = new EctConsultationFormRequestUtil();
-        reqFrm.estRequestFromId(LoggedInInfo.getLoggedInInfoFromSession(request), request.getParameter("reqId") == null ? (String) request.getAttribute("reqId") : request.getParameter("reqId"));
+        // An action that has checked the user's access to a consultation sets the "reqId" attribute; it takes
+        // precedence so that a "reqId" request parameter cannot swap in a different, unchecked consultation.
+        String reqId = (String) request.getAttribute("reqId");
+        if (reqId == null) {
+            reqId = request.getParameter("reqId");
+        }
+        reqFrm.estRequestFromId(LoggedInInfo.getLoggedInInfoFromSession(request), reqId);
         props = OscarProperties.getInstance();
         clinic = new ClinicData();
         oscarR = ResourceBundle.getBundle("oscarResources", request.getLocale());

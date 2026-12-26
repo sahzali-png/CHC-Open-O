@@ -17,9 +17,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.apache.logging.log4j.Logger;
 import ca.openosp.openo.commn.dao.ClinicDAO;
+import ca.openosp.openo.commn.dao.ConsultationRequestDao;
 import ca.openosp.openo.commn.dao.FaxConfigDao;
 import ca.openosp.openo.commn.dao.FaxJobDao;
 import ca.openosp.openo.commn.model.Clinic;
+import ca.openosp.openo.commn.model.ConsultationRequest;
 import ca.openosp.openo.commn.model.FaxConfig;
 import ca.openosp.openo.commn.model.FaxJob;
 import ca.openosp.openo.documentManager.DocumentAttachmentManager;
@@ -32,6 +34,7 @@ import ca.openosp.openo.managers.NioFileManager;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.MiscUtils;
+import ca.openosp.openo.utility.PatientAccessGuard;
 import ca.openosp.openo.utility.PDFGenerationException;
 import ca.openosp.openo.utility.SpringUtils;
 import ca.openosp.openo.log.LogAction;
@@ -62,6 +65,7 @@ public class EctConsultationFormFax2Action extends ActionSupport {
     private final FaxConfigDao faxConfigDao = SpringUtils.getBean(FaxConfigDao.class);
     private final FaxManager faxManager = SpringUtils.getBean(FaxManager.class);
     private final ClinicDAO clinicDAO = SpringUtils.getBean(ClinicDAO.class);
+    private final ConsultationRequestDao consultationRequestDao = SpringUtils.getBean(ConsultationRequestDao.class);
 
     private final DocumentAttachmentManager documentAttachmentManager = SpringUtils.getBean(DocumentAttachmentManager.class);
 
@@ -87,9 +91,29 @@ public class EctConsultationFormFax2Action extends ActionSupport {
             return "cancel";
         }
 
+        // Sending a fax needs the fax right, as in the other fax actions (Fax2Action).
+        if (!securityInfoManager.hasPrivilege(loggedInInfo, "_fax", "w", null)) {
+            throw new SecurityException("missing required sec object (_fax)");
+        }
+
+        // Patient-level check: the consultation and its patient come from the stored record, never the request.
+        Integer consultationId = PatientAccessGuard.parseDemographicNo(this.getRequestId());
+        if (consultationId == null) {
+            throw new SecurityException("missing consultation request id");
+        }
+        ConsultationRequest consultationRequest = consultationRequestDao.find(consultationId);
+        if (consultationRequest == null || consultationRequest.getDemographicId() == null) {
+            throw new SecurityException("consultation request not found");
+        }
+        Integer storedDemographicNo = consultationRequest.getDemographicId();
+        if (!storedDemographicNo.equals(PatientAccessGuard.parseDemographicNo(this.getDemographicNo()))) {
+            throw new SecurityException("patient does not match the consultation request");
+        }
+        PatientAccessGuard.requirePatientAccess(loggedInInfo, storedDemographicNo, "_con", "r");
+
     	this.setRequest(request);
-	   	String reqId = this.getRequestId();
-		String demoNo = this.getDemographicNo();
+	   	String reqId = String.valueOf(consultationId);
+		String demoNo = String.valueOf(storedDemographicNo);
 		String faxNumber = this.getSenderFaxNumber();
 		String consultResponsePage = request.getParameter("consultResponsePage");
 		boolean doCoverPage = this.isCoverpage();
@@ -150,7 +174,7 @@ public class EctConsultationFormFax2Action extends ActionSupport {
 
                 faxNo = faxNo.trim().replaceAll("\\D", "");
 
-                logger.info("Setting up fax to: " + faxRecipient.getName() + " at " + faxRecipient.getFax());
+                logger.info("Setting up consultation fax job");
 
                 validFaxNumber = false;
 

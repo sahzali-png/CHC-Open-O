@@ -62,6 +62,8 @@
 <%@ page import="ca.openosp.openo.encounter.oscarConsultationRequest.config.pageUtil.EctConTitlebar" %>
 <%@ page import="ca.openosp.OscarProperties" %>
 <%@ page import="org.owasp.encoder.Encode" %>
+<%@ page import="ca.openosp.openo.managers.SecurityInfoManager" %>
+<%@ page import="ca.openosp.openo.utility.LoggedInInfo" %>
 
 <%
     InstitutionDao institutionDao = SpringUtils.getBean(InstitutionDao.class);
@@ -73,6 +75,12 @@
     pageContext.setAttribute("eforms", eforms);
 
     String referralNoMsg = OscarProperties.getInstance().getProperty("referral_no.msg", "Must be an integer");
+
+    // Only _admin write may change the eData URL and keys: the server posts consultation data to that URL.
+    // For other users the inputs are disabled (so they are not submitted) and the keys are not shown.
+    boolean canEditEData = SpringUtils.getBean(SecurityInfoManager.class).hasPrivilege(
+            LoggedInInfo.getLoggedInInfoFromSession(request), "_admin", "w", null);
+    pageContext.setAttribute("canEditEData", canEditEData);
 
     ConsultationServiceDao specialtyDao = SpringUtils.getBean(ConsultationServiceDao.class);
     List<ConsultationServices> specialties = specialtyDao.findActive();
@@ -372,19 +380,24 @@
                                     </tr>
                                     <tr>
                                         <td><fmt:message key="oscarEncounter.oscarConsultationRequest.config.AddSpecialist.eDataUrl"/></td>
-                                        <td colspan="5"><input type="text" style="width:100%" name="eDataUrl" value="<e:forHtmlAttribute value='${EctConAddSpecialistForm.eDataUrl}'/>"/></td>
+                                        <td colspan="5"><input type="text" style="width:100%" name="eDataUrl" value="<e:forHtmlAttribute value='${EctConAddSpecialistForm.eDataUrl}'/>" <c:if test="${not canEditEData}">disabled="disabled"</c:if>/>
+                                            <% if (request.getAttribute("edataurlinvalid") != null) { %>
+                                            <br/><span style="color: red;"><fmt:message key="oscarEncounter.oscarConsultationRequest.config.AddSpecialist.eDataUrlInvalid"/>
+                                                <%=Encode.forHtml(String.valueOf(request.getAttribute("edataurlinvalid")))%></span>
+                                            <% } %>
+                                        </td>
                                     </tr>
                                     <tr>
                                         <td><fmt:message key="oscarEncounter.oscarConsultationRequest.config.AddSpecialist.eDataOscarKey"/></td>
-                                        <td colspan="5"><input type="text" style="width:100%" name="eDataOscarKey" value="<e:forHtmlAttribute value='${EctConAddSpecialistForm.eDataOscarKey}'/>"/></td>
+                                        <td colspan="5"><c:choose><c:when test="${canEditEData}"><input type="text" style="width:100%" name="eDataOscarKey" value="<e:forHtmlAttribute value='${EctConAddSpecialistForm.eDataOscarKey}'/>"/></c:when><c:otherwise><input type="text" style="width:100%" value="" disabled="disabled"/></c:otherwise></c:choose></td>
                                     </tr>
                                     <tr>
                                         <td><fmt:message key="oscarEncounter.oscarConsultationRequest.config.AddSpecialist.eDataServiceKey"/></td>
-                                        <td colspan="5"><input type="text" style="width:100%" name="eDataServiceKey" value="<e:forHtmlAttribute value='${EctConAddSpecialistForm.eDataServiceKey}'/>"/></td>
+                                        <td colspan="5"><c:choose><c:when test="${canEditEData}"><input type="text" style="width:100%" name="eDataServiceKey" value="<e:forHtmlAttribute value='${EctConAddSpecialistForm.eDataServiceKey}'/>"/></c:when><c:otherwise><input type="text" style="width:100%" value="" disabled="disabled"/></c:otherwise></c:choose></td>
                                     </tr>
                                     <tr>
                                         <td><fmt:message key="oscarEncounter.oscarConsultationRequest.config.AddSpecialist.eDataServiceName"/></td>
-                                        <td colspan="5"><input type="text" style="width:100%" name="eDataServiceName" value="<e:forHtmlAttribute value='${EctConAddSpecialistForm.eDataServiceName}'/>"/></td>
+                                        <td colspan="5"><input type="text" style="width:100%" name="eDataServiceName" value="<e:forHtmlAttribute value='${EctConAddSpecialistForm.eDataServiceName}'/>" <c:if test="${not canEditEData}">disabled="disabled"</c:if>/></td>
                                     </tr>
                                     <tr>
                                         <td><fmt:message key="oscarEncounter.oscarConsultationRequest.config.AddSpecialist.hideFromView"/></td>
