@@ -97,6 +97,7 @@ findings open. The current, supported lines are used instead.
 | Where | Problem | Fix |
 |---|---|---|
 | `Login2Action` (MFA) | **Security.** Whether a code was checked against the account's stored secret or against a first-time-setup secret in the session was decided by a hidden form field, `mfaRegistrationFlow`. Posting `true` for an account that was already set up made the check use whatever setup secret the session held; with none it threw a NullPointerException (HTTP 500). In testing, the session was replaced between two password logins, so a cross-account takeover did not reproduce, but nothing in the MFA code itself prevented it. | Setup mode is now worked out from the account (`isMfaRegistrationRequired`). The setup secret is tied in the session to the security id it was issued for, and cleared once saved. The field is no longer bound. Checked: first-time setup, a later code login, and a forged `true` (now "Invalid MFA Code"). |
+| `mfa/mfa_otp_handler.jsp` | **MFA sign-in could not be finished**, before the migration too: the code form posted to `/mfa/loginMfa.do`, which only the old Struts 1 config (`struts-config.xml`) defines, so it answered 404. | The form posts to `login.do`, which already handles the code and which CSRFGuard already treats as the login page. The ignored `mfaRegistrationFlow` field is gone from the page and from `Login2Action`. Checked in a browser on Tomcat 11 with a synthetic account: first-time setup (QR code decoded, code accepted, secret stored encrypted), a later sign-in with the same authenticator, and a wrong code ("Invalid MFA Code", during setup and after). |
 | `CaseManagementView2Action` `save` / `patientCPPSave` | **Security.** No permission or patient check before writing a CPP, which `saveCPP` also copies into the patient's eChart history. A request with `demographicNo=X` could write (now: blank) history for any patient. No screen posts to these methods. | Both now require `_eChart` write and access to that patient (`PatientAccessGuard`). |
 | `EctConDisplayService2Action`, `EctConDisplayInstitution2Action` (`oscarEncounter/UpdateServiceSpecialists`, `UpdateInstitutionDepartment`) | **Security.** They delete and rewrite the service–specialist and institution–department mappings but checked only *read* access to `_con`. | Require `_con` update, like the other `EctConEdit*` actions. |
 | `ClientSearchAction22Action` `search` / `attachSearch` | **Security.** The "search outside my programs" checkbox is only shown when that feature is on, but a posted `criteria.searchOutsideDomain=on` was honoured regardless. | Forced off unless `ClientManager.isOutsideOfDomainEnabled()`. |
@@ -148,9 +149,6 @@ JasperReports output were not exercised by the browser test and need a manual pa
   by a form, and those could be unmarked one by one to tighten things further.
 - **When a form field stops saving**, the likely cause is a missing annotation: find it with the
   `StrutsParameterAuthorizer` logger described in `struts.xml`.
-- **MFA sign-in cannot be finished from the UI**, before or after the migration: the code page posts to
-  `/mfa/loginMfa.do`, which exists only in the old Struts 1 config. Map it (or point the form at
-  `login.do`).
 - **Open security findings in consultations:** `EctConsultationFormRequest2Action` and
   `EctConsultationFormFax2Action` trust the posted patient and request numbers without a patient
   access check, and the specialist eData URL is stored unvalidated and later called by the server.

@@ -841,7 +841,6 @@ public final class Login2Action extends ActionSupport {
     
     // MFA properties
     private String code;
-    private boolean mfaRegistrationFlow;
 
     /** Session attribute holding the MFA secret offered during first-time setup. */
     private static final String MFA_SECRET_ATTR = "mfaSecret";
@@ -918,19 +917,5 @@ public final class Login2Action extends ActionSupport {
     @StrutsParameter
     public void setCode(String code) {
         this.code = code;
-    }
-
-    public boolean isMfaRegistrationFlow() {
-        return mfaRegistrationFlow;
-    }
-
-    /**
-     * Not bound from the request (no {@code @StrutsParameter}): whether a login is first-time MFA setup is
-     * worked out from the account in {@code execute()}. The MFA page still posts this field; Struts ignores it.
-     *
-     * @param mfaRegistrationFlow boolean ignored by the login logic
-     */
-    public void setMfaRegistrationFlow(boolean mfaRegistrationFlow) {
-        this.mfaRegistrationFlow = mfaRegistrationFlow;
     }
 }

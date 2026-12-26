@@ -32,8 +32,7 @@
 <body>
 <div class="card-body d-flex align-items-center justify-content-center">
 
-    <form action="<%= request.getContextPath() %>/mfa/loginMfa.do" method="post">
-        <input type="hidden" name="mfaRegistrationFlow" value="${requestScope.mfaRegistrationRequired}">
+    <form action="<%= request.getContextPath() %>/login.do" method="post">
         <div class="">
             <div class="row mx-3 mx-md-3 mx-lg-3 px-3 px-md-3 px-lg-3 mb-3">
                 <input class="form-control form-control-sm ${not empty requestScope.mfaValidateCodeErr ? 'is-invalid' : ''}"
