@@ -22,34 +22,30 @@
     Toronto, Ontario, Canada
 
 --%>
+<%--
+    Client Status tab of the program edit page (included by ProgramManagerForm.jsp): lists the statuses a
+    client in this program can have, and adds or deletes one.
 
+    Request attributes: client_statuses (List of ProgramClientStatus).
 
+    @since 2005-10-01
+--%>
 <%@ include file="/taglibs.jsp" %>
 <script>
     function deleteStatus(id) {
         if (!confirm("Are you sure you want to delete the status entry?")) {
             return;
         }
-        document.programManagerForm.elements['client_status.id'].value = id;
-        document.programManagerForm.method.value = 'delete_status';
-        document.programManagerForm.submit();
+        pmmSubmit('delete_status', {'client_status.id': id});
     }
 
-    function editStatus(id) {
-        document.programManagerForm.elements['client_status.id'].value = id;
-        document.programManagerForm.method.value = 'edit_status';
-        document.programManagerForm.submit();
-    }
-
-    function add_status(form) {
-        if (form.elements['client_status.name'].value == '') {
+    function add_status() {
+        var name = document.getElementById('newStatusName').value.trim();
+        if (name === '') {
             alert('You must choose a status name');
             return false;
         }
-
-        form.elements['client_status.id'].value = '0';
-        form.method.value = 'save_status';
-        form.submit();
+        pmmSubmit('save_status', {'client_status.name': name});
     }
 </script>
 <div class="tabs">
@@ -70,15 +66,15 @@
     <display:column property="name" sortable="true" title="Name"/>
 </display:table>
 <br/>
-<input type="hidden" name="id" id="id"/>
 <table width="100%" border="1" cellspacing="2" cellpadding="3">
     <tr class="b">
         <td width="20%">Name:</td>
-        <td><input type="checkbox" name="client_status.name" size="50" maxlength="255" /></td>
+        <td><input type="text" id="newStatusName" size="50" maxlength="255"/></td>
     </tr>
     <tr>
         <td colspan="2">
-            <input type="button" value="Save" onclick="add_status(this.form)"/> <button type="button" onclick="window.history.back();">Cancel</button>
+            <input type="button" value="Save" onclick="add_status()"/>
+            <button type="button" onclick="window.history.back();">Cancel</button>
         </td>
     </tr>
 </table>

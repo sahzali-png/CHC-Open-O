@@ -1828,9 +1828,12 @@
         </action>
         <!--action name="billing/CA/BC/DownloadBilling" class="oscar.oscarBilling.ca.bc.pageUtil.DownloadFile2Action"/-->
         <!-- ticklerPlus actions removed -->
+        <!-- PMmodule results used to name Struts 1 Tiles definitions (page.pmm.*), which Struts 2 cannot render.
+             They now name the body JSP each definition used; the pages include PMmodule/Admin/pmmHeader.jspf
+             in place of the Tiles layout. -->
         <action name="PMmodule/ProgramManager" class="ca.openosp.openo.PMmodule.web.admin.ProgramManager2Action" method="execute">
-            <result name="list">page.pmm.admin.list</result>
-            <result name="edit">page.pmm.admin.edit</result>
+            <result name="list">/PMmodule/Admin/ProgramManagerList.jsp</result>
+            <result name="edit">/PMmodule/Admin/ProgramManagerForm.jsp</result>
             <result name="timeout">/PMmodule/Timeout.jsp</result>
             <result name="programSignatures">/PMmodule/Admin/ProgramSignatures.jsp</result>
         </action>
@@ -1841,17 +1844,17 @@
             <result name="success">page.pmm.vacancyClientMatch</result>
         </action>
         <action name="PMmodule/ProgramManagerView" class="ca.openosp.openo.PMmodule.web.admin.ProgramManagerView2Action" method="execute">
-            <result name="view">page.pmm.admin.view</result>
-            <result name="service_restriction_error">page.pmm.program.service_restriction_error</result>
+            <result name="view">/PMmodule/Admin/ProgramManagerView.jsp</result>
+            <result name="service_restriction_error">/PMmodule/Admin/ProgramView/service_restriction_error.jsp</result>
         </action>
         <action name="PMmodule/AgencyManager" class="ca.openosp.openo.PMmodule.web.admin.AgencyManager2Action" method="execute">
             <result name="view">page.pmm.admin.agency.view</result>
             <result name="edit">page.pmm.admin.agency.edit</result>
         </action>
         <action name="PMmodule/FacilityManager" class="ca.openosp.openo.PMmodule.web.admin.FacilityManager2Action" method="execute">
-            <result name="list">page.pmm.admin.facility.list</result>
-            <result name="edit">page.pmm.admin.facility.edit</result>
-            <result name="view">page.pmm.admin.facility.view</result>
+            <result name="list">/PMmodule/Admin/Facility/ListFacilities.jsp</result>
+            <result name="edit">/PMmodule/Admin/Facility/EditFacility.jsp</result>
+            <result name="view">/PMmodule/Admin/Facility/ViewFacility.jsp</result>
         </action>
         <action name="FacilityManager" class="ca.openosp.openo.facility.FacilityManager2Action" method="execute">
             <result name="list">/admin/facility/ListFacilities.jsp</result>
@@ -1861,7 +1864,7 @@
             <result name="results">/PMmodule/ProviderSearch.jsp</result>
         </action>
         <action name="PMmodule/ClientSearch2" class="ca.openosp.openo.PMmodule.web.ClientSearchAction22Action" method="execute">
-            <result name="form">page.pmm.client.searchform</result>
+            <result name="form">/demographic/search.jsp</result>
             <result name="search">page.pmm.client.searchresults</result>
             <result name="attachSearch">/casemgmt/attachClient.jsp</result>
         </action>
@@ -1882,12 +1885,12 @@
             <result name="view">page.pmm.provider.view</result>
         </action>
         <action name="PMmodule/StaffManager" class="ca.openosp.openo.PMmodule.web.admin.StaffManager2Action" method="execute">
-            <result name="list">page.pmm.staff.list</result>
-            <result name="edit">page.pmm.staff.edit</result>
+            <result name="list">/PMmodule/Admin/StaffManagerList.jsp</result>
+            <result name="edit">/PMmodule/Admin/StaffManagerForm.jsp</result>
         </action>
         <action name="PMmodule/Admin/DefaultRoleAccess" class="ca.openosp.openo.PMmodule.web.admin.DefaultRoleAccess2Action" method="execute">
-            <result name="list">page.pmm.admin.defaultroleaccess.list</result>
-            <result name="form">page.pmm.admin.defaultroleaccess.form</result>
+            <result name="list">/PMmodule/Admin/DefaultRoleAccessList.jsp</result>
+            <result name="form">/PMmodule/Admin/DefaultRoleAccessForm.jsp</result>
             <result name="rlist">/PMmodule/Admin/DefaultRoleAccess.do?method=list</result>
         </action>
         <action name="Lookup/LookupList" class="ca.openosp.openo.www.lookup.LookupList2Action" method="execute">
@@ -2084,7 +2087,7 @@
             <result name="edit">/appointment/appointmentstatusedit.jsp</result>
         </action>
         <action name="PMmodule/Admin/SysAdmin" class="ca.openosp.openo.PMmodule.web.admin.AdminHome2Action" method="execute">
-            <result name="admin">page.admin.home</result>
+            <result name="admin">/PMmodule/Admin/Home.jsp</result>
         </action>
         <action name="saveWorkView" class="ca.openosp.openo.provider.web.ProviderView2Action" method="execute"/>
         <action name="Provider/showPersonal" class="ca.openosp.openo.provider.web.DisplayPersonalInfoAppointment2Action"/>

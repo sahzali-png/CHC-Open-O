@@ -17,6 +17,17 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Program management service for the PMmodule: programs, their staff, teams, access, functional users,
+ * client statuses and signatures.
+ * <p>
+ * Transactional like the other PMmodule managers, so that the HibernateTemplate-based DAOs it calls
+ * (signatures, teams, client statuses, functional users) can write.
+ */
+@Transactional
 public class ProgramManagerImpl implements ProgramManager {
 
     private ProgramDao programDao;
@@ -68,6 +79,8 @@ public class ProgramManagerImpl implements ProgramManager {
         this.programAccessDAO = dao;
     }
 
+    // The bean is named admissionDaoImpl, so the XML autowire byName misses it; wire it by type.
+    @Autowired
     public void setAdmissionDao(AdmissionDao dao) {
         this.admissionDao = dao;
     }
@@ -425,6 +438,8 @@ public class ProgramManagerImpl implements ProgramManager {
         return vacancyTemplateDao.getVacancyTemplate(templateId);
     }
 
+    // The bean is named vacancyTemplateDaoImpl, so the XML autowire byName misses it; wire it by type.
+    @Autowired
     public void setVacancyTemplateDao(VacancyTemplateDao vacancyTemplateDao) {
         this.vacancyTemplateDao = vacancyTemplateDao;
     }

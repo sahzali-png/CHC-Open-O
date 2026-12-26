@@ -22,21 +22,24 @@
     Toronto, Ontario, Canada
 
 --%>
+<%--
+    Program list for the PMmodule program manager (PMmodule/ProgramManager.do, result "list").
+
+    Shows a search form (status, type, facility) and the programs the action put in the "programs"
+    request attribute, with links to edit, view and delete each program.
+
+    Request attributes: programs (List of Program), facilities (List of Facility).
+    Action properties: searchStatus, searchType, searchFacilityId (the last search, re-selected).
+
+    @since 2005-10-01
+--%>
 <%@ include file="/taglibs.jsp" %>
+<%@ include file="/PMmodule/Admin/pmmHeader.jspf" %>
 <script>
     function ConfirmDelete(name) {
-        if (confirm("Are you sure you want to delete " + name + " ?")) {
-            return true;
-        }
-        return false;
-    }
-
-    function submitForm(method) {
-        document.programManagerForm.method.value = method;
-        document.programManagerForm.submit()
+        return confirm("Are you sure you want to delete " + name + " ?");
     }
 </script>
-<%@ include file="/common/messages.jsp" %>
 <div class="tabs" id="tabs">
     <table cellpadding="3" cellspacing="0" border="0">
         <tr>
@@ -44,7 +47,8 @@
         </tr>
     </table>
 </div>
-<form action="${pageContext.request.contextPath}/PMmodule/ProgramManager.do" method="post">
+<form name="programManagerForm" id="programManagerForm" action="${pageContext.request.contextPath}/PMmodule/ProgramManager.do" method="post">
+    <input type="hidden" name="method" value="list"/>
     <table class="simple" cellspacing="2" cellpadding="3" width="100%">
         <thead>
         <tr>
@@ -57,28 +61,27 @@
         <tbody>
         <tr>
             <td><select name="searchStatus" id="searchStatus">
-                <option value="Any"/>
-                <option value="active"/>
-                <option value="inactive"/>
+                <option value="Any" <c:if test="${searchStatus == 'Any'}">selected</c:if>>Any</option>
+                <option value="active" <c:if test="${searchStatus == 'active'}">selected</c:if>>active</option>
+                <option value="inactive" <c:if test="${searchStatus == 'inactive'}">selected</c:if>>inactive</option>
             </select></td>
             <td><select name="searchType" id="searchType">
-                <option value="Any"/>
-                <option value="Service"/>
+                <option value="Any" <c:if test="${searchType == 'Any'}">selected</c:if>>Any</option>
+                <option value="Service" <c:if test="${searchType == 'Service'}">selected</c:if>>Service</option>
                 <caisi:isModuleLoad moduleName="TORONTO_RFQ" reverse="false">
-                    <option value="External"/>
-                    <option value="community">Community</option>
+                    <option value="External" <c:if test="${searchType == 'External'}">selected</c:if>>External</option>
+                    <option value="community" <c:if test="${searchType == 'community'}">selected</c:if>>Community</option>
                 </caisi:isModuleLoad>
             </select></td>
-            <td><select property="searchFacilityId">
+            <td><select name="searchFacilityId" id="searchFacilityId">
                 <option value="0">Any</option>
                 <c:forEach var="facility" items="${facilities}">
-                    <option value="${facility.id}">
+                    <option value="<c:out value="${facility.id}"/>" <c:if test="${searchFacilityId == facility.id}">selected</c:if>>
                         <c:out value="${facility.name}"/>
                     </option>
                 </c:forEach>
             </select></td>
-            <td><input type="button" name="search" value="Search"
-                       onclick="javascript:submitForm('list')" ;/></td>
+            <td><input type="submit" name="search" value="Search"/></td>
         </tr>
         <tr>
             <td colspan="4">&nbsp;</td>
@@ -96,9 +99,12 @@
                          value="No programs found."/>
 
     <display:column sortable="false" title="">
-        <a
-                onclick="return ConfirmDelete('<c:out value="${program.nameJs}"/>')"
-                href="<%=request.getContextPath() %>/PMmodule/ProgramManager.do?method=delete&id=<c:out value="${program.id}"/>&name=<c:out value="${program.name}"/>">
+        <c:url var="deleteUrl" value="/PMmodule/ProgramManager.do">
+            <c:param name="method" value="delete"/>
+            <c:param name="id" value="${program.id}"/>
+            <c:param name="name" value="${program.name}"/>
+        </c:url>
+        <a onclick="return ConfirmDelete('${fn:escapeXml(program.nameJs)}')" href="<c:out value="${deleteUrl}"/>">
             Delete </a>
     </display:column>
 
@@ -133,3 +139,4 @@
             value="${program.queueSize}"/> waiting)
     </display:column>
 </display:table>
+<%@ include file="/PMmodule/Admin/pmmFooter.jspf" %>

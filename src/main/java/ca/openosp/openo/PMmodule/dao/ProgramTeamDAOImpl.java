@@ -52,19 +52,9 @@ public class ProgramTeamDAOImpl extends HibernateDaoSupport implements ProgramTe
         if (teamName == null || teamName.length() <= 0) {
             throw new IllegalArgumentException();
         }
-        // Session session = getSession();
-        Session session = sessionFactory.getCurrentSession();
-        Query query = session.createQuery("select pt.id from ProgramTeam pt where pt.programId = ?1 and pt.name = ?2" );
-        query.setParameter(1, programId.longValue());
-        query.setParameter(2, teamName);
-
-        List teams = new ArrayList();
-        try {
-            teams = query.list();
-        } finally {
-            // this.releaseSession(session);
-            session.close();
-        }
+        // The public sessionFactory field is never set; query through the DAO's own template.
+        List<?> teams = getHibernateTemplate().find(
+                "select pt.id from ProgramTeam pt where pt.programId = ?0 and pt.name = ?1", programId, teamName);
 
         if (log.isDebugEnabled()) {
             log.debug("teamNameExists: programId = " + programId + ", teamName = " + teamName + ", result = " + !teams.isEmpty());

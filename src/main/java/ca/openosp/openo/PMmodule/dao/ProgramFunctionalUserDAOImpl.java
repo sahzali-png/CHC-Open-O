@@ -145,18 +145,11 @@ public class ProgramFunctionalUserDAOImpl extends HibernateDaoSupport implements
 
         Long result = null;
 
-        String query = "select pfu.ProgramId from ProgramFunctionalUser pfu where pfu.ProgramId = ?1 and pfu.UserTypeId = ?2";
-        Session session = sessionFactory.getCurrentSession();
-        Query q = session.createQuery(query);
-        q.setParameter(1, programId.longValue());
-        q.setParameter(2, userTypeId.longValue());
-        List results = new ArrayList();
-        try {
-            results = q.list();
-        } finally {
-            // releaseSession(session);
-            session.close();
-        }
+        // The id of the program's functional user of this type, which the caller compares with the entry being saved.
+        // The public sessionFactory field is never set; query through the DAO's own template.
+        List<?> results = getHibernateTemplate().find(
+                "select pfu.Id from ProgramFunctionalUser pfu where pfu.ProgramId = ?0 and pfu.UserTypeId = ?1",
+                programId, userTypeId);
         if (results.size() > 0) {
             result = (Long) results.get(0);
         }

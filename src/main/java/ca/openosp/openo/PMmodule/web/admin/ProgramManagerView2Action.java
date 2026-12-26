@@ -86,17 +86,12 @@ public class ProgramManagerView2Action extends ActionSupport {
     private AdmissionManager admissionManager = SpringUtils.getBean(AdmissionManager.class);
     private ClientManager clientManager = SpringUtils.getBean(ClientManager.class);
     private ProgramManager programManager = SpringUtils.getBean(ProgramManager.class);
-    private ProgramManagerAction programManagerAction = SpringUtils.getBean(ProgramManagerAction.class);
     private ProgramQueueManager programQueueManager = SpringUtils.getBean(ProgramQueueManager.class);
     private DemographicDao demographicDao = SpringUtils.getBean(DemographicDao.class);
     private TicklerManager ticklerManager = SpringUtils.getBean(TicklerManager.class);
 
     public void setFacilityDao(FacilityDao facilityDao) {
         this.facilityDao = facilityDao;
-    }
-
-    public void setProgramManagerAction(ProgramManagerAction programManagerAction) {
-        this.programManagerAction = programManagerAction;
     }
 
     public String execute() {

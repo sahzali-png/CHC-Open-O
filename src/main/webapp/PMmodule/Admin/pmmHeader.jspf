@@ -1,0 +1,68 @@
+<%--
+
+    Copyright (c) 2005-2012. Centre for Research on Inner City Health, St. Michael's Hospital, Toronto. All Rights Reserved.
+    This software is published under the GPL GNU General Public License.
+    This program is free software; you can redistribute it and/or
+    modify it under the terms of the GNU General Public License
+    as published by the Free Software Foundation; either version 2
+    of the License, or (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, write to the Free Software
+    Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+
+--%>
+<%--
+    Page header for the PMmodule admin screens (program, staff, facility and role access management).
+
+    Replaces the Struts 1 Tiles layout (/PMmodule/layout.jsp), which Struts 2 cannot render. Include it
+    statically right after /taglibs.jsp in a page that a Struts 2 result forwards to, and close the page
+    with pmmFooter.jspf. It opens the HTML document, loads the stylesheets and scripts the PMmodule
+    fragments rely on (displaytag styles, the calendar widget, jQuery), shows a short navigation bar and
+    prints the action's messages and errors (HTML-escaped by the Struts tags).
+
+    @since 2026-12-26
+--%>
+<%@ taglib prefix="s" uri="/struts-tags" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}" scope="request"/>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Program Management Module</title>
+    <link rel="stylesheet" type="text/css" href="${ctx}/css/tigris.css"/>
+    <link rel="stylesheet" type="text/css" href="${ctx}/css/displaytag.css"/>
+    <link rel="stylesheet" type="text/css" href="${ctx}/share/calendar/skins/aqua/theme.css"/>
+    <style>
+        .pmm-nav { padding: 4px 8px; border-bottom: 1px solid #ccc; margin-bottom: 8px; }
+        .pmm-nav a { margin-right: 12px; }
+        .pmm-messages { margin: 6px 0; }
+        .pmm-messages ul { margin: 0; padding-left: 20px; }
+        .pmm-messages .actionError { color: #b00; }
+        .pmm-messages .actionMessage { color: #060; }
+    </style>
+    <script type="text/javascript" src="${ctx}/js/global.js"></script>
+    <script type="text/javascript" src="${ctx}/library/jquery/jquery-3.6.4.min.js"></script>
+    <script type="text/javascript" src="${ctx}/share/calendar/calendar.js"></script>
+    <script type="text/javascript" src="${ctx}/share/calendar/lang/calendar-en.js"></script>
+    <script type="text/javascript" src="${ctx}/share/calendar/calendar-setup.js"></script>
+</head>
+<body>
+<div class="pmm-nav">
+    <a href="${ctx}/PMmodule/ProgramManager.do">Program List</a>
+    <a href="${ctx}/PMmodule/ProgramManager.do?method=add">Add Program</a>
+</div>
+<div class="body">
+<div class="pmm-messages">
+    <s:if test="hasActionErrors()">
+        <s:actionerror/>
+    </s:if>
+    <s:if test="hasActionMessages()">
+        <s:actionmessage/>
+    </s:if>
+</div>

@@ -22,23 +22,25 @@
     Toronto, Ontario, Canada
 
 --%>
+<%--
+    Queue tab of the program edit page (included by ProgramManagerForm.jsp): lists the clients referred to
+    the program and waiting for admission (and, with integrated referrals, the remote queue), and removes a
+    client from the queue.
 
+    Request attributes: queue (List of ProgramQueue), remoteQueue (List of RemoteQueueEntry, optional).
 
+    @since 2005-10-01
+--%>
 <%@ include file="/taglibs.jsp" %>
 <script type="text/javascript">
     function removeFromQueue(id) {
-        document.programManagerForm.elements['queue.id'].value = id;
-        document.programManagerForm.method.value = 'remove_queue';
-        document.programManagerForm.submit();
+        pmmSubmit('remove_queue', {'queue.id': id});
     }
 
     function removeFromRemoteQueue(remoteReferralId) {
-        document.programManagerForm.elements['remoteReferralId'].value = remoteReferralId;
-        document.programManagerForm.method.value = 'remove_remote_queue';
-        document.programManagerForm.submit();
+        pmmSubmit('remove_remote_queue', {'remoteReferralId': remoteReferralId});
     }
 </script>
-<input type="hidden" name="id" id="id"/>
 <div class="tabs" id="tabs">
     <table cellpadding="3" cellspacing="0" border="0">
         <tr>
@@ -67,7 +69,6 @@
 <c:if test="${remoteQueue!=null}">
     <br/><br/>
 
-    <input type="hidden" name="remoteReferralId"/>
 
     <div class="tabs" id="tabs">
         <table cellpadding="3" cellspacing="0" border="0">
@@ -83,12 +84,11 @@
         <display:setProperty name="basic.msg.empty_list" value="Queue is empty."/>
         <display:column sortable="false" title="">
             <a href="javascript:void(0);" onclick="removeFromRemoteQueue('<c:out
-                    value="${queue_entry.remoteReferral.remoteReferralId}"/>');return false;"> Remove </a>
+                    value="${queue_entry.referral.referralId}"/>');return false;"> Remove </a>
         </display:column>
         <display:column property="clientName" sortable="true" title="Client Name"/>
-        <display:column property="remoteReferral.referralDate" sortable="true" title="Referral Date"/>
+        <display:column property="referral.referralDate" sortable="true" title="Referral Date"/>
         <display:column property="providerName" sortable="true" title="Referring Provider"/>
-        <display:column property="vacancyName" sortable="true" title="Vacancy Name"/>
-        <display:column property="remoteReferral.reasonForReferral" sortable="true" title="Notes"/>
+        <display:column property="referral.reasonForReferral" sortable="true" title="Notes"/>
     </display:table>
 </c:if>

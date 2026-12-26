@@ -22,30 +22,27 @@
     Toronto, Ontario, Canada
 
 --%>
+<%--
+    Clients tab of the program edit page (included by ProgramManagerForm.jsp): lists the clients admitted to
+    the program and assigns each one a team and a client status.
 
+    Request attributes: admissions (List of Admission), teams (List of ProgramTeam), client_statuses (List of
+    ProgramClientStatus).
 
+    @since 2005-10-01
+--%>
 <%@ include file="/taglibs.jsp" %>
-<%@ taglib uri="/WEB-INF/caisi-tag.tld" prefix="caisi" %>
 <script>
     function assignTeam(id, selectBox) {
         var team_id = selectBox.options[selectBox.selectedIndex].value;
-        document.programManagerForm.elements['admission.teamId'].value = team_id;
-        document.programManagerForm.elements['admission.id'].value = id;
-        document.programManagerForm.method.value = 'assign_team_client';
-        document.programManagerForm.submit();
+        pmmSubmit('assign_team_client', {'admission.teamId': team_id, 'admission.id': id});
     }
 
     function assignStatus(id, selectBox) {
         var status_id = selectBox.options[selectBox.selectedIndex].value;
-        document.programManagerForm.elements['admission.clientStatusId'].value = status_id;
-        document.programManagerForm.elements['admission.id'].value = id;
-        document.programManagerForm.method.value = 'assign_status_client';
-        document.programManagerForm.submit();
+        pmmSubmit('assign_status_client', {'admission.clientStatusId': status_id, 'admission.id': id});
     }
 </script>
-<input type="hidden" name="id" id="id"/>
-<input type="hidden" name="teamId" id="teamId"/>
-<input type="hidden" name="clientStatusId" id="clientStatusId"/>
 <div class="tabs">
     <table cellpadding="3" cellspacing="0" border="0">
         <tr>
@@ -71,7 +68,7 @@
     <display:column property="admissionNotes" sortable="true" title="Admission Notes"/>
     <display:column property="teamName" sortable="true" title="Team"/>
     <display:column sortable="false" title="">
-        <select name="x" onchange="assignTeam('<c:out value="${admission.id}"/>',this);">
+        <select onchange="assignTeam('<c:out value="${admission.id}"/>',this);">
             <option value="0">&nbsp;</option>
             <c:forEach var="team" items="${teams}">
                 <c:choose>
@@ -86,7 +83,7 @@
         </select>
     </display:column>
     <display:column sortable="false" title="Status">
-        <select name="y" onchange="assignStatus('<c:out value="${admission.id}"/>',this);">
+        <select onchange="assignStatus('<c:out value="${admission.id}"/>',this);">
             <option value="0">&nbsp;</option>
             <c:forEach var="status" items="${client_statuses}">
                 <c:choose>

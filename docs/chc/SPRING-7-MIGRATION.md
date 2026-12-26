@@ -144,9 +144,17 @@ JasperReports output were not exercised by the browser test and need a manual pa
   by a form, and those could be unmarked one by one to tighten things further.
 - **When a form field stops saving**, the likely cause is a missing annotation: find it with the
   `StrutsParameterAuthorizer` logger described in `struts.xml`.
-- **Program management (`PMmodule/ProgramManager.do`) does not work, before or after the migration.**
-  The action fails to start (no `VacancyTemplateManager` bean since commit 2b69c3b35, 2025-12-19), and
-  its results name Struts 1 Tiles definitions (`page.pmm.admin.list`) that Struts 2 cannot render.
+- **Program management (`PMmodule/ProgramManager.do`) now works**: the program list, add, the edit
+  tabs (general, staff, function users, teams, clients, queue, access, client status, service
+  restrictions), vacancy templates and vacancies, and the read-only program view, all checked in a
+  browser on Tomcat 11. The `page.pmm.*` Tiles names in `struts.xml` now name the JSPs those
+  definitions used, and `PMmodule/Admin/pmmHeader.jspf` / `pmmFooter.jspf` stand in for the Tiles
+  layout. Still broken, each for its own reason and not reached from the program screens:
+  `PMmodule/FacilityManager.do` (its `execute()` never dispatches, so it returns the unmapped
+  `success`), `PMmodule/Admin/DefaultRoleAccess.do` (a query names the column `role_id`), and
+  `PMmodule/Admin/SysAdmin.do` (expects session menu attributes nothing sets). Results whose JSPs
+  are gone stay unmapped: AllVacancies, VacancyClientMatch, AgencyManager, ClientManager,
+  ClientSearch results and ProviderInfo.
 - **Twelve `struts.xml` mappings name classes that no longer exist** (`ArchiveMOHFile2Action`,
   two `org.oscarehr.*` and nine `oscar.*` class names left over from the package rename); requests to
   them fail today and did before the migration.

@@ -58,23 +58,9 @@ public class ProgramClientStatusDAOImpl extends HibernateDaoSupport implements P
             throw new IllegalArgumentException();
         }
 
-        // Session session = getSession();
-        Session session = sessionFactory.getCurrentSession();
-        List teams = new ArrayList();
-        try {
-            Query query = session.createQuery("select pt.id from ProgramClientStatus pt where pt.programId = ?1 and pt.name = ?2");
-            query.setParameter(1, programId.longValue());
-            query.setParameter(2, statusName);
-
-            teams = query.list();
-
-            if (log.isDebugEnabled()) {
-                log.debug("teamNameExists: programId = " + programId + ", statusName = " + statusName + ", result = " + !teams.isEmpty());
-            }
-        } finally {
-            //releaseSession(session);
-            session.close();
-        }
+        // The public sessionFactory field is never set; query through the DAO's own template.
+        List<?> teams = getHibernateTemplate().find(
+                "select pt.id from ProgramClientStatus pt where pt.programId = ?0 and pt.name = ?1", programId, statusName);
         return !teams.isEmpty();
     }
 
@@ -87,11 +73,12 @@ public class ProgramClientStatusDAOImpl extends HibernateDaoSupport implements P
             throw new IllegalArgumentException();
         }
 
-        String sSQL = "from Admission a where a.ProgramId = ?0 and a.TeamId = ?1 and a.AdmissionStatus='current'";
+        // Admission is a JPA entity with camelCase properties; match on the client status, not the team
+        String sSQL = "from Admission a where a.programId = ?0 and a.clientStatusId = ?1 and a.admissionStatus='current'";
         List<Admission> results = (List<Admission>) this.getHibernateTemplate().find(sSQL, new Object[]{programId, statusId});
 
         if (log.isDebugEnabled()) {
-            log.debug("getAdmissionsInTeam: programId= " + programId + ",statusId=" + statusId + ",# results=" + results.size());
+            log.debug("getAllClientsInStatus: programId= " + programId + ",statusId=" + statusId + ",# results=" + results.size());
         }
 
         return results;

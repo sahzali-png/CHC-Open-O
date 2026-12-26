@@ -28,27 +28,44 @@
 --%>
 
 
+<%--
+    Service Restrictions tab of the program edit page (included by ProgramManagerForm.jsp): sets the maximum
+    and default length of new service restrictions in this program, and lists the current and disabled
+    service restrictions, each of which can be disabled or enabled again.
+
+    Request attributes: service_restrictions and disabled_service_restrictions (List of
+    ProgramClientRestriction).
+    Action property: program (the program being edited, for the restriction lengths).
+
+    @since 2005-10-01
+--%>
 <%@ include file="/taglibs.jsp" %>
 <script>
-    function save() {
-        var maxDays = document.programManagerForm.elements['program.maximumServiceRestrictionDays'].value;
-        if (maxDays != undefined && isNaN(maxDays)) {
+    function saveRestrictionSettings() {
+        var maxDays = document.getElementById('maximumServiceRestrictionDays').value.trim();
+        if (maxDays !== '' && !/^[0-9]+$/.test(maxDays)) {
             alert("Maximum length of service restriction '" + maxDays + "' is not a number");
             return false;
         }
-
-        var defDays = document.programManagerForm.elements['program.defaultServiceRestrictionDays'].value;
-        if (isNaN(defDays)) {
-            alert("Default length of service restrcition '" + defDays + "' is not a number");
+        var defDays = document.getElementById('defaultServiceRestrictionDays').value.trim();
+        if (defDays === '' || !/^[0-9]+$/.test(defDays)) {
+            alert("Default length of service restriction '" + defDays + "' is not a number");
             return false;
         }
-
-        document.programManagerForm.method.value = 'save_restriction_settings';
-        document.programManagerForm.submit()
+        pmmSubmit('save_restriction_settings', {
+            'program.maximumServiceRestrictionDays': maxDays,
+            'program.defaultServiceRestrictionDays': defDays
+        });
     }
 
-</script>
+    function disableRestriction(id) {
+        pmmSubmit('disable_restriction', {'restriction.id': id});
+    }
 
+    function enableRestriction(id) {
+        pmmSubmit('enable_restriction', {'restriction.id': id});
+    }
+</script>
 <div class="tabs" id="tabs">
     <table cellpadding="3" cellspacing="0" border="0">
         <tr>
@@ -60,17 +77,19 @@ Please define the following parameters control the behaviour of new service rest
 <table width="100%" border="1" cellspacing="2" cellpadding="3">
     <tr class="b">
         <td width="20%">Maximum length of service restriction (in days):</td>
-        <td><input type="checkbox" name="program.maximumServiceRestrictionDays" size="4" maxlength="4" />&nbsp;(empty or zero
+        <td><input type="text" id="maximumServiceRestrictionDays" size="4" maxlength="4"
+                   value="<c:out value="${program.maximumServiceRestrictionDays}"/>"/>&nbsp;(empty or zero
             means no maximum)
         </td>
     </tr>
     <tr class="b">
         <td width="20%">Default service restriction length (in days):</td>
-        <td><input type="checkbox" name="program.defaultServiceRestrictionDays" size="4" maxlength="4" /></td>
+        <td><input type="text" id="defaultServiceRestrictionDays" size="4" maxlength="4"
+                   value="<c:out value="${program.defaultServiceRestrictionDays}"/>"/></td>
     </tr>
     <tr>
         <td colspan="2">
-            <input type="button" value="Save" onclick="return save()"/>
+            <input type="button" value="Save" onclick="return saveRestrictionSettings()"/>
         </td>
     </tr>
 </table>
@@ -82,20 +101,6 @@ Please define the following parameters control the behaviour of new service rest
         </tr>
     </table>
 </div>
-<script type="text/javascript">
-    function disableRestriction(id) {
-        document.programManagerForm.elements['restriction.id'].value = id;
-        document.programManagerForm.method.value = 'disable_restriction';
-        document.programManagerForm.submit();
-    }
-
-    function enableRestriction(id) {
-        document.programManagerForm.elements['restriction.id'].value = id;
-        document.programManagerForm.method.value = 'enable_restriction';
-        document.programManagerForm.submit();
-    }
-</script>
-<input type="hidden" name="id" id="id"/>
 
 <display:table class="simple" cellspacing="2" cellpadding="3" id="restriction" name="service_restrictions"
                   export="false" pagesize="0" requestURI="/PMmodule/ProgramManager.do">
@@ -108,8 +113,8 @@ Please define the following parameters control the behaviour of new service rest
             String demographicNo = "" + ((ProgramClientRestriction) pageContext.getAttribute("restriction")).getDemographicNo();
         %>
         <caisirole:SecurityAccess accessName="Disable service restriction" accessType="access"
-                                  providerNo='<%=Encode.forHtmlAttribute(String.valueOf(((Provider)request.getSession().getAttribute("provider")).getProviderNo()))%>'
-                                  demoNo="<%=Encode.forHtmlAttribute(String.valueOf(demographicNo))%>" programId='<%=Encode.forHtmlAttribute(request.getParameter("id"))%>'>
+                                  providerNo='<%=((Provider) request.getSession().getAttribute("provider")).getProviderNo()%>'
+                                  demoNo="<%=demographicNo%>" programId='<%=(String) request.getAttribute("id")%>'>
             <a onclick="disableRestriction('<c:out value="${restriction.id}"/>');return false;"
                href="javascript:void(0);"> Disable </a>
         </caisirole:SecurityAccess>
@@ -142,8 +147,8 @@ Please define the following parameters control the behaviour of new service rest
             String demographicNo = "" + ((ProgramClientRestriction) pageContext.getAttribute("restriction")).getDemographicNo();
         %>
         <caisirole:SecurityAccess accessName="Create service restriction" accessType="access"
-                                  providerNo='<%=Encode.forHtmlAttribute(String.valueOf(((Provider)request.getSession().getAttribute("provider")).getProviderNo()))%>'
-                                  demoNo="<%=Encode.forHtmlAttribute(String.valueOf(demographicNo))%>" programId='<%=Encode.forHtmlAttribute(request.getParameter("id"))%>'>
+                                  providerNo='<%=((Provider) request.getSession().getAttribute("provider")).getProviderNo()%>'
+                                  demoNo="<%=demographicNo%>" programId='<%=(String) request.getAttribute("id")%>'>
             <a onclick="enableRestriction('<c:out value="${restriction.id}"/>');return false;"
                href="javascript:void(0);"> Enable </a>
         </caisirole:SecurityAccess>

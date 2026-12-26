@@ -79,7 +79,7 @@
 
         }
         criterias = VacancyTemplateManager.getCriteriasByVacancyId(Integer.valueOf(vacancyId));
-        vacancyStatus = vacancy.getStatus();
+        vacancyStatus = vacancy == null || vacancy.getStatus() == null ? "" : vacancy.getStatus();
     } else {
         vacancyId = "";
         vacancy = new Vacancy();
@@ -126,7 +126,6 @@
         </tr>
     </table>
 </div>
-<input type="hidden" name="id" id="id" value="<%=Encode.forHtmlAttribute(String.valueOf(request.getAttribute("id")))%>"/>
 <input type="hidden" name="programId" id="programId" value="<%=Encode.forHtmlAttribute(String.valueOf(request.getAttribute("id")))%>"/>
 <input type="hidden" name="vacancyId" id="vacancyId" value="<%=Encode.forHtmlAttribute(String.valueOf(vacancyId))%>"/>
 <table width="100%" border="1" cellspacing="2" cellpadding="3">
@@ -156,6 +155,8 @@
         <td><input type="text" name="vacancyName" value="<%=Encode.forHtmlAttribute(String.valueOf(vacancyName))%>"
                    size="40" <%=(dontSave == true) ? "disabled" : "" %>/></td>
     </tr>
+</table>
+<fieldset>
     <legend>Additional Criteria For this Vacancy/Service Opening</legend>
 
         <%
@@ -189,7 +190,7 @@
                 </option>
                 <option value="Filled" <%=(vacancyStatus.equalsIgnoreCase("Filled")) ? "selected" : "" %>>Filled
                 </option>
-            </td>
+            </select></td>
         </tr>
         <tr class="b">
             <td class="beright">Date Closed:</td>

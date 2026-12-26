@@ -39,7 +39,6 @@
 
 
 <div class="tabs" id="tabs">
-    <input type="hidden" name="id" id="id" value="<%=Encode.forHtmlAttribute(String.valueOf(currentProgramId))%>"/>
     <input type="hidden" name="programId" id="programId" value="<%=Encode.forHtmlAttribute(String.valueOf(request.getAttribute("id")))%>"/>
     <table cellpadding="3" cellspacing="0" border="0">
         <tr>
@@ -74,6 +73,3 @@
         <td></td>
     </tr>
 </table>
-
-
-</form>

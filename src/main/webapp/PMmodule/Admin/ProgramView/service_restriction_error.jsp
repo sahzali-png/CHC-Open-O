@@ -23,6 +23,7 @@
 
 --%>
 <%@ include file="/taglibs.jsp" %>
+<%@ include file="/PMmodule/Admin/pmmHeader.jspf" %>
 <%@ taglib uri="/WEB-INF/caisi-tag.tld" prefix="caisi" %>
 <%@page import="ca.openosp.openo.PMmodule.web.formbean.*" %>
 <%@page import="ca.openosp.openo.PMmodule.web.utils.UserRoleUtils" %>
@@ -101,3 +102,4 @@
 
     </table>
 </form>
+<%@ include file="/PMmodule/Admin/pmmFooter.jspf" %>

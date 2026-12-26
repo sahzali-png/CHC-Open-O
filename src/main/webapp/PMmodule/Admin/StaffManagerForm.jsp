@@ -23,6 +23,7 @@
 
 --%>
 <%@ include file="/taglibs.jsp" %>
+<%@ include file="/PMmodule/Admin/pmmHeader.jspf" %>
 <%@ page import="ca.openosp.openo.PMmodule.web.formbean.*" %>
 <%@ page import="ca.openosp.openo.PMmodule.web.formbean.StaffManagerViewFormBean" %>
 <%@ page import="org.owasp.encoder.Encode" %>
@@ -114,3 +115,4 @@
         </c:otherwise>
     </c:choose>
 </form>
+<%@ include file="/PMmodule/Admin/pmmFooter.jspf" %>

@@ -22,17 +22,34 @@
     Toronto, Ontario, Canada
 
 --%>
+<%--
+    Access tab of the program edit page (included by ProgramManagerForm.jsp): lists the access types granted
+    in this program and the roles they are granted to, and adds or deletes an access entry.
 
+    Request attributes: accesses (List of ProgramAccess), accessTypes (List of AccessType), roles (List of
+    Secrole).
 
+    @since 2005-10-01
+--%>
 <%@ include file="/taglibs.jsp" %>
 <script>
     function deleteAccess(id) {
         if (!confirm("Are you sure you want to delete the access entry?")) {
             return;
         }
-        document.programManagerForm.elements['access.id'].value = id;
-        document.programManagerForm.method.value = 'delete_access';
-        document.programManagerForm.submit();
+        pmmSubmit('delete_access', {'access.id': id});
+    }
+
+    function add_access() {
+        var accessType = document.getElementById('newAccessTypeId');
+        if (accessType.value === '') {
+            alert('You must choose an access type');
+            return false;
+        }
+        pmmSubmit('save_access', {
+            'access.accessTypeId': accessType.value,
+            'access.allRoles': document.getElementById('newAccessAllRoles').checked ? 'true' : 'false'
+        });
     }
 </script>
 <div class="tabs">
@@ -69,19 +86,16 @@
 <table width="100%" border="1" cellspacing="2" cellpadding="3">
     <tr class="b">
         <td width="20%">Name :</td>
-        <td><select name="access.accessTypeId" id="access.accessTypeId">
+        <td><select id="newAccessTypeId">
             <c:forEach var="accessType" items="${accessTypes}">
-                <option value="${accessType.id}">
-                        ${accessType.name}
-                </option>
+                <option value="<c:out value="${accessType.id}"/>"><c:out value="${accessType.name}"/></option>
             </c:forEach>
-        </select> <input type="hidden" name="id" id="id"/>
-            <input type="hidden" name="programId" id="programId"/>
+        </select>
         </td>
     </tr>
     <tr class="b">
         <td width="20%">All Roles:</td>
-        <td><input type="checkbox" name="access.allRoles"/></td>
+        <td><input type="checkbox" id="newAccessAllRoles"/></td>
     </tr>
     <tr class="b">
         <td width="20%">Roles:</td>
@@ -92,8 +106,7 @@
         </c:forEach></td>
     </tr>
     <tr>
-        <td colspan="2"><input type="button" value="Save"
-                               onclick="this.form.method.value='save_access';this.form.submit()"/>
+        <td colspan="2"><input type="button" value="Save" onclick="add_access()"/>
             <button type="button" onclick="window.history.back();">Cancel</button></td>
     </tr>
 </table>

@@ -23,6 +23,7 @@
 
 --%>
 <%@ include file="/taglibs.jsp" %>
+<%@ include file="/PMmodule/Admin/pmmHeader.jspf" %>
 
 <div class="tabs" id="tabs">
     <table cellpadding="3" cellspacing="0" border="0">
@@ -68,3 +69,4 @@
         </tr>
     </table>
 </form>
+<%@ include file="/PMmodule/Admin/pmmFooter.jspf" %>

@@ -22,9 +22,15 @@
     Toronto, Ontario, Canada
 
 --%>
+<%--
+    Staff tab of the program edit page (included by ProgramManagerForm.jsp): lists the providers assigned to
+    the program with their teams and roles, assigns or removes a team or role, and adds or deletes a provider.
 
+    Request attributes: providers (List of ProgramProvider), teams (List of ProgramTeam), roles (List of
+    Secrole), activeProviders (List of Provider).
 
-<%@ page import="org.owasp.encoder.Encode" %>
+    @since 2005-10-01
+--%>
 <%@ include file="/taglibs.jsp" %>
 <style>
     .b th {
@@ -32,73 +38,45 @@
     }
 </style>
 <script>
-    function search_provider(name) {
-        var url = '<%=request.getContextPath() %>/PMmodule/ProviderSearch.do';
-        url += '?q=' + name;
-        url += '&formName=programManagerForm';
-        url += '&formElementId=providers.providerNo';
-        url += '&formElementName=providerName';
-
-        var name = document.programManagerForm.elements['providerName'].value;
-
-        window.open(url, 'provider_search', 'width=500, height=400, scrollbars=yes');
-    }
-
     function deleteProvider(id) {
         if (!confirm("Are you sure you want to delete the staff entry?")) {
             return;
         }
-        document.programManagerForm.elements['providers.id'].value = id;
-        document.programManagerForm.method.value = 'delete_provider';
-        document.programManagerForm.submit();
-    }
-
-    function editProvider(id) {
-        document.programManagerForm.elements['providers.id'].value = id;
-        document.programManagerForm.method.value = 'edit_provider';
-        document.programManagerForm.submit();
+        pmmSubmit('delete_provider', {'provider.id': id});
     }
 
     function assignTeam(id, selectBox) {
         var team_id = selectBox.options[selectBox.selectedIndex].value;
-        if (team_id == '') {
+        if (team_id === '') {
             return;
         }
-        document.programManagerForm.elements['teamId'].value = team_id;
-        document.programManagerForm.elements['providers.id'].value = id;
-        document.programManagerForm.method.value = 'assign_team';
-        document.programManagerForm.submit();
+        pmmSubmit('assign_team', {'teamId': team_id, 'provider.id': id});
     }
 
     function removeTeam(id, team_id) {
         if (!confirm("Are you sure you want to delete the team entry?")) {
             return;
         }
-        document.programManagerForm.elements['teamId'].value = team_id;
-        document.programManagerForm.elements['providers.id'].value = id;
-        document.programManagerForm.method.value = 'remove_team';
-        document.programManagerForm.submit();
+        pmmSubmit('remove_team', {'teamId': team_id, 'provider.id': id});
     }
 
     function assignRole(id, selectBox) {
         var role_id = selectBox.options[selectBox.selectedIndex].value;
-        document.programManagerForm.elements['providers.roleId'].value = role_id;
-        document.programManagerForm.elements['providers.id'].value = id;
-        document.programManagerForm.method.value = 'assign_role';
-        document.programManagerForm.submit();
+        pmmSubmit('assign_role', {'provider.roleId': role_id, 'provider.id': id});
     }
 
-    function add_provider(form) {
-        if (form.elements['providers.providerNo'].value == 0) {
-            alert('You must choose a providers');
+    function add_provider() {
+        var providerNo = document.getElementById('newStaffProviderNo').value;
+        if (providerNo === '') {
+            alert('You must choose a provider');
             return false;
         }
-        form.method.value = 'save_provider';
-        form.elements['providers.id'].value = 0;
-        form.submit();
+        pmmSubmit('save_provider', {
+            'provider.providerNo': providerNo,
+            'provider.roleId': document.getElementById('newStaffRoleId').value
+        });
     }
 </script>
-<input type="hidden" name="teamId" value="0"/>
 <div class="tabs">
     <table cellpadding="3" cellspacing="0" border="0">
         <tr>
@@ -127,7 +105,7 @@
                 </tr>
             </c:forEach>
         </table>
-        <select name="x" onchange="assignTeam('<c:out value="${provider.id}"/>',this)">
+        <select onchange="assignTeam('<c:out value="${provider.id}"/>',this)">
             <option value="" SELECTED></option>
             <c:forEach var="team" items="${teams}">
                 <option value="<c:out value="${team.id}"/>"><c:out value="${team.name}"/></option>
@@ -135,7 +113,7 @@
         </select>
     </display:column>
     <display:column sortable="false" title="Role">
-        <select name="x" onchange="assignRole('<c:out value="${provider.id}"/>',this);">
+        <select onchange="assignRole('<c:out value="${provider.id}"/>',this);">
             <option value="0">&nbsp;</option>
             <c:forEach var="role" items="${roles}">
                 <c:choose>
@@ -155,33 +133,27 @@
     <tr class="b">
         <td width="20%">Provider:</td>
         <td>
-            <input type="hidden" name="id" id="id"/>
-            <input type="hidden" name="providerNo" id="providerNo"/>
-            <%
-                String providerName = (String) request.getAttribute("providerName");
-                if (providerName == null) {
-                    providerName = "";
-                }
-            %>
-            <input type="text" name="providerName" size="30" value="<%=Encode.forHtmlAttribute(String.valueOf(providerName))%>"/>
-            <input type="button" value="Search" onclick="search_provider(this.form.providerName.value);"/>
+            <select id="newStaffProviderNo">
+                <option value="">&nbsp;</option>
+                <c:forEach var="activeProvider" items="${activeProviders}">
+                    <option value="<c:out value="${activeProvider.providerNo}"/>"><c:out value="${activeProvider.formattedName}"/></option>
+                </c:forEach>
+            </select>
         </td>
     </tr>
     <tr class="b">
         <td width="20%">Role:</td>
         <td>
-            <select name="provider.roleId" id="provider.roleId">
+            <select id="newStaffRoleId">
                 <c:forEach var="role" items="${roles}">
-                    <option value="${role.id}">
-                            ${role.name}
-                    </option>
+                    <option value="<c:out value="${role.id}"/>"><c:out value="${role.name}"/></option>
                 </c:forEach>
             </select>
         </td>
     </tr>
     <tr>
         <td colspan="2">
-            <input type="button" value="Save" onclick="add_provider(this.form)"/>
+            <input type="button" value="Save" onclick="add_provider()"/>
             <button type="button" onclick="window.history.back();">Cancel</button>
         </td>
     </tr>

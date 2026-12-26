@@ -23,6 +23,7 @@
 
 --%>
 <%@ include file="/taglibs.jsp" %>
+<%@ include file="/PMmodule/Admin/pmmHeader.jspf" %>
 
 <script>
     function ConfirmDelete(name) {
@@ -82,3 +83,4 @@
             href="<%=request.getContextPath() %>/PMmodule/FacilityManager.do?method=add">
         Add new facility </a></p>
 </div>
+<%@ include file="/PMmodule/Admin/pmmFooter.jspf" %>

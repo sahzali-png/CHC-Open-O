@@ -23,12 +23,14 @@
 
 --%>
 <%@ include file="/taglibs.jsp" %>
+<%@ include file="/PMmodule/Admin/pmmHeader.jspf" %>
 <%@ page import="ca.openosp.openo.PMmodule.web.formbean.*" %>
 <%@page import="ca.openosp.openo.PMmodule.model.Program" %>
 <%@ page import="ca.openosp.openo.PMmodule.web.formbean.ProgramManagerViewFormBean" %>
 <%@ page import="org.owasp.encoder.Encode" %>
 <%@ taglib uri="/WEB-INF/security.tld" prefix="security" %>
-<form action="${pageContext.request.contextPath}/PMmodule/ProgramManagerView.do" method="post">
+<%-- the tab scripts reach this form as document.programManagerViewForm --%>
+<form name="programManagerViewForm" id="programManagerViewForm" action="${pageContext.request.contextPath}/PMmodule/ProgramManagerView.do" method="post">
 
     <input type="hidden" name="tab" id="tab"/>
     <input type="hidden" name="subtab" id="subtab"/>
@@ -45,7 +47,7 @@
         }
 
         function clickTab2(tabName, subtabName) {
-            document.programManagerViewForm.tab.value = name;
+            document.programManagerViewForm.tab.value = tabName;
             document.programManagerViewForm.subtab.value = subtabName;
             document.programManagerViewForm.submit();
         }
@@ -198,3 +200,4 @@
             page='<%=Encode.forHtmlAttribute(String.valueOf("/PMmodule/Admin/ProgramView/" + selectedTab.toLowerCase().replaceAll(" ","_") + ".jsp"))%>'/>
     <%}%>
 </form>
+<%@ include file="/PMmodule/Admin/pmmFooter.jspf" %>

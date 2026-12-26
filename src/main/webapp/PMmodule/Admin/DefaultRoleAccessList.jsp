@@ -23,6 +23,7 @@
 
 --%>
 <%@ include file="/taglibs.jsp" %>
+<%@ include file="/PMmodule/Admin/pmmHeader.jspf" %>
 <style>
     .sortable {
         background-color: #555;
@@ -79,3 +80,4 @@
         onclick="location.href='<%=request.getContextPath() %>/PMmodule/Admin/DefaultRoleAccess.do?method=edit'">New
     Access
 </button>
+<%@ include file="/PMmodule/Admin/pmmFooter.jspf" %>

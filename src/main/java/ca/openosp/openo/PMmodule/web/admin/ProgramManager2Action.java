@@ -138,7 +138,6 @@ public class ProgramManager2Action extends ActionSupport {
     private ProgramManager programManager = SpringUtils.getBean(ProgramManager.class);
     private ProviderManager providerManager = SpringUtils.getBean(ProviderManager.class);
     private ProgramQueueManager programQueueManager = SpringUtils.getBean(ProgramQueueManager.class);
-    private VacancyTemplateManager vacancyTemplateManager = SpringUtils.getBean(VacancyTemplateManager.class);
     //private RoleManager roleManager;
     private RolesManager roleManager = SpringUtils.getBean(RolesManager.class);
     private FunctionalCentreDao functionalCentreDao = SpringUtils.getBean(FunctionalCentreDao.class);
@@ -172,6 +171,7 @@ public class ProgramManager2Action extends ActionSupport {
     private ProgramClientStatus client_status;
     private ProgramClientRestriction restriction;
 
+    @StrutsParameter(depth = 1)
     public ProgramClientRestriction getRestriction() {
         return restriction;
     }
@@ -198,6 +198,7 @@ public class ProgramManager2Action extends ActionSupport {
         this.team = team;
     }
 
+    @StrutsParameter(depth = 1)
     public ProgramQueue getQueue() {
         return queue;
     }
@@ -370,29 +371,39 @@ public class ProgramManager2Action extends ActionSupport {
         return list();
     }
 
+    /**
+     * Lists programs, either all programs visible to the user or those matching the search fields.
+     * <p>
+     * A request with no search fields (for example a bare {@code ProgramManager.do}) lists every program
+     * for an admin and the user's program domain otherwise. Blank type or facility fields mean "any".
+     *
+     * @return String "list" to forward to the program list view
+     */
     public String list() {
-        String searchStatus = this.getSearchStatus();
-        String searchType = this.getSearchType();
-        String searchFacilityId = this.getSearchFacilityId();
+        String searchStatus = StringUtils.trimToEmpty(this.getSearchStatus());
+        String searchType = StringUtils.defaultIfBlank(this.getSearchType(), "Any");
+        String searchFacilityId = StringUtils.defaultIfBlank(this.getSearchFacilityId(), "0");
 
         String providerNo = (String) request.getSession().getAttribute("user");
         String userrole = (String) request.getSession().getAttribute("userrole");
 
         List<Program> list = null;
-        if ("".equals(searchStatus)) {
-            // what is 'any' used for? Temporarily commented them out.
-            // when click 'program list' on PMM, it will not display community programs, only display bed and service programs.
-            // searchStatus = "Any";
-            // searchType = "Any";
-            // searchFacilityId = "0";
-
-            if (userrole.indexOf("admin") != -1) {
+        if (searchStatus.isEmpty()) {
+            // A bare request lists bed and service programs, not community programs.
+            if (userrole != null && userrole.contains("admin")) {
                 list = programManager.getAllPrograms();
             } else {
                 list = programManager.getProgramDomain(providerNo);
             }
         } else {
-            list = programManager.getAllPrograms(searchStatus, searchType, Integer.parseInt(searchFacilityId));
+            int facilityId = 0;
+            try {
+                facilityId = Integer.parseInt(searchFacilityId);
+            } catch (NumberFormatException e) {
+                // A non-numeric facility id is treated as "any facility".
+                searchFacilityId = "0";
+            }
+            list = programManager.getAllPrograms(searchStatus, searchType, facilityId);
         }
         request.setAttribute("programs", list);
         request.setAttribute("facilities", facilityDao.findAll(true));
@@ -408,6 +419,9 @@ public class ProgramManager2Action extends ActionSupport {
 
     public String edit() {
         String id = request.getParameter("id");
+        if (StringUtils.isBlank(id) && this.getProgram() != null && this.getProgram().getId() != null) {
+            id = String.valueOf(this.getProgram().getId());
+        }
 
         request.setAttribute("view.tab", request.getParameter("view.tab"));
         if (request.getParameter("newVacancy") != null && "true".equals(request.getParameter("newVacancy")))
@@ -796,8 +810,16 @@ public class ProgramManager2Action extends ActionSupport {
     public String save_restriction_settings() {
         Program program = this.getProgram();
         Program realProgram = programManager.getProgram(program.getId());
+        if (realProgram == null) {
+            addActionError(getText("program.missing"));
+            return list();
+        }
+        // The form only carries the restriction lengths; take the rest from the stored program.
+        program.setName(realProgram.getName());
 
-        if (program.getMaxAllowed() < program.getNumOfMembers()) {
+        Integer maxAllowed = realProgram.getMaxAllowed();
+        Integer numOfMembers = realProgram.getNumOfMembers();
+        if (maxAllowed != null && numOfMembers != null && maxAllowed < numOfMembers) {
             addActionMessage(getText("program.max_too_small", TextArgs.of(program.getName())));
             setEditAttributes(request, String.valueOf(program.getId()));
 
@@ -805,7 +827,7 @@ public class ProgramManager2Action extends ActionSupport {
         }
 
         Integer maxRestrictionDays = program.getMaximumServiceRestrictionDays();
-        int defaultRestrictionDays = program.getDefaultServiceRestrictionDays();
+        int defaultRestrictionDays = program.getDefaultServiceRestrictionDays() == null ? 0 : program.getDefaultServiceRestrictionDays();
         if (maxRestrictionDays != null && maxRestrictionDays != 0 && defaultRestrictionDays > maxRestrictionDays) {
             addActionMessage(getText("program.default_restriction_exceeds_maximum", new String[]{defaultRestrictionDays + "", "" + maxRestrictionDays}));
             setEditAttributes(request, String.valueOf(program.getId()));
@@ -872,10 +894,24 @@ public class ProgramManager2Action extends ActionSupport {
         if (request.getParameter("program.enableEncounterTransportationTime") == null)
             program.setEnableEncounterTransportationTime(false);
 
+        // The form only carries the General tab's fields, so update the stored program with them rather
+        // than saving the bound object, which would blank every other column (queue size, service
+        // restriction lengths, shelter, capacity and so on).
+        if (program.getId() != null) {
+            Program storedProgram = programManager.getProgram(program.getId());
+            if (storedProgram == null) {
+                addActionError(getText("program.missing"));
+                return list();
+            }
+            copyGeneralFields(program, storedProgram);
+            program = storedProgram;
+            this.setProgram(program);
+        }
+
         request.setAttribute("oldProgram", program);
 
         // if a program has a client in it, you cannot make it inactive
-        if (request.getParameter("program.programStatus").equals("inactive")) {
+        if ("inactive".equals(request.getParameter("program.programStatus"))) {
             if (!("External".equals(request.getParameter("program.type")))) {
                 // Admission ad = admissionManager.getAdmission(Long.valueOf(request.getParameter("id")));
                 List admissions = admissionManager.getCurrentAdmissionsByProgramId(String.valueOf(program.getId()));
@@ -893,7 +929,8 @@ public class ProgramManager2Action extends ActionSupport {
             }
         }
 
-        if (program.isHoldingTank()) {
+        // only bed programs may be holding tanks, as in the Struts 1 action
+        if (program.isHoldingTank() && !"bed".equalsIgnoreCase(program.getType())) {
             addActionMessage(getText("program.invalid_holding_tank"));
             setEditAttributes(request, String.valueOf(program.getId()));
             return "edit";
@@ -909,6 +946,48 @@ public class ProgramManager2Action extends ActionSupport {
         setEditAttributes(request, String.valueOf(program.getId()));
 
         return edit();
+    }
+
+    /**
+     * Copies the fields that the General tab of the program edit form can change.
+     *
+     * @param from Program the program bound from the submitted form
+     * @param to   Program the stored program to update
+     */
+    private void copyGeneralFields(Program from, Program to) {
+        to.setName(from.getName());
+        to.setFacilityId(from.getFacilityId());
+        to.setDescription(from.getDescription());
+        to.setFunctionalCentreId(from.getFunctionalCentreId());
+        to.setHic(from.isHic());
+        to.setAddress(from.getAddress());
+        to.setPhone(from.getPhone());
+        to.setFax(from.getFax());
+        to.setUrl(from.getUrl());
+        to.setEmail(from.getEmail());
+        to.setEmergencyNumber(from.getEmergencyNumber());
+        to.setType(from.getType());
+        to.setProgramStatus(from.getProgramStatus());
+        to.setLocation(from.getLocation());
+        to.setMaxAllowed(from.getMaxAllowed());
+        to.setHoldingTank(from.isHoldingTank());
+        to.setAllowBatchAdmission(from.isAllowBatchAdmission());
+        to.setAllowBatchDischarge(from.isAllowBatchDischarge());
+        to.setManOrWoman(from.getManOrWoman());
+        to.setTransgender(from.isTransgender());
+        to.setFirstNation(from.isFirstNation());
+        to.setAlcohol(from.isAlcohol());
+        to.setAbstinenceSupport(from.getAbstinenceSupport());
+        to.setPhysicalHealth(from.isPhysicalHealth());
+        to.setMentalHealth(from.isMentalHealth());
+        to.setHousing(from.isHousing());
+        to.setExclusiveView(from.getExclusiveView());
+        to.setAgeMin(from.getAgeMin());
+        to.setAgeMax(from.getAgeMax());
+        to.setEnableEncounterTime(from.getEnableEncounterTime());
+        to.setEnableEncounterTransportationTime(from.getEnableEncounterTransportationTime());
+        to.setEmailNotificationAddressesCsv(from.getEmailNotificationAddressesCsv());
+        to.setEnableOCAN(from.isEnableOCAN());
     }
 
     private void saveProgram(HttpServletRequest request, Program program) {
@@ -1272,7 +1351,7 @@ public class ProgramManager2Action extends ActionSupport {
 
         Long pid = programManager.getFunctionalUserByUserType(program.getId().longValue(), function.getUserTypeId());
 
-        if (pid != null && function.getId().longValue() != pid.longValue()) {
+        if (pid != null && (function.getId() == null || function.getId().longValue() != pid.longValue())) {
             addActionMessage(getText("program_function.duplicate", TextArgs.of(program.getName())));
             this.setFunction(new ProgramFunctionalUser());
             setEditAttributes(request, String.valueOf(program.getId()));
@@ -1368,6 +1447,9 @@ public class ProgramManager2Action extends ActionSupport {
             }
 
             request.setAttribute("programFirstSignature", programManager.getProgramFirstSignature(Integer.valueOf(programId)));
+
+            // Choices for adding a staff member or a functional user (the old provider search popup is gone).
+            request.setAttribute("activeProviders", providerManager.getActiveProviders());
         }
 
         request.setAttribute("roles", roleManager.getRoles());
@@ -1687,20 +1769,6 @@ public class ProgramManager2Action extends ActionSupport {
 
     public void setRolesManager(RolesManager mgr) {
         this.roleManager = mgr;
-    }
-
-    /**
-     * @return the VacancyTemplateManager
-     */
-    public VacancyTemplateManager getVacancyTemplateManager() {
-        return this.vacancyTemplateManager;
-    }
-
-    /**
-     * @param VacancyTemplateManager the VacancyTemplateManager to set
-     */
-    public void setVacancyTemplateManager(VacancyTemplateManager VacancyTemplateManager) {
-        this.vacancyTemplateManager = VacancyTemplateManager;
     }
 
     protected Integer getParameterAsInteger(HttpServletRequest request, String name, Integer defaultVal) {

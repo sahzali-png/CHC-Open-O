@@ -23,6 +23,7 @@
 
 --%>
 <%@ include file="/taglibs.jsp" %>
+<%@ include file="/PMmodule/Admin/pmmHeader.jspf" %>
 <%@ include file="/common/messages.jsp" %>
 <script type="text/javascript" src="<%=request.getContextPath()%>/js/validation.js"></script>
 <script type="text/javascript">
@@ -285,3 +286,4 @@
             href="<%=request.getContextPath() %>/PMmodule/FacilityManager.do?method=list">Return
         to facilities list</a></p>
 </div>
+<%@ include file="/PMmodule/Admin/pmmFooter.jspf" %>

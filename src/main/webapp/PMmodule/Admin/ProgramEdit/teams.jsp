@@ -22,34 +22,30 @@
     Toronto, Ontario, Canada
 
 --%>
+<%--
+    Teams tab of the program edit page (included by ProgramManagerForm.jsp): lists the program's teams with
+    their staff and clients, and adds or deletes a team.
 
+    Request attributes: teams (List of ProgramTeam with providers and admissions filled in).
 
+    @since 2005-10-01
+--%>
 <%@ include file="/taglibs.jsp" %>
 <script>
     function deleteTeam(id) {
         if (!confirm("Are you sure you want to delete the team entry?")) {
             return;
         }
-        document.programManagerForm.elements['team.id'].value = id;
-        document.programManagerForm.method.value = 'delete_team';
-        document.programManagerForm.submit();
+        pmmSubmit('delete_team', {'team.id': id});
     }
 
-    function editTeam(id) {
-        document.programManagerForm.elements['team.id'].value = id;
-        document.programManagerForm.method.value = 'edit_team';
-        document.programManagerForm.submit();
-    }
-
-    function add_team(form) {
-        if (form.elements['team.name'].value == '') {
+    function add_team() {
+        var name = document.getElementById('newTeamName').value.trim();
+        if (name === '') {
             alert('You must choose a team name');
             return false;
         }
-
-        form.elements['team.id'].value = '0';
-        form.method.value = 'save_team';
-        form.submit();
+        pmmSubmit('save_team', {'team.name': name});
     }
 </script>
 <div class="tabs">
@@ -85,13 +81,13 @@
 </display:table>
 <br/>
 <table width="100%" border="1" cellspacing="2" cellpadding="3">
-    <input type="hidden" name="id" id="id"/>
     <tr class="b">
         <td width="20%">Name:</td>
-        <td><input type="checkbox" name="team.name" size="50" maxlength="255" /></td>
+        <td><input type="text" id="newTeamName" size="50" maxlength="255"/></td>
     </tr>
     <tr>
-        <td colspan="2"><input type="button" value="Save" onclick="add_team(this.form)"/> <button type="button" onclick="window.history.back();">Cancel</button>
+        <td colspan="2"><input type="button" value="Save" onclick="add_team()"/>
+            <button type="button" onclick="window.history.back();">Cancel</button>
         </td>
     </tr>
 </table>

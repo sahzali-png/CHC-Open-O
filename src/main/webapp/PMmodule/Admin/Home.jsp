@@ -28,6 +28,7 @@
     String _appPath = request.getContextPath();
 %>
 <%@ include file="/taglibs.jsp" %>
+<%@ include file="/PMmodule/Admin/pmmHeader.jspf" %>
 <%@page import="ca.openosp.openo.commons.KeyConstants" %>
 <%@ page import="org.owasp.encoder.Encode" %>
 
@@ -231,3 +232,4 @@
         </td>
     </tr>
 </table>
+<%@ include file="/PMmodule/Admin/pmmFooter.jspf" %>

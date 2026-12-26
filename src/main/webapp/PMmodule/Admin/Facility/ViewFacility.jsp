@@ -25,6 +25,7 @@
 <%@page import="ca.openosp.openo.utility.LoggedInInfo" %>
 <%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <%@ include file="/taglibs.jsp" %>
+<%@ include file="/PMmodule/Admin/pmmHeader.jspf" %>
 
 <%@ include file="/common/messages.jsp" %>
 <%@ page import="ca.openosp.openo.commn.model.Facility" %>
@@ -175,3 +176,4 @@
     <br>
     Automatic discharges in the past 24 hours appear red.
 </form>
+<%@ include file="/PMmodule/Admin/pmmFooter.jspf" %>

@@ -22,50 +22,36 @@
     Toronto, Ontario, Canada
 
 --%>
+<%--
+    Function User tab of the program edit page (included by ProgramManagerForm.jsp): lists the providers who
+    fill a functional role in this program, and adds or deletes one.
 
+    Request attributes: functional_users (List of ProgramFunctionalUser), functionalUserTypes (List of
+    FunctionalUserType), activeProviders (List of Provider).
 
-<%@ page import="org.owasp.encoder.Encode" %>
+    @since 2005-10-01
+--%>
 <%@ include file="/taglibs.jsp" %>
 <script>
-    function search_provider(name) {
-        var url = '<%=request.getContextPath() %>/PMmodule/ProviderSearch.do';
-        url += '?q=' + name;
-        url += '&formName=programManagerForm';
-        url += '&formElementId=function.providerNo';
-        url += '&formElementName=providerName';
-
-        var name = document.programManagerForm.elements['providerName'].value;
-
-        window.open(url, 'provider_search', 'width=500, height=400, scrollbars=yes');
-    }
-
     function deleteFunctionalUser(id) {
         if (!confirm("Are you sure you want to delete the functional user entry?")) {
             return;
         }
-        document.programManagerForm.elements['function.id'].value = id;
-        document.programManagerForm.method.value = 'delete_function';
-        document.programManagerForm.submit();
+        pmmSubmit('delete_function', {'function.id': id});
     }
 
-    function editFunctionalUser(id) {
-        document.programManagerForm.elements['function.id'].value = id;
-        document.programManagerForm.method.value = 'edit_function';
-        document.programManagerForm.submit();
-    }
-
-    function add_functional_user(form) {
-        alert('temporarily disabled');
-        return false;
-        /*
-            if(form.elements['function.providerNo'].value == '' || form.elements['function.providerNo'].value == 0) {
-                alert('You must choose a providers');
-                return false;
-            }
-            form.elements['function.id'].value='0';
-            form.method.value='save_function';
-            form.submit();
-        */
+    function add_functional_user() {
+        var providerNo = document.getElementById('newFunctionProviderNo').value;
+        var userTypeId = document.getElementById('newFunctionUserTypeId').value;
+        if (providerNo === '') {
+            alert('You must choose a provider');
+            return false;
+        }
+        if (userTypeId === '') {
+            alert('You must choose a functional user type');
+            return false;
+        }
+        pmmSubmit('save_function', {'function.providerNo': providerNo, 'function.userTypeId': userTypeId});
     }
 </script>
 <div class="tabs">
@@ -93,33 +79,27 @@
     <tr class="b">
         <td width="20%">Provider :</td>
         <td>
-            <input type="hidden" name="id" id="id"/>
-            <input type="hidden" name="providerNo" id="providerNo"/>
-            <%
-                String providerName = (String) request.getAttribute("providerName");
-                if (providerName == null) {
-                    providerName = "";
-                }
-            %>
-            <input type="text" name="providerName" size="30" value="<%=Encode.forHtmlAttribute(String.valueOf(providerName))%>"/>
-            <input type="button" value="Search" onclick="search_provider(this.form.providerName.value);"/>
+            <select id="newFunctionProviderNo">
+                <option value="">&nbsp;</option>
+                <c:forEach var="activeProvider" items="${activeProviders}">
+                    <option value="<c:out value="${activeProvider.providerNo}"/>"><c:out value="${activeProvider.formattedName}"/></option>
+                </c:forEach>
+            </select>
         </td>
     </tr>
     <tr class="b">
         <td width="20%">Functional User Type:</td>
         <td>
-            <select name="function.userTypeId" id="function.userTypeId">
+            <select id="newFunctionUserTypeId">
                 <c:forEach var="functionalUserType" items="${functionalUserTypes}">
-                    <option value="${functionalUserType.id}">
-                            ${functionalUserType.name}
-                    </option>
+                    <option value="<c:out value="${functionalUserType.id}"/>"><c:out value="${functionalUserType.name}"/></option>
                 </c:forEach>
             </select>
         </td>
     </tr>
     <tr>
         <td colspan="2">
-            <input type="button" value="Save" onclick="add_functional_user(this.form)"/>
+            <input type="button" value="Save" onclick="add_functional_user()"/>
             <button type="button" onclick="window.history.back();">Cancel</button>
         </td>
     </tr>
