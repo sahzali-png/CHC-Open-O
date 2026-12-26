@@ -15,8 +15,11 @@
   See the License for the specific language governing permissions and
   limitations under the License.
 -->
-<!-- The contents of this file will be loaded for each www application -->
+<!-- Per-application Tomcat context. It must live in the WAR's META-INF (src/main/webapp/META-INF);
+     under src/main/resources it lands in WEB-INF/classes and Tomcat ignores it.
+     SameSite=Lax: blocks the session cookie on cross-site POSTs, iframes and fetches,
+     but keeps it on top-level links from email or other sites. -->
 <Context>
     <Resources cacheMaxSize="102400" />
-    <CookieProcessor sameSiteCookies="strict" />
+    <CookieProcessor sameSiteCookies="lax" />
 </Context>

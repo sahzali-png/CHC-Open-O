@@ -76,6 +76,7 @@ findings open. The current, supported lines are used instead.
 | File uploads → `commons-fileupload2-jakarta-servlet6` (5 servlets/actions) | commons-fileupload 1.x is `javax`-only. |
 | Struts actions: `com.opensymphony.xwork2.*` → `org.apache.struts2.*`; `*Aware` interfaces → `withServletRequest/withSession` | Struts 7 package moves. |
 | ESAPI `ClickjackFilter` → `ca.openosp.openo.app.ClickjackFilter` (new) | ESAPI has no Jakarta build. Same behaviour: sets `X-Frame-Options`. |
+| `context.xml` moved from `src/main/resources/META-INF` to `src/main/webapp/META-INF`, `sameSiteCookies` `strict` → `lax` | **Existing bug:** under `src/main/resources` the file was packaged into `WEB-INF/classes`, where Tomcat never reads it, so the session cookie never had a SameSite attribute (and the resource cache size was never applied). Lax rather than strict so links from email or other systems keep the user signed in. SAML sign-in still works: the IdP's cross-site POST arrives without the old session, and `SSOLogin2Action` starts a new one anyway. Checked in a browser: the cookie is now `SameSite=Lax`; a cross-site form POST arrives without the session cookie; a cross-site link keeps it. |
 | `jspc-maven-plugin` 3.0.0 → 5.0.0 with Jasper 11.0.30 | The old plugin compiles `javax` JSPs only. `mvn -Pjspc package` now compiles all 1,339 JSPs. |
 | `session.getValue(…)` → `session.getAttribute(…)` (117 calls in 112 JSPs) | `HttpSession.getValue` was removed in Servlet 6; those pages would have failed with HTTP 500 on first use. Found by the JSP precompile. |
 | `org.apache.commons.beanutils` → `beanutils2` in 4 JSPs; `admin/manageFlowsheetsUpload.jsp` → fileupload2 (with a 5 MB limit); `hospitalReportManager/displayHRMReport.jsp` reads the CSRF token through the CSRFGuard 4 token service | Same: classes that no longer exist. |
@@ -142,9 +143,5 @@ JasperReports output were not exercised by the browser test and need a manual pa
 - **Manual testing still needed** for the areas the smoke test did not reach (see Test results).
 - **Bytecode still Java 21.** Spring 7 reads Java 25 class files, so `<release>25</release>` can now
   be tried.
-- **`context.xml` SameSite setting has never applied.** `src/main/resources/META-INF/context.xml`
-  (SameSite=strict cookies) is copied to `WEB-INF/classes`, where Tomcat ignores it. Moving it to
-  `src/main/webapp/META-INF` would turn it on, but strict cookies can break SAML sign-in and links
-  from email. Needs a decision.
 - Three queries reference fields that do not exist (`CaisiFormDaoImpl.getCaisiForms`,
   `getCaisiFormsByClientId`, `FormBCAR2020Dao` line 40); they fail today and on Hibernate 5.
