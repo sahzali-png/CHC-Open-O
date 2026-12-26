@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.providers.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -77,6 +79,7 @@ public class ProEditPhoneNum2Action extends ActionSupport {
         return faxNumber;
     }
 
+    @StrutsParameter
     public void setFaxNumber(String faxNumber) {
         this.faxNumber = faxNumber;
     }

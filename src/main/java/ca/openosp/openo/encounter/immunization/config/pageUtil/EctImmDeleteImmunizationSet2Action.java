@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.encounter.immunization.config.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 
@@ -76,6 +78,7 @@ public class EctImmDeleteImmunizationSet2Action extends ActionSupport {
         return immuSets;
     }
 
+    @StrutsParameter
     public void setImmuSets(String str[]) {
         immuSets = str;
     }

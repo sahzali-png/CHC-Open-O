@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.messenger.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 import java.util.List;
 
@@ -237,6 +239,7 @@ public class MsgDisplayMessages2Action extends ActionSupport {
      *
      * @param mess String[] array of message IDs selected for deletion
      */
+    @StrutsParameter
     public void setMessageNo(String[] mess) {
         this.messageNo = mess;
     }

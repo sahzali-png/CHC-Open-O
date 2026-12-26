@@ -10,6 +10,8 @@
 
 package ca.openosp.openo.documentManager.actions;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.util.HashMap;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -65,10 +67,12 @@ public class AddDocumentType2Action extends ActionSupport {
     }
 
 
+    @StrutsParameter
     public void setFunction(String function) {
         this.function = function;
     }
 
+    @StrutsParameter
     public void setDocType(String docType) {
         this.docType = docType;
     }

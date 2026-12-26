@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.report.oscarMeasurements.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.utility.TextArgs;
 import org.apache.struts2.ActionSupport;
 import org.apache.struts2.ServletActionContext;
@@ -364,6 +366,7 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
         return patientSeenCheckbox;
     }
 
+    @StrutsParameter
     public void setPatientSeenCheckbox(String[] patientSeenCheckbox) {
         this.patientSeenCheckbox = patientSeenCheckbox;
     }
@@ -374,6 +377,7 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
         return startDateA;
     }
 
+    @StrutsParameter
     public void setStartDateA(String startDateA) {
         this.startDateA = startDateA;
     }
@@ -384,6 +388,7 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
         return endDateA;
     }
 
+    @StrutsParameter
     public void setEndDateA(String endDateA) {
         this.endDateA = endDateA;
     }
@@ -394,6 +399,7 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
         return guidelineCheckbox;
     }
 
+    @StrutsParameter
     public void setGuidelineCheckbox(String[] guidelineCheckbox) {
         this.guidelineCheckbox = guidelineCheckbox;
     }
@@ -404,6 +410,7 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
         return startDateB;
     }
 
+    @StrutsParameter
     public void setStartDateB(String[] startDateB) {
         this.startDateB = startDateB;
     }
@@ -414,6 +421,7 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
         return endDateB;
     }
 
+    @StrutsParameter
     public void setEndDateB(String[] endDateB) {
         this.endDateB = endDateB;
     }
@@ -424,6 +432,7 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
         return idB;
     }
 
+    @StrutsParameter
     public void setIdB(String[] idB) {
         this.idB = idB;
     }
@@ -434,6 +443,7 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
         return guildlineB;
     }
 
+    @StrutsParameter
     public void setGuidelineB(String[] guildlineB) {
         this.guildlineB = guildlineB;
     }
@@ -444,6 +454,7 @@ public class RptInitializePatientsMetGuidelineCDMReport2Action extends ActionSup
         return aboveBelow;
     }
 
+    @StrutsParameter
     public void setAboveBelow(String aboveBelow) {
         this.aboveBelow = aboveBelow;
     }

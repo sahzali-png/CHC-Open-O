@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.PMmodule.web;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 
@@ -117,6 +119,7 @@ public class VacancyClientMatch2Action extends ActionSupport {
         return template;
     }
 
+    @StrutsParameter
     public void setTemplate(String template) {
         this.template = template;
     }
@@ -125,6 +128,7 @@ public class VacancyClientMatch2Action extends ActionSupport {
         return vacancy;
     }
 
+    @StrutsParameter
     public void setVacancy(String vacancy) {
         this.vacancy = vacancy;
     }
@@ -133,6 +137,7 @@ public class VacancyClientMatch2Action extends ActionSupport {
         return criteriaList;
     }
 
+    @StrutsParameter
     public void setCriteriaList(List<String> criteriaList) {
         this.criteriaList = criteriaList;
     }
@@ -141,6 +146,7 @@ public class VacancyClientMatch2Action extends ActionSupport {
         return programId;
     }
 
+    @StrutsParameter
     public void setProgramId(int programId) {
         this.programId = programId;
     }

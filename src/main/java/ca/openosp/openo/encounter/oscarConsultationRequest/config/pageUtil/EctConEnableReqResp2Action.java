@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.encounter.oscarConsultationRequest.config.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 import java.util.List;
 
@@ -95,6 +97,7 @@ public class EctConEnableReqResp2Action extends ActionSupport {
         return consultRequestEnabled;
     }
 
+    @StrutsParameter
     public void setConsultRequestEnabled(boolean consultRequestEnabled) {
         this.consultRequestEnabled = consultRequestEnabled;
     }
@@ -103,6 +106,7 @@ public class EctConEnableReqResp2Action extends ActionSupport {
         return consultResponseEnabled;
     }
 
+    @StrutsParameter
     public void setConsultResponseEnabled(boolean consultResponseEnabled) {
         this.consultResponseEnabled = consultResponseEnabled;
     }

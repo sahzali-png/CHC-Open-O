@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.prescript.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.OscarProperties;
 import ca.openosp.openo.commn.dao.UserPropertyDAO;
 import ca.openosp.openo.commn.model.UserProperty;
@@ -165,6 +167,7 @@ public final class RxChoosePatient2Action extends ActionSupport {
         return (this.providerNo);
     }
 
+    @StrutsParameter
     public void setProviderNo(String RHS) {
         this.providerNo = RHS;
     }
@@ -173,6 +176,7 @@ public final class RxChoosePatient2Action extends ActionSupport {
         return (this.demographicNo);
     }
 
+    @StrutsParameter
     public void setDemographicNo(String demographicNo) {
         this.demographicNo = demographicNo;
     }

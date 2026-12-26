@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.report.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.SpringUtils;
@@ -66,6 +68,7 @@ public class RptFluBilling2Action extends ActionSupport {
         return requestId;
     }
 
+    @StrutsParameter
     public void setRequestId(String id) {
         this.requestId = id;
     }

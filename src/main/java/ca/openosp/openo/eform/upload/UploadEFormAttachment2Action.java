@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.eform.upload;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 import java.util.Date;
 
@@ -111,6 +113,7 @@ public class UploadEFormAttachment2Action extends ActionSupport {
         return uploadFileName;
     }
 
+    @StrutsParameter
     public void setUploadFileName(String uploadFileName) {
         this.uploadFileName = uploadFileName;
     }

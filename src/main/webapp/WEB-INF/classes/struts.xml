@@ -25,12 +25,15 @@
          MessageResources_mcedt keep winning for the few keys they share (errors.*, message). -->
     <constant name="struts.custom.i18n.resources" value="MessageResources_program,oscarResources,MessageResources_mcedt"/>
     <constant name="struts.multipart.maxSize" value="524288000" />
-    <!-- Struts 7 only injects request parameters into setters annotated with @StrutsParameter.
-         No OpenO action is annotated yet, so with the default every form field is silently dropped
-         (login fails, saves lose data). This keeps the Struts 2/6 behaviour; OGNL's excluded-pattern
-         and allowlist checks still apply. Annotating the actions and removing this line is follow-up
-         work (docs/chc/SPRING-7-MIGRATION.md). -->
-    <constant name="struts.parameters.requireAnnotations" value="false" />
+    <!-- Struts 7 only injects a request parameter into an action setter marked @StrutsParameter,
+         and only follows a nested name (caseNote.note, list[0].x) through a getter marked
+         @StrutsParameter(depth = n). Setters taking DAOs, managers, model objects or servlet types
+         are deliberately left unmarked so a request cannot reach them. When an action needs a new
+         form field, mark its setter. To see which parameters are refused, set the logger
+         org.apache.struts2.interceptor.parameter.StrutsParameterAuthorizer to DEBUG (names only).
+         Do not put ParametersInterceptor at DEBUG: it logs parameter values, including passwords
+         and patient data. See docs/chc/SPRING-7-MIGRATION.md. -->
+    <constant name="struts.parameters.requireAnnotations" value="true" />
     <!-- Default package extending struts-default -->
 	<package name="default" namespace="/" extends="struts-default">
         <interceptors>

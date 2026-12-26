@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.messenger.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 import java.util.Date;
 import java.util.List;
@@ -178,6 +180,7 @@ public class MsgProceed2Action extends ActionSupport {
      * 
      * @param str String the demographic ID to set
      */
+    @StrutsParameter
     public void setDemoId(String str) {
         this.demoId = str;
     }
@@ -199,6 +202,7 @@ public class MsgProceed2Action extends ActionSupport {
      * 
      * @param str String the message ID to set
      */
+    @StrutsParameter
     public void setId(String str) {
         this.id = str;
     }

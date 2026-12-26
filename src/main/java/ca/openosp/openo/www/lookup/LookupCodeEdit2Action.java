@@ -21,6 +21,8 @@
  */
 package ca.openosp.openo.www.lookup;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.utility.TextArgs;
 import java.sql.SQLException;
 import java.util.Calendar;
@@ -192,6 +194,7 @@ public class LookupCodeEdit2Action extends ActionSupport {
         return newCode;
     }
 
+    @StrutsParameter
     public void setNewCode(boolean newCode) {
         this.newCode = newCode;
     }
@@ -208,6 +211,7 @@ public class LookupCodeEdit2Action extends ActionSupport {
         return errMsg;
     }
 
+    @StrutsParameter
     public void setErrMsg(String errMsg) {
         this.errMsg = errMsg;
     }

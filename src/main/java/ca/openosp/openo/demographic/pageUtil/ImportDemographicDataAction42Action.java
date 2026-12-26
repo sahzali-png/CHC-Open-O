@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.demographic.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.casemgmt.model.*;
 import ca.openosp.openo.commn.dao.*;
 import ca.openosp.openo.commn.model.*;
@@ -4870,6 +4872,7 @@ public class ImportDemographicDataAction42Action extends ActionSupport implement
         return matchProviderNames;
     }
 
+    @StrutsParameter
     public void setMatchProviderNames(boolean matchProviderNames) {
         this.matchProviderNames = matchProviderNames;
     }
@@ -4878,6 +4881,7 @@ public class ImportDemographicDataAction42Action extends ActionSupport implement
         return timeshiftInDays;
     }
 
+    @StrutsParameter
     public void setTimeshiftInDays(int timeshiftInDays) {
         this.timeshiftInDays = timeshiftInDays;
     }
@@ -4886,6 +4890,7 @@ public class ImportDemographicDataAction42Action extends ActionSupport implement
         return courseId;
     }
 
+    @StrutsParameter
     public void setCourseId(String courseId) {
         this.courseId = courseId;
     }

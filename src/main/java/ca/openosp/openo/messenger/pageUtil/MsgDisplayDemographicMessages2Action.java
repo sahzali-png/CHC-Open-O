@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.messenger.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -201,6 +203,7 @@ public class MsgDisplayDemographicMessages2Action extends ActionSupport {
      *
      * @param mess String[] array of message IDs selected for unlinking
      */
+    @StrutsParameter
     public void setMessageNo(String[] mess) {
         this.messageNo = mess;
     }

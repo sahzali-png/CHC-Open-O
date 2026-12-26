@@ -19,6 +19,8 @@
 
 package ca.openosp.openo.encounter.oscarMeasurements.hl7;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -80,10 +82,12 @@ public class MeasurementHL7Uploader2Action extends ActionSupport implements Uplo
     private String defaultProviderNo = OscarProperties.getInstance().getProperty("oscar.measurements.hl7.defaultProviderNo", "999998");
     private String hl7UploadPassword = OscarProperties.getInstance().getProperty("oscar.measurements.hl7.password");
 
+    @StrutsParameter
     public void setHl7UploadPassword(String uploadPassword) {
         this.hl7UploadPassword = uploadPassword;
     }
 
+    @StrutsParameter
     public void setDefaultProviderNo(String defaultProviderNo) {
         this.defaultProviderNo = defaultProviderNo;
     }

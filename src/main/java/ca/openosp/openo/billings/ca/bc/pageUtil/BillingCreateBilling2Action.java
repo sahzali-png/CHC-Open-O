@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.billings.ca.bc.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.SpringUtils;
 
@@ -531,6 +533,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return service;
     }
 
+    @StrutsParameter
     public void setService(String[] service) {
         this.service = service;
     }
@@ -539,6 +542,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_provider;
     }
 
+    @StrutsParameter
     public void setXml_provider(String xml_provider) {
         this.xml_provider = xml_provider;
     }
@@ -547,6 +551,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_location;
     }
 
+    @StrutsParameter
     public void setXml_location(String xml_location) {
         this.xml_location = xml_location;
     }
@@ -555,6 +560,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_billtype;
     }
 
+    @StrutsParameter
     public void setXml_billtype(String xml_billtype) {
         this.xml_billtype = xml_billtype;
     }
@@ -563,6 +569,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_appointment_date;
     }
 
+    @StrutsParameter
     public void setXml_appointment_date(String xml_appointment_date) {
         this.xml_appointment_date = xml_appointment_date;
     }
@@ -571,6 +578,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_visittype;
     }
 
+    @StrutsParameter
     public void setXml_visittype(String xml_visittype) {
         this.xml_visittype = xml_visittype;
     }
@@ -579,6 +587,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_vdate;
     }
 
+    @StrutsParameter
     public void setXml_vdate(String xml_vdate) {
         this.xml_vdate = xml_vdate;
     }
@@ -587,6 +596,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_other1;
     }
 
+    @StrutsParameter
     public void setXml_other1(String xml_other1) {
         this.xml_other1 = xml_other1;
     }
@@ -595,6 +605,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_other2;
     }
 
+    @StrutsParameter
     public void setXml_other2(String xml_other2) {
         this.xml_other2 = xml_other2;
     }
@@ -603,6 +614,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_other3;
     }
 
+    @StrutsParameter
     public void setXml_other3(String xml_other3) {
         this.xml_other3 = xml_other3;
     }
@@ -611,6 +623,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_other1_unit;
     }
 
+    @StrutsParameter
     public void setXml_other1_unit(String xml_other1_unit) {
         this.xml_other1_unit = xml_other1_unit;
     }
@@ -619,6 +632,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_other2_unit;
     }
 
+    @StrutsParameter
     public void setXml_other2_unit(String xml_other2_unit) {
         this.xml_other2_unit = xml_other2_unit;
     }
@@ -627,6 +641,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_other3_unit;
     }
 
+    @StrutsParameter
     public void setXml_other3_unit(String xml_other3_unit) {
         this.xml_other3_unit = xml_other3_unit;
     }
@@ -635,6 +650,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_refer1;
     }
 
+    @StrutsParameter
     public void setXml_refer1(String xml_refer1) {
         this.xml_refer1 = xml_refer1;
     }
@@ -643,6 +659,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_refer2;
     }
 
+    @StrutsParameter
     public void setXml_refer2(String xml_refer2) {
         this.xml_refer2 = xml_refer2;
     }
@@ -651,6 +668,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return refertype1;
     }
 
+    @StrutsParameter
     public void setRefertype1(String refertype1) {
         this.refertype1 = refertype1;
     }
@@ -659,6 +677,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return refertype2;
     }
 
+    @StrutsParameter
     public void setRefertype2(String refertype2) {
         this.refertype2 = refertype2;
     }
@@ -667,6 +686,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_diagnostic_detail1;
     }
 
+    @StrutsParameter
     public void setXml_diagnostic_detail1(String xml_diagnostic_detail1) {
         this.xml_diagnostic_detail1 = xml_diagnostic_detail1;
     }
@@ -675,6 +695,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_diagnostic_detail2;
     }
 
+    @StrutsParameter
     public void setXml_diagnostic_detail2(String xml_diagnostic_detail2) {
         this.xml_diagnostic_detail2 = xml_diagnostic_detail2;
     }
@@ -683,6 +704,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_diagnostic_detail3;
     }
 
+    @StrutsParameter
     public void setXml_diagnostic_detail3(String xml_diagnostic_detail3) {
         this.xml_diagnostic_detail3 = xml_diagnostic_detail3;
     }
@@ -691,6 +713,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_encounter;
     }
 
+    @StrutsParameter
     public void setXml_encounter(String xml_encounter) {
         this.xml_encounter = xml_encounter;
     }
@@ -699,6 +722,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return notes;
     }
 
+    @StrutsParameter
     public void setNotes(String notes) {
         this.notes = notes;
     }
@@ -707,6 +731,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return icbc_claim_no;
     }
 
+    @StrutsParameter
     public void setIcbc_claim_no(String icbc_claim_no) {
         this.icbc_claim_no = icbc_claim_no;
     }
@@ -715,6 +740,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return correspondenceCode;
     }
 
+    @StrutsParameter
     public void setCorrespondenceCode(String correspondenceCode) {
         this.correspondenceCode = correspondenceCode;
     }
@@ -723,6 +749,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return dependent;
     }
 
+    @StrutsParameter
     public void setDependent(String dependent) {
         this.dependent = dependent;
     }
@@ -731,6 +758,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return afterHours;
     }
 
+    @StrutsParameter
     public void setAfterHours(String afterHours) {
         this.afterHours = afterHours;
     }
@@ -739,6 +767,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return timeCall;
     }
 
+    @StrutsParameter
     public void setTimeCall(String timeCall) {
         this.timeCall = timeCall;
     }
@@ -747,6 +776,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return submissionCode;
     }
 
+    @StrutsParameter
     public void setSubmissionCode(String submissionCode) {
         this.submissionCode = submissionCode;
     }
@@ -755,6 +785,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return service_to_date;
     }
 
+    @StrutsParameter
     public void setService_to_date(String service_to_date) {
         this.service_to_date = service_to_date;
     }
@@ -763,6 +794,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return shortClaimNote;
     }
 
+    @StrutsParameter
     public void setShortClaimNote(String shortClaimNote) {
         this.shortClaimNote = shortClaimNote;
     }
@@ -771,6 +803,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return messageNotes;
     }
 
+    @StrutsParameter
     public void setMessageNotes(String messageNotes) {
         this.messageNotes = messageNotes;
     }
@@ -779,6 +812,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return mva_claim_code;
     }
 
+    @StrutsParameter
     public void setMva_claim_code(String mva_claim_code) {
         this.mva_claim_code = mva_claim_code;
     }
@@ -787,6 +821,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return facilityNum;
     }
 
+    @StrutsParameter
     public void setFacilityNum(String facilityNum) {
         this.facilityNum = facilityNum;
     }
@@ -795,6 +830,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return facilitySubNum;
     }
 
+    @StrutsParameter
     public void setFacilitySubNum(String facilitySubNum) {
         this.facilitySubNum = facilitySubNum;
     }
@@ -803,6 +839,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return mode;
     }
 
+    @StrutsParameter
     public void setMode(String mode) {
         this.mode = mode;
     }
@@ -811,6 +848,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_endtime_hr;
     }
 
+    @StrutsParameter
     public void setXml_endtime_hr(String xml_endtime_hr) {
         this.xml_endtime_hr = xml_endtime_hr;
     }
@@ -819,6 +857,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_endtime_min;
     }
 
+    @StrutsParameter
     public void setXml_endtime_min(String xml_endtime_min) {
         this.xml_endtime_min = xml_endtime_min;
     }
@@ -827,6 +866,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_starttime_hr;
     }
 
+    @StrutsParameter
     public void setXml_starttime_hr(String xml_starttime_hr) {
         this.xml_starttime_hr = xml_starttime_hr;
     }
@@ -835,6 +875,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return xml_starttime_min;
     }
 
+    @StrutsParameter
     public void setXml_starttime_min(String xml_starttime_min) {
         this.xml_starttime_min = xml_starttime_min;
     }
@@ -843,6 +884,7 @@ public class BillingCreateBilling2Action extends ActionSupport {
         return requestId;
     }
 
+    @StrutsParameter
     public void setRequestId(String requestId) {
         this.requestId = requestId;
     }

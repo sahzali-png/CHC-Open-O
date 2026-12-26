@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.integration.mcedt.mailbox;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 
@@ -111,6 +113,7 @@ public class User2Action extends ActionSupport {
         return username;
     }
 
+    @StrutsParameter
     public void setUsername(String username) {
         this.username = username;
     }
@@ -119,6 +122,7 @@ public class User2Action extends ActionSupport {
         return password;
     }
 
+    @StrutsParameter
     public void setPassword(String password) {
         this.password = password;
     }
@@ -127,6 +131,7 @@ public class User2Action extends ActionSupport {
         return pin;
     }
 
+    @StrutsParameter
     public void setPin(String pin) {
         this.pin = pin;
     }
@@ -135,6 +140,7 @@ public class User2Action extends ActionSupport {
         return propname;
     }
 
+    @StrutsParameter
     public void setPropname(String propname) {
         this.propname = propname;
     }
@@ -143,6 +149,7 @@ public class User2Action extends ActionSupport {
         return oldPassword;
     }
 
+    @StrutsParameter
     public void setOldPassword(String oldPassword) {
         this.oldPassword = oldPassword;
     }
@@ -151,6 +158,7 @@ public class User2Action extends ActionSupport {
         return newPassword;
     }
 
+    @StrutsParameter
     public void setNewPassword(String newPassword) {
         this.newPassword = newPassword;
     }
@@ -159,6 +167,7 @@ public class User2Action extends ActionSupport {
         return confirmPassword;
     }
 
+    @StrutsParameter
     public void setConfirmPassword(String confirmPassword) {
         this.confirmPassword = confirmPassword;
     }

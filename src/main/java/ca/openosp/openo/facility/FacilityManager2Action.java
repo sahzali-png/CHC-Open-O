@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.facility;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.utility.TextArgs;
 import ca.openosp.openo.managers.SecurityInfoManager;
 
@@ -154,6 +156,7 @@ public class FacilityManager2Action extends ActionSupport {
     private Facility facility;
     private boolean removeDemographicIdentity;
 
+    @StrutsParameter(depth = 1)
     public Facility getFacility() {
         return facility;
     }
@@ -166,6 +169,7 @@ public class FacilityManager2Action extends ActionSupport {
         return removeDemographicIdentity;
     }
 
+    @StrutsParameter
     public void setRemoveDemographicIdentity(boolean removeDemographicIdentity) {
         this.removeDemographicIdentity = removeDemographicIdentity;
     }

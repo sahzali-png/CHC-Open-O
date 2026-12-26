@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.PMmodule.web;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 
@@ -171,6 +173,7 @@ public class ClientSearchAction22Action extends ActionSupport {
 
     private ClientSearchFormBean criteria;
 
+    @StrutsParameter(depth = 1)
     public ClientSearchFormBean getCriteria() {
         return criteria;
     }

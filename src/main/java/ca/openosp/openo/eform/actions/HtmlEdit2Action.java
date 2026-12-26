@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.eform.actions;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import org.apache.struts2.ActionSupport;
 import org.apache.struts2.action.UploadedFilesAware;
 import org.apache.struts2.dispatcher.multipart.UploadedFile;
@@ -135,6 +137,7 @@ public class HtmlEdit2Action extends ActionSupport implements UploadedFilesAware
         return fid;
     }
 
+    @StrutsParameter
     public void setFid(String fid) {
         this.fid = fid;
     }
@@ -143,6 +146,7 @@ public class HtmlEdit2Action extends ActionSupport implements UploadedFilesAware
         return formName;
     }
 
+    @StrutsParameter
     public void setFormName(String formName) {
         this.formName = formName;
     }
@@ -151,6 +155,7 @@ public class HtmlEdit2Action extends ActionSupport implements UploadedFilesAware
         return formSubject;
     }
 
+    @StrutsParameter
     public void setFormSubject(String formSubject) {
         this.formSubject = formSubject;
     }
@@ -159,6 +164,7 @@ public class HtmlEdit2Action extends ActionSupport implements UploadedFilesAware
         return formFileName;
     }
 
+    @StrutsParameter
     public void setFormFileName(String formFileName) {
         this.formFileName = formFileName;
     }
@@ -167,6 +173,7 @@ public class HtmlEdit2Action extends ActionSupport implements UploadedFilesAware
         return formHtml;
     }
 
+    @StrutsParameter
     public void setFormHtml(String formHtml) {
         this.formHtml = formHtml;
     }
@@ -175,6 +182,7 @@ public class HtmlEdit2Action extends ActionSupport implements UploadedFilesAware
         return showLatestFormOnly;
     }
 
+    @StrutsParameter
     public void setShowLatestFormOnly(boolean showLatestFormOnly) {
         this.showLatestFormOnly = showLatestFormOnly;
     }
@@ -183,6 +191,7 @@ public class HtmlEdit2Action extends ActionSupport implements UploadedFilesAware
         return patientIndependent;
     }
 
+    @StrutsParameter
     public void setPatientIndependent(boolean patientIndependent) {
         this.patientIndependent = patientIndependent;
     }
@@ -191,6 +200,7 @@ public class HtmlEdit2Action extends ActionSupport implements UploadedFilesAware
         return roleType;
     }
 
+    @StrutsParameter
     public void setRoleType(String roleType) {
         this.roleType = roleType;
     }

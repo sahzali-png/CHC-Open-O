@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.PMmodule.web;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.utility.TextArgs;
 import ca.openosp.openo.PMmodule.dao.ProgramClientRestrictionDAO;
 import ca.openosp.openo.utility.PatientAccessGuard;
@@ -1633,6 +1635,7 @@ public class ClientManager2Action extends ActionSupport {
         return serviceRestrictionLength;
     }
 
+    @StrutsParameter
     public void setServiceRestrictionLength(Integer serviceRestrictionLength) {
         this.serviceRestrictionLength = serviceRestrictionLength;
     }

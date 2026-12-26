@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.report.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.SpringUtils;
@@ -81,6 +83,7 @@ public class RptViewAllQueryByExamples2Action extends ActionSupport {
         return sql;
     }
 
+    @StrutsParameter
     public void setSql(String sql) {
         this.sql = sql;
     }
@@ -89,6 +92,7 @@ public class RptViewAllQueryByExamples2Action extends ActionSupport {
         return selectedRecentSearch;
     }
 
+    @StrutsParameter
     public void setSelectedRecentSearch(String selectedRecentSearch) {
         this.selectedRecentSearch = selectedRecentSearch;
     }
@@ -97,6 +101,7 @@ public class RptViewAllQueryByExamples2Action extends ActionSupport {
         return startDate;
     }
 
+    @StrutsParameter
     public void setStartDate(String startDate) {
         this.startDate = startDate;
     }
@@ -105,6 +110,7 @@ public class RptViewAllQueryByExamples2Action extends ActionSupport {
         return endDate;
     }
 
+    @StrutsParameter
     public void setEndDate(String endDate) {
         this.endDate = endDate;
     }

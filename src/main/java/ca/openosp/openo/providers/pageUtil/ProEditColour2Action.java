@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.providers.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.SpringUtils;
 
@@ -131,6 +133,7 @@ public class ProEditColour2Action extends ActionSupport {
      *
      * @param colour String colour code to set
      */
+    @StrutsParameter
     public void setColour(String colour) {
         this.colour = colour;
     }

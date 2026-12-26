@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.casemgmt.web;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.OscarProperties;
 import ca.openosp.openo.caisi_integrator.ws.*;
 import ca.openosp.openo.casemgmt.model.*;
@@ -1880,6 +1882,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
     private int noteId;
     private String password;
 
+    @StrutsParameter(depth = 1)
     public EncounterWindow getEctWin() {
         return this.ectWin;
     }
@@ -1892,6 +1895,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return password;
     }
 
+    @StrutsParameter
     public void setPassword(String password) {
         this.password = password;
     }
@@ -1900,6 +1904,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return note_sort;
     }
 
+    @StrutsParameter
     public void setNote_sort(String note_sort) {
         this.note_sort = note_sort;
     }
@@ -1923,6 +1928,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return vlCountry;
     }
 
+    @StrutsParameter
     public void setVlCountry(String vlCountry) {
         this.vlCountry = vlCountry;
     }
@@ -1931,6 +1937,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return rootCompURL;
     }
 
+    @StrutsParameter
     public void setRootCompURL(String rootCompURL) {
         this.rootCompURL = rootCompURL;
     }
@@ -1939,6 +1946,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return demographicNo;
     }
 
+    @StrutsParameter
     public void setDemographicNo(String demographicNo) {
         this.demographicNo = demographicNo;
     }
@@ -1947,6 +1955,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return issues;
     }
 
+    @StrutsParameter
     public void setIssues(String[] issues) {
         this.issues = issues;
     }
@@ -1955,6 +1964,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return note_view;
     }
 
+    @StrutsParameter
     public void setNote_view(String note_view) {
         this.note_view = note_view;
     }
@@ -1963,6 +1973,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return tab;
     }
 
+    @StrutsParameter
     public void setTab(String tab) {
         this.tab = tab;
     }
@@ -1971,6 +1982,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return hideActiveIssue;
     }
 
+    @StrutsParameter
     public void setHideActiveIssue(String hideActiveIssue) {
         this.hideActiveIssue = hideActiveIssue;
     }
@@ -1979,6 +1991,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return providerNo;
     }
 
+    @StrutsParameter
     public void setProviderNo(String providerNo) {
         this.providerNo = providerNo;
     }
@@ -1987,6 +2000,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return prescipt_view;
     }
 
+    @StrutsParameter
     public void setPrescipt_view(String prescipt_view) {
         this.prescipt_view = prescipt_view;
     }
@@ -2019,30 +2033,37 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return searchText;
     }
 
+    @StrutsParameter
     public void setSearchEncounterType(String searchEncounterType) {
         this.searchEncounterType = searchEncounterType;
     }
 
+    @StrutsParameter
     public void setSearchEndDate(String searchEndDate) {
         this.searchEndDate = searchEndDate;
     }
 
+    @StrutsParameter
     public void setSearchProgramId(int searchProgramId) {
         this.searchProgramId = searchProgramId;
     }
 
+    @StrutsParameter
     public void setSearchProviderNo(String searchProviderNo) {
         this.searchProviderNo = searchProviderNo;
     }
 
+    @StrutsParameter
     public void setSearchRoleId(int searchRoleId) {
         this.searchRoleId = searchRoleId;
     }
 
+    @StrutsParameter
     public void setSearchStartDate(String searchStartDate) {
         this.searchStartDate = searchStartDate;
     }
 
+    @StrutsParameter
     public void setSearchText(String searchText) {
         this.searchText = searchText;
     }
@@ -2051,6 +2072,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return noteId;
     }
 
+    @StrutsParameter
     public void setNoteId(int noteId) {
         this.noteId = noteId;
     }
@@ -2059,6 +2081,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return this.filter_providers;
     }
 
+    @StrutsParameter
     public void setFilter_providers(String[] provs) {
         this.filter_providers = provs;
     }
@@ -2067,6 +2090,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return filter_provider;
     }
 
+    @StrutsParameter
     public void setFilter_provider(String filter_provider) {
         this.filter_provider = filter_provider;
     }
@@ -2075,6 +2099,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return filter_roles;
     }
 
+    @StrutsParameter
     public void setFilter_roles(String[] filter_roles) {
         this.filter_roles = filter_roles;
     }
@@ -2083,6 +2108,7 @@ public class CaseManagementView2Action extends ActionSupport implements Uploaded
         return formId;
     }
 
+    @StrutsParameter
     public void setFormId(long formId) {
         this.formId = formId;
     }

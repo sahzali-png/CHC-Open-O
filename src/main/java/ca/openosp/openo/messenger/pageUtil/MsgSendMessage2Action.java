@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.messenger.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 import java.util.Date;
 import java.util.List;
@@ -205,6 +207,7 @@ public class MsgSendMessage2Action extends ActionSupport {
      * 
      * @param provider String[] array of provider IDs to receive the message
      */
+    @StrutsParameter
     public void setProvider(String[] provider) {
         this.provider = provider;
     }
@@ -223,6 +226,7 @@ public class MsgSendMessage2Action extends ActionSupport {
      * 
      * @param message String the message content to send
      */
+    @StrutsParameter
     public void setMessage(String message) {
         this.message = message;
     }
@@ -241,6 +245,7 @@ public class MsgSendMessage2Action extends ActionSupport {
      * 
      * @param subject String the subject line for the message
      */
+    @StrutsParameter
     public void setSubject(String subject) {
         this.subject = subject;
     }
@@ -259,6 +264,7 @@ public class MsgSendMessage2Action extends ActionSupport {
      * 
      * @param demographic_no String the patient demographic number to associate
      */
+    @StrutsParameter
     public void setDemographic_no(String demographic_no) {
         this.demographic_no = demographic_no;
     }

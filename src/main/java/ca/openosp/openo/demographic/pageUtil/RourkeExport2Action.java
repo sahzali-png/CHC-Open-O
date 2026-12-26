@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.demographic.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 
@@ -3801,6 +3803,7 @@ public class RourkeExport2Action extends ActionSupport {
         return patientSet;
     }
 
+    @StrutsParameter
     public void setPatientSet(String patientSet) {
         this.patientSet = patientSet;
     }
@@ -3815,6 +3818,7 @@ public class RourkeExport2Action extends ActionSupport {
         return orgName;
     }
 
+    @StrutsParameter
     public void setOrgName(String orgName) {
         this.orgName = orgName;
     }
@@ -3823,6 +3827,7 @@ public class RourkeExport2Action extends ActionSupport {
         return vendorId;
     }
 
+    @StrutsParameter
     public void setVendorId(String vendorId) {
         this.vendorId = vendorId;
     }
@@ -3831,6 +3836,7 @@ public class RourkeExport2Action extends ActionSupport {
         return vendorBusinessName;
     }
 
+    @StrutsParameter
     public void setVendorBusinessName(String vendorBusinessName) {
         this.vendorBusinessName = vendorBusinessName;
     }
@@ -3839,6 +3845,7 @@ public class RourkeExport2Action extends ActionSupport {
         return vendorCommonName;
     }
 
+    @StrutsParameter
     public void setVendorCommonName(String vendorCommonName) {
         this.vendorCommonName = vendorCommonName;
     }
@@ -3847,6 +3854,7 @@ public class RourkeExport2Action extends ActionSupport {
         return vendorSoftware;
     }
 
+    @StrutsParameter
     public void setVendorSoftware(String vendorSoftware) {
         this.vendorSoftware = vendorSoftware;
     }
@@ -3855,6 +3863,7 @@ public class RourkeExport2Action extends ActionSupport {
         return vendorSoftwareCommonName;
     }
 
+    @StrutsParameter
     public void setVendorSoftwareCommonName(String vendorSoftwareCommonName) {
         this.vendorSoftwareCommonName = vendorSoftwareCommonName;
     }
@@ -3863,6 +3872,7 @@ public class RourkeExport2Action extends ActionSupport {
         return vendorSoftwareVer;
     }
 
+    @StrutsParameter
     public void setVendorSoftwareVer(String vendorSoftwareVer) {
         this.vendorSoftwareVer = vendorSoftwareVer;
     }
@@ -3871,6 +3881,7 @@ public class RourkeExport2Action extends ActionSupport {
         return installDate;
     }
 
+    @StrutsParameter
     public void setInstallDate(String installDate) {
         this.installDate = installDate;
     }
@@ -3879,6 +3890,7 @@ public class RourkeExport2Action extends ActionSupport {
         return contactLName;
     }
 
+    @StrutsParameter
     public void setContactLName(String contactLName) {
         this.contactLName = contactLName;
     }
@@ -3887,6 +3899,7 @@ public class RourkeExport2Action extends ActionSupport {
         return contactFName;
     }
 
+    @StrutsParameter
     public void setContactFName(String contactFName) {
         this.contactFName = contactFName;
     }
@@ -3895,6 +3908,7 @@ public class RourkeExport2Action extends ActionSupport {
         return contactPhone;
     }
 
+    @StrutsParameter
     public void setContactPhone(String contactPhone) {
         this.contactPhone = contactPhone;
     }
@@ -3903,6 +3917,7 @@ public class RourkeExport2Action extends ActionSupport {
         return contactEmail;
     }
 
+    @StrutsParameter
     public void setContactEmail(String contactEmail) {
         this.contactEmail = contactEmail;
     }
@@ -3911,6 +3926,7 @@ public class RourkeExport2Action extends ActionSupport {
         return contactUserName;
     }
 
+    @StrutsParameter
     public void setContactUserName(String contactUserName) {
         this.contactUserName = contactUserName;
     }
@@ -3929,6 +3945,7 @@ public class RourkeExport2Action extends ActionSupport {
         return extractType;
     }
 
+    @StrutsParameter
     public void setExtractType(String extractType) {
         this.extractType = extractType;
     }

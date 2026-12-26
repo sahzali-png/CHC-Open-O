@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.billings.ca.on.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import org.apache.struts2.ActionSupport;
 import org.apache.struts2.action.UploadedFilesAware;
 import org.apache.struts2.dispatcher.multipart.UploadedFile;
@@ -408,6 +410,7 @@ public class BillingDocumentErrorReportUpload2Action extends ActionSupport imple
         return filename;
     }
 
+    @StrutsParameter
     public void setFilename(String filename) {
         this.filename = filename;
     }

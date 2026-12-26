@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.PMmodule.web.admin;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 
 import java.util.ArrayList;
@@ -397,6 +399,7 @@ public class StaffManager2Action extends ActionSupport {
         return facilityId;
     }
 
+    @StrutsParameter
     public void setFacilityId(String facilityId) {
         this.facilityId = facilityId;
     }
@@ -405,6 +408,7 @@ public class StaffManager2Action extends ActionSupport {
         return programId;
     }
 
+    @StrutsParameter
     public void setProgramId(String programId) {
         this.programId = programId;
     }

@@ -19,6 +19,8 @@
 
 package ca.openosp.openo.billings.ca.on.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 
 import java.io.IOException;
@@ -288,6 +290,7 @@ public class PatientEndYearStatement2Action extends ActionSupport {
         return firstNameParam;
     }
 
+    @StrutsParameter
     public void setFirstNameParam(String firstNameParam) {
         this.firstNameParam = firstNameParam;
     }
@@ -296,6 +299,7 @@ public class PatientEndYearStatement2Action extends ActionSupport {
         return lastNameParam;
     }
 
+    @StrutsParameter
     public void setLastNameParam(String lastNameParam) {
         this.lastNameParam = lastNameParam;
     }
@@ -304,6 +308,7 @@ public class PatientEndYearStatement2Action extends ActionSupport {
         return fromDateParam;
     }
 
+    @StrutsParameter
     public void setFromDateParam(String fromDateParam) {
         this.fromDateParam = fromDateParam;
     }
@@ -312,6 +317,7 @@ public class PatientEndYearStatement2Action extends ActionSupport {
         return demographicNoParam;
     }
 
+    @StrutsParameter
     public void setDemographicNoParam(String demographicNoParam) {
         this.demographicNoParam = demographicNoParam;
     }
@@ -332,6 +338,7 @@ public class PatientEndYearStatement2Action extends ActionSupport {
         return toDateParam;
     }
 
+    @StrutsParameter
     public void setToDateParam(String toDate) {
         this.toDateParam = toDate;
     }

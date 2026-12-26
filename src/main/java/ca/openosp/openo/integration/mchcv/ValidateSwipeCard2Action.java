@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.integration.mchcv;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.SpringUtils;
@@ -112,6 +114,7 @@ public class ValidateSwipeCard2Action extends ActionSupport {
      *
      * @param magneticStripe String raw magnetic stripe data
      */
+    @StrutsParameter
     public void setMagneticStripe(String magneticStripe) {
         this.magneticStripe = magneticStripe;
     }

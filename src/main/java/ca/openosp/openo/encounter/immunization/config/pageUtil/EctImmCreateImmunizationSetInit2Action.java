@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.encounter.immunization.config.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.SpringUtils;
@@ -99,6 +101,7 @@ public class EctImmCreateImmunizationSetInit2Action extends ActionSupport {
         return setName;
     }
 
+    @StrutsParameter
     public void setSetName(String setName) {
         this.setName = setName;
     }
@@ -107,6 +110,7 @@ public class EctImmCreateImmunizationSetInit2Action extends ActionSupport {
         return numRows;
     }
 
+    @StrutsParameter
     public void setNumRows(String numRows) {
         this.numRows = numRows;
     }
@@ -115,6 +119,7 @@ public class EctImmCreateImmunizationSetInit2Action extends ActionSupport {
         return numCols;
     }
 
+    @StrutsParameter
     public void setNumCols(String numCols) {
         this.numCols = numCols;
     }

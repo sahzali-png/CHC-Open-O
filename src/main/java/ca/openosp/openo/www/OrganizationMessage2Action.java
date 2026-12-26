@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.www;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 
 import java.util.ArrayList;
@@ -168,6 +170,7 @@ public class OrganizationMessage2Action extends ActionSupport {
 
     private FacilityMessage facility_message;
 
+    @StrutsParameter(depth = 1)
     public FacilityMessage getFacility_message() {
         return facility_message;
     }

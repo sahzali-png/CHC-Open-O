@@ -21,6 +21,8 @@
  */
 package ca.openosp.openo.www.lookup;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -131,6 +133,7 @@ public class LookupList2Action extends ActionSupport {
         return codeName;
     }
 
+    @StrutsParameter
     public void setCodeName(String codeName) {
         this.codeName = codeName;
     }
@@ -139,6 +142,7 @@ public class LookupList2Action extends ActionSupport {
         return descName;
     }
 
+    @StrutsParameter
     public void setDescName(String descName) {
         this.descName = descName;
     }
@@ -147,6 +151,7 @@ public class LookupList2Action extends ActionSupport {
         return openerForm;
     }
 
+    @StrutsParameter
     public void setOpenerForm(String openerForm) {
         this.openerForm = openerForm;
     }
@@ -155,6 +160,7 @@ public class LookupList2Action extends ActionSupport {
         return keywordName;
     }
 
+    @StrutsParameter
     public void setKeywordName(String keywordName) {
         this.keywordName = keywordName;
     }
@@ -163,6 +169,7 @@ public class LookupList2Action extends ActionSupport {
         return tableId;
     }
 
+    @StrutsParameter
     public void setTableId(String tableId) {
         this.tableId = tableId;
     }
@@ -179,6 +186,7 @@ public class LookupList2Action extends ActionSupport {
         return grandParentCode;
     }
 
+    @StrutsParameter
     public void setGrandParentCode(String grandParentCode) {
         this.grandParentCode = grandParentCode;
     }
@@ -187,6 +195,7 @@ public class LookupList2Action extends ActionSupport {
         return parentCode;
     }
 
+    @StrutsParameter
     public void setParentCode(String parentCode) {
         this.parentCode = parentCode;
     }

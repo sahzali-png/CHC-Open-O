@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.report.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -106,6 +108,7 @@ public class Obec2Action extends ActionSupport {
       return xml_vdate;
    }
 
+   @StrutsParameter
    public void setXml_vdate(String id) {
       this.xml_vdate = id;
    }
@@ -114,6 +117,7 @@ public class Obec2Action extends ActionSupport {
       return numDays;
    }
 
+   @StrutsParameter
    public void setNumDays(int numDays) {
       this.numDays = numDays;
    }

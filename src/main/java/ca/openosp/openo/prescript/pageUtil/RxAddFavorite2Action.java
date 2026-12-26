@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.prescript.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -133,6 +135,7 @@ public final class RxAddFavorite2Action extends ActionSupport {
         return (this.drugId);
     }
 
+    @StrutsParameter
     public void setDrugId(String drugId) {
         this.drugId = drugId;
     }
@@ -141,6 +144,7 @@ public final class RxAddFavorite2Action extends ActionSupport {
         return (this.stashId);
     }
 
+    @StrutsParameter
     public void setStashId(String stashId) {
         this.stashId = stashId;
     }
@@ -149,6 +153,7 @@ public final class RxAddFavorite2Action extends ActionSupport {
         return (this.favoriteName);
     }
 
+    @StrutsParameter
     public void setFavoriteName(String favoriteName) {
         this.favoriteName = favoriteName;
     }

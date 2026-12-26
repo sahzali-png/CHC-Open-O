@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.messenger.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -178,6 +180,7 @@ public class MsgReDisplayMessages2Action extends ActionSupport {
      *
      * @param mess String[] array of message IDs to mark as read
      */
+    @StrutsParameter
     public void setMessageNo(String[] mess) {
         this.messageNo = mess;
     }

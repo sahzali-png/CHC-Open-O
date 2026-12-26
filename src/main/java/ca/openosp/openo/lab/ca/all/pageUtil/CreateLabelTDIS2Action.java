@@ -10,6 +10,8 @@
 
 package ca.openosp.openo.lab.ca.all.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -79,6 +81,7 @@ public class CreateLabelTDIS2Action extends ActionSupport {
         return lab_no;
     }
 
+    @StrutsParameter
     public void setLab_no(String lab_no) {
         this.lab_no = lab_no;
     }
@@ -87,6 +90,7 @@ public class CreateLabelTDIS2Action extends ActionSupport {
         return accessionNum;
     }
 
+    @StrutsParameter
     public void setAccessionNum(String accessionNum) {
         this.accessionNum = accessionNum;
     }
@@ -95,6 +99,7 @@ public class CreateLabelTDIS2Action extends ActionSupport {
         return label;
     }
 
+    @StrutsParameter
     public void setLabel(String label) {
         this.label = label;
     }

@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.report.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 
@@ -134,6 +136,7 @@ public class RptByExamplesFavorite2Action extends ActionSupport {
         return favoriteName;
     }
 
+    @StrutsParameter
     public void setFavoriteName(String favoriteName) {
         this.favoriteName = favoriteName;
     }
@@ -142,6 +145,7 @@ public class RptByExamplesFavorite2Action extends ActionSupport {
         return query;
     }
 
+    @StrutsParameter
     public void setQuery(String query) {
         this.query = query;
     }
@@ -150,6 +154,7 @@ public class RptByExamplesFavorite2Action extends ActionSupport {
         return newQuery;
     }
 
+    @StrutsParameter
     public void setNewQuery(String newQuery) {
         this.newQuery = newQuery;
     }
@@ -158,6 +163,7 @@ public class RptByExamplesFavorite2Action extends ActionSupport {
         return newName;
     }
 
+    @StrutsParameter
     public void setNewName(String newName) {
         this.newName = newName;
     }
@@ -166,6 +172,7 @@ public class RptByExamplesFavorite2Action extends ActionSupport {
         return toDelete;
     }
 
+    @StrutsParameter
     public void setToDelete(String toDelete) {
         this.toDelete = toDelete;
     }
@@ -174,6 +181,7 @@ public class RptByExamplesFavorite2Action extends ActionSupport {
         return id;
     }
 
+    @StrutsParameter
     public void setId(String id) {
         this.id = id;
     }

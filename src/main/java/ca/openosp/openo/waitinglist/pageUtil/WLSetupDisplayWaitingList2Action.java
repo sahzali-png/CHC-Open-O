@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.waitinglist.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.SpringUtils;
 
@@ -231,6 +233,7 @@ public final class WLSetupDisplayWaitingList2Action extends ActionSupport {
         return selectedWL;
     }
 
+    @StrutsParameter
     public void setSelectedWL(String selectedWL) {
         this.selectedWL = selectedWL;
     }

@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.encounter.oscarMeasurements.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 import java.util.List;
 
@@ -99,6 +101,7 @@ public class EctEditMeasurementGroup2Action extends ActionSupport {
         return selectedAddTypes;
     }
 
+    @StrutsParameter
     public void setSelectedAddTypes(String[] selectedAddTypes) {
         this.selectedAddTypes = selectedAddTypes;
     }
@@ -109,6 +112,7 @@ public class EctEditMeasurementGroup2Action extends ActionSupport {
         return selectedDeleteTypes;
     }
 
+    @StrutsParameter
     public void setSelectedDeleteTypes(String[] selectedDeleteTypes) {
         this.selectedDeleteTypes = selectedDeleteTypes;
     }
@@ -119,6 +123,7 @@ public class EctEditMeasurementGroup2Action extends ActionSupport {
         return forward;
     }
 
+    @StrutsParameter
     public void setForward(String forward) {
         this.forward = forward;
     }
@@ -129,6 +134,7 @@ public class EctEditMeasurementGroup2Action extends ActionSupport {
         return groupName;
     }
 
+    @StrutsParameter
     public void setGroupName(String groupName) {
         this.groupName = groupName;
     }

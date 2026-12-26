@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.messenger.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 import java.util.Vector;
 
@@ -167,6 +169,7 @@ public class MsgViewPDF2Action extends ActionSupport {
      * 
      * @param attachment String the attachment parameter
      */
+    @StrutsParameter
     public void setAttachment(String attachment) {
         this.attachment = attachment;
     }
@@ -185,6 +188,7 @@ public class MsgViewPDF2Action extends ActionSupport {
      * 
      * @param file_id String the 0-based index of the PDF to retrieve
      */
+    @StrutsParameter
     public void setFile_id(String file_id) {
         this.file_id = file_id;
     }

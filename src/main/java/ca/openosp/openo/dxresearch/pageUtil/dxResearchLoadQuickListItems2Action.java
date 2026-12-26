@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.dxresearch.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -77,6 +79,7 @@ public class dxResearchLoadQuickListItems2Action extends ActionSupport {
         return quickListName;
     }
 
+    @StrutsParameter
     public void setQuickListName(String quickListName) {
         this.quickListName = quickListName;
     }

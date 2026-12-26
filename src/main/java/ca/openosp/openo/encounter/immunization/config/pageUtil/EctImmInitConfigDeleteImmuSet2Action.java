@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.encounter.immunization.config.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -91,10 +93,12 @@ public class EctImmInitConfigDeleteImmuSet2Action extends ActionSupport {
     /**
      * @param action The action to set.
      */
+    @StrutsParameter
     public void setAction(String action) {
         this.action = action;
     }
 
+    @StrutsParameter
     public void setChkSetId(String[] str) {
         chkSetId = str;
     }

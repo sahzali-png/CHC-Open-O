@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.encounter.oscarMeasurements.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import org.apache.struts2.ActionSupport;
 import org.apache.struts2.ServletActionContext;
 import ca.openosp.openo.commn.dao.MeasurementDao;
@@ -89,6 +91,7 @@ public class EctDeleteData2Action extends ActionSupport {
         return deleteCheckbox;
     }
 
+    @StrutsParameter
     public void setDeleteCheckbox(String[] deleteCheckbox) {
         this.deleteCheckbox = deleteCheckbox;
     }
@@ -99,6 +102,7 @@ public class EctDeleteData2Action extends ActionSupport {
         return type;
     }
 
+    @StrutsParameter
     public void setType(String type) {
         this.type = type;
     }

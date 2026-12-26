@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.billings.ca.bc.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.utility.TextArgs;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
@@ -177,18 +179,22 @@ public class SupServiceCodeAssoc2Action extends ActionSupport {
         return actionMode;
     }
 
+    @StrutsParameter
     public void setActionMode(String actionMode) {
         this.actionMode = actionMode;
     }
 
+    @StrutsParameter
     public void setSecondaryCode(String secondaryCode) {
         this.secondaryCode = secondaryCode;
     }
 
+    @StrutsParameter
     public void setPrimaryCode(String primaryCode) {
         this.primaryCode = primaryCode;
     }
 
+    @StrutsParameter
     public void setId(String id) {
         this.id = id;
     }

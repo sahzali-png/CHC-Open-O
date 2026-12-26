@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.encounter.oscarConsultationRequest.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.util.Calendar;
@@ -343,6 +345,7 @@ public class EctViewRequest2Action extends ActionSupport {
         return requestId;
     }
 
+    @StrutsParameter
     public void setRequestId(String str) {
         requestId = str;
     }

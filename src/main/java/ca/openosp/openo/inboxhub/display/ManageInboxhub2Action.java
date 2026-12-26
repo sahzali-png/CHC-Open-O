@@ -18,6 +18,8 @@
  */
 package ca.openosp.openo.inboxhub.display;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.util.ArrayList;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -286,6 +288,7 @@ public class ManageInboxhub2Action extends ActionSupport {
      *
      * @return InboxhubQuery the current query object containing filter and pagination settings
      */
+    @StrutsParameter(depth = 1)
     public InboxhubQuery getQuery() {
         return query;
     }

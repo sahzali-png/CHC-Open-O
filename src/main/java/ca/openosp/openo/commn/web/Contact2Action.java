@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.commn.web;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -1323,6 +1325,7 @@ public class Contact2Action extends ActionSupport {
     private Contact contact;
     private ProfessionalContact pcontact;
 
+    @StrutsParameter(depth = 1)
     public Contact getContact() {
         return contact;
     }
@@ -1331,6 +1334,7 @@ public class Contact2Action extends ActionSupport {
         this.contact = contact;
     }
 
+    @StrutsParameter(depth = 1)
     public ProfessionalContact getPcontact() {
         return pcontact;
     }

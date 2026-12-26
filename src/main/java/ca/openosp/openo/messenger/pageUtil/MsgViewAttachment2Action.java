@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.messenger.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -157,6 +159,7 @@ public class MsgViewAttachment2Action extends ActionSupport {
      * 
      * @param str String the attachment/message ID
      */
+    @StrutsParameter
     public void setAttachId(String str) {
         this.attachId = str;
     }

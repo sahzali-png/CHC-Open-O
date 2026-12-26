@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.messenger.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.SpringUtils;
@@ -248,6 +250,7 @@ public class MsgAttachPDF2Action extends ActionSupport {
      * 
      * @param attachmentCount the number of attachments as a string
      */
+    @StrutsParameter
     public void setAttachmentCount(String attachmentCount) {
         this.attachmentCount = attachmentCount;
     }
@@ -266,6 +269,7 @@ public class MsgAttachPDF2Action extends ActionSupport {
      * 
      * @param attachmentTitle the title to set for the attachment
      */
+    @StrutsParameter
     public void setAttachmentTitle(String attachmentTitle) {
         this.attachmentTitle = attachmentTitle;
     }
@@ -284,6 +288,7 @@ public class MsgAttachPDF2Action extends ActionSupport {
      * 
      * @param srcText the HTML content to convert
      */
+    @StrutsParameter
     public void setSrcText(String srcText) {
         this.srcText = srcText;
     }
@@ -302,6 +307,7 @@ public class MsgAttachPDF2Action extends ActionSupport {
      * 
      * @param preview true to enable preview mode, false to disable
      */
+    @StrutsParameter
     public void setIsPreview(boolean preview) {
         isPreview = preview;
     }
@@ -320,6 +326,7 @@ public class MsgAttachPDF2Action extends ActionSupport {
      * 
      * @param attaching true if attachment is in progress
      */
+    @StrutsParameter
     public void setIsAttaching(boolean attaching) {
         isAttaching = attaching;
     }
@@ -338,6 +345,7 @@ public class MsgAttachPDF2Action extends ActionSupport {
      * 
      * @param aNew true to indicate a new session requiring attachment clearing
      */
+    @StrutsParameter
     public void setIsNew(boolean aNew) {
         isNew = aNew;
     }
@@ -356,6 +364,7 @@ public class MsgAttachPDF2Action extends ActionSupport {
      * 
      * @param indexArray the array of indices to set
      */
+    @StrutsParameter
     public void setIndexArray(String[] indexArray) {
         this.indexArray = indexArray;
     }

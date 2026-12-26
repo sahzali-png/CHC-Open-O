@@ -18,6 +18,8 @@
 
 package ca.openosp.openo.appt.status.web;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.SpringUtils;
@@ -148,6 +150,7 @@ public class AppointmentStatus2Action extends ActionSupport {
         return ID;
     }
 
+    @StrutsParameter
     public void setID(int ID) {
         this.ID = ID;
     }
@@ -156,6 +159,7 @@ public class AppointmentStatus2Action extends ActionSupport {
         return apptStatus;
     }
 
+    @StrutsParameter
     public void setApptStatus(String apptStatus) {
         this.apptStatus = apptStatus;
     }
@@ -164,6 +168,7 @@ public class AppointmentStatus2Action extends ActionSupport {
         return apptDesc;
     }
 
+    @StrutsParameter
     public void setApptDesc(String apptDesc) {
         this.apptDesc = apptDesc;
     }
@@ -172,6 +177,7 @@ public class AppointmentStatus2Action extends ActionSupport {
         return apptOldColor;
     }
 
+    @StrutsParameter
     public void setApptOldColor(String apptOldColor) {
         this.apptOldColor = apptOldColor;
     }
@@ -180,6 +186,7 @@ public class AppointmentStatus2Action extends ActionSupport {
         return apptColor;
     }
 
+    @StrutsParameter
     public void setApptColor(String apptColor) {
         this.apptColor = apptColor;
     }

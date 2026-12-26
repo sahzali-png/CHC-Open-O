@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.encounter.oscarConsultationRequest.config.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -111,6 +113,7 @@ public class EctConAddDepartment2Action extends ActionSupport {
         return name;
     }
 
+    @StrutsParameter
     public void setName(String name) {
         this.name = name;
     }
@@ -119,6 +122,7 @@ public class EctConAddDepartment2Action extends ActionSupport {
         return address;
     }
 
+    @StrutsParameter
     public void setAddress(String address) {
         this.address = address;
     }
@@ -127,6 +131,7 @@ public class EctConAddDepartment2Action extends ActionSupport {
         return city;
     }
 
+    @StrutsParameter
     public void setCity(String city) {
         this.city = city;
     }
@@ -135,6 +140,7 @@ public class EctConAddDepartment2Action extends ActionSupport {
         return province;
     }
 
+    @StrutsParameter
     public void setProvince(String province) {
         this.province = province;
     }
@@ -143,6 +149,7 @@ public class EctConAddDepartment2Action extends ActionSupport {
         return country;
     }
 
+    @StrutsParameter
     public void setCountry(String country) {
         this.country = country;
     }
@@ -151,6 +158,7 @@ public class EctConAddDepartment2Action extends ActionSupport {
         return postal;
     }
 
+    @StrutsParameter
     public void setPostal(String postal) {
         this.postal = postal;
     }
@@ -159,6 +167,7 @@ public class EctConAddDepartment2Action extends ActionSupport {
         return phone;
     }
 
+    @StrutsParameter
     public void setPhone(String phone) {
         this.phone = phone;
     }
@@ -167,6 +176,7 @@ public class EctConAddDepartment2Action extends ActionSupport {
         return fax;
     }
 
+    @StrutsParameter
     public void setFax(String fax) {
         this.fax = fax;
     }
@@ -175,6 +185,7 @@ public class EctConAddDepartment2Action extends ActionSupport {
         return website;
     }
 
+    @StrutsParameter
     public void setWebsite(String website) {
         this.website = website;
     }
@@ -183,6 +194,7 @@ public class EctConAddDepartment2Action extends ActionSupport {
         return email;
     }
 
+    @StrutsParameter
     public void setEmail(String email) {
         this.email = email;
     }
@@ -191,6 +203,7 @@ public class EctConAddDepartment2Action extends ActionSupport {
         return whichType;
     }
 
+    @StrutsParameter
     public void setWhichType(int whichType) {
         this.whichType = whichType;
     }
@@ -199,6 +212,7 @@ public class EctConAddDepartment2Action extends ActionSupport {
         return id;
     }
 
+    @StrutsParameter
     public void setId(String id) {
         this.id = id;
     }
@@ -207,6 +221,7 @@ public class EctConAddDepartment2Action extends ActionSupport {
         return annotation;
     }
 
+    @StrutsParameter
     public void setAnnotation(String annotation) {
         this.annotation = annotation;
     }

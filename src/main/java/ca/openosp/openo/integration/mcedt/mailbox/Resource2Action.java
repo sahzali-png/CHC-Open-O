@@ -23,6 +23,8 @@
  */
 package ca.openosp.openo.integration.mcedt.mailbox;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.SpringUtils;
@@ -275,6 +277,7 @@ public class Resource2Action extends ActionSupport {
         return resourceType;
     }
 
+    @StrutsParameter
     public void setResourceType(String resourceType) {
         this.resourceType = resourceType;
     }
@@ -283,6 +286,7 @@ public class Resource2Action extends ActionSupport {
         return status;
     }
 
+    @StrutsParameter
     public void setStatus(String status) {
         this.status = status;
     }
@@ -291,6 +295,7 @@ public class Resource2Action extends ActionSupport {
         return pageNo;
     }
 
+    @StrutsParameter
     public void setPageNo(Integer pageNo) {
         this.pageNo = pageNo;
     }
@@ -330,6 +335,7 @@ public class Resource2Action extends ActionSupport {
         return serviceIdSent;
     }
 
+    @StrutsParameter
     public void setServiceIdSent(String serviceId) {
         this.serviceIdSent = serviceId;
     }

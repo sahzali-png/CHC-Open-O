@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.eform;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -121,6 +123,7 @@ public class EFormAttachDocs2Action
         return requestId;
     }
 
+    @StrutsParameter
     public void setRequestId(String requestId) {
         this.requestId = requestId;
     }
@@ -129,6 +132,7 @@ public class EFormAttachDocs2Action
         return demoNo;
     }
 
+    @StrutsParameter
     public void setDemoNo(String demoNo) {
         this.demoNo = demoNo;
     }
@@ -137,6 +141,7 @@ public class EFormAttachDocs2Action
         return providerNo;
     }
 
+    @StrutsParameter
     public void setProviderNo(String providerNo) {
         this.providerNo = providerNo;
     }
@@ -145,6 +150,7 @@ public class EFormAttachDocs2Action
         return attachedDocs;
     }
 
+    @StrutsParameter
     public void setAttachedDocs(String[] attachedDocs) {
         this.attachedDocs = attachedDocs;
     }

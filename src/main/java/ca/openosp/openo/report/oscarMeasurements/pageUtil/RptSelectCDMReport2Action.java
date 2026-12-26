@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.report.oscarMeasurements.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.util.*;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -111,6 +113,7 @@ public final class RptSelectCDMReport2Action extends ActionSupport {
         return forward;
     }
 
+    @StrutsParameter
     public void setForward(String forward) {
         this.forward = forward;
     }

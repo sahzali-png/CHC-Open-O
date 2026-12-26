@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.login;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.commn.IsPropertiesOn;
 import ca.openosp.openo.commn.dao.*;
 import ca.openosp.openo.commn.model.*;
@@ -822,6 +824,7 @@ public final class Login2Action extends ActionSupport {
         return username;
     }
 
+    @StrutsParameter
     public void setUsername(String username) {
         this.username = username;
     }
@@ -830,6 +833,7 @@ public final class Login2Action extends ActionSupport {
         return password;
     }
 
+    @StrutsParameter
     public void setPassword(String password) {
         this.password = password;
     }
@@ -838,6 +842,7 @@ public final class Login2Action extends ActionSupport {
         return pin;
     }
 
+    @StrutsParameter
     public void setPin(String pin) {
         this.pin = pin;
     }
@@ -846,6 +851,7 @@ public final class Login2Action extends ActionSupport {
         return propname;
     }
 
+    @StrutsParameter
     public void setPropname(String propname) {
         this.propname = propname;
     }
@@ -854,6 +860,7 @@ public final class Login2Action extends ActionSupport {
         return oldPassword;
     }
 
+    @StrutsParameter
     public void setOldPassword(String oldPassword) {
         this.oldPassword = oldPassword;
     }
@@ -862,6 +869,7 @@ public final class Login2Action extends ActionSupport {
         return newPassword;
     }
 
+    @StrutsParameter
     public void setNewPassword(String newPassword) {
         this.newPassword = newPassword;
     }
@@ -870,6 +878,7 @@ public final class Login2Action extends ActionSupport {
         return confirmPassword;
     }
 
+    @StrutsParameter
     public void setConfirmPassword(String confirmPassword) {
         this.confirmPassword = confirmPassword;
     }
@@ -878,6 +887,7 @@ public final class Login2Action extends ActionSupport {
         return code;
     }
 
+    @StrutsParameter
     public void setCode(String code) {
         this.code = code;
     }
@@ -886,6 +896,7 @@ public final class Login2Action extends ActionSupport {
         return mfaRegistrationFlow;
     }
 
+    @StrutsParameter
     public void setMfaRegistrationFlow(boolean mfaRegistrationFlow) {
         this.mfaRegistrationFlow = mfaRegistrationFlow;
     }

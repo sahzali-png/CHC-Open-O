@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.encounter.oscarConsultationRequest.config.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 import java.util.ResourceBundle;
 
@@ -105,6 +107,7 @@ public class EctConEditInstitutions2Action extends ActionSupport {
         return id;
     }
 
+    @StrutsParameter
     public void setId(String id) {
         this.id = id;
     }
@@ -116,6 +119,7 @@ public class EctConEditInstitutions2Action extends ActionSupport {
         return delete;
     }
 
+    @StrutsParameter
     public void setDelete(String str) {
         MiscUtils.getLogger().debug("setter delete");
         delete = str;
@@ -128,6 +132,7 @@ public class EctConEditInstitutions2Action extends ActionSupport {
         return specialists;
     }
 
+    @StrutsParameter
     public void setSpecialists(String str[]) {
         MiscUtils.getLogger().debug("setter specialists");
         specialists = str;

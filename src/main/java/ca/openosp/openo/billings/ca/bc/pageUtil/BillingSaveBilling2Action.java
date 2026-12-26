@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.billings.ca.bc.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 
 import ca.openosp.openo.appt.ApptStatusData;
@@ -425,6 +427,7 @@ public class BillingSaveBilling2Action extends ActionSupport {
         return submit;
     }
 
+    @StrutsParameter
     public void setSubmit(String submit) {
         this.submit = submit;
     }
@@ -433,6 +436,7 @@ public class BillingSaveBilling2Action extends ActionSupport {
         return billingIds;
     }
 
+    @StrutsParameter
     public void setBillingIds(String[] billingIds) {
         this.billingIds = billingIds;
     }

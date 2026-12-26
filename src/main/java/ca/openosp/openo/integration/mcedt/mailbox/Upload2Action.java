@@ -23,6 +23,8 @@
  */
 package ca.openosp.openo.integration.mcedt.mailbox;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.SpringUtils;
@@ -426,6 +428,7 @@ public class Upload2Action extends ActionSupport implements UploadedFilesAware {
         return description;
     }
 
+    @StrutsParameter
     public void setDescription(String description) {
         this.description = description;
     }
@@ -434,6 +437,7 @@ public class Upload2Action extends ActionSupport implements UploadedFilesAware {
         return resourceType;
     }
 
+    @StrutsParameter
     public void setResourceType(String resourceType) {
         this.resourceType = resourceType;
     }
@@ -442,6 +446,7 @@ public class Upload2Action extends ActionSupport implements UploadedFilesAware {
         return fileName;
     }
 
+    @StrutsParameter
     public void setFileName(String fileName) {
         this.fileName = fileName;
     }
@@ -450,6 +455,7 @@ public class Upload2Action extends ActionSupport implements UploadedFilesAware {
         return resourceId;
     }
 
+    @StrutsParameter
     public void setResourceId(BigInteger resourceId) {
         this.resourceId = resourceId;
     }

@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.www;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.util.Iterator;
 import java.util.List;
 
@@ -164,6 +166,7 @@ public class IssueAdmin2Action extends ActionSupport {
 
     private Issue issueAdmin;
 
+    @StrutsParameter(depth = 1)
     public Issue getIssueAdmin() {
         return issueAdmin;
     }

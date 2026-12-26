@@ -1,6 +1,8 @@
 //CHECKSTYLE:OFF
 package ca.openosp.openo.contactRegistry;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 
 import org.apache.struts2.ActionSupport;
@@ -190,6 +192,7 @@ public class ProfessionalSpecialist2Action extends ActionSupport {
      *
      * @param actionType String the action type path that determines which method to invoke
      */
+    @StrutsParameter
     public void setActionType(String actionType) {
         this.actionType = actionType;
     }

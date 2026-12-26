@@ -24,6 +24,8 @@
 
 package ca.openosp.openo.commn.web;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 
@@ -330,6 +332,7 @@ public class DxresearchReport2Action extends ActionSupport {
         return quickListName;
     }
 
+    @StrutsParameter
     public void setQuickListName(String quickListName) {
         this.quickListName = quickListName;
     }

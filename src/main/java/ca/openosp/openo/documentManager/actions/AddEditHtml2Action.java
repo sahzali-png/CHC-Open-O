@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.documentManager.actions;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.File;
 import java.io.IOException;
 import java.util.Date;
@@ -225,6 +227,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return function;
     }
 
+    @StrutsParameter
     public void setFunction(String function) {
         this.function = function;
     }
@@ -233,6 +236,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return functionId;
     }
 
+    @StrutsParameter
     public void setFunctionId(String functionId) {
         this.functionId = functionId;
     }
@@ -241,6 +245,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return docType;
     }
 
+    @StrutsParameter
     public void setDocType(String docType) {
         this.docType = docType;
     }
@@ -249,6 +254,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return docClass;
     }
 
+    @StrutsParameter
     public void setDocClass(String docClass) {
         this.docClass = docClass;
     }
@@ -257,6 +263,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return docSubClass;
     }
 
+    @StrutsParameter
     public void setDocSubClass(String docSubClass) {
         this.docSubClass = docSubClass;
     }
@@ -265,6 +272,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return docDesc;
     }
 
+    @StrutsParameter
     public void setDocDesc(String docDesc) {
         this.docDesc = docDesc;
     }
@@ -273,6 +281,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return docCreator;
     }
 
+    @StrutsParameter
     public void setDocCreator(String docCreator) {
         this.docCreator = docCreator;
     }
@@ -281,6 +290,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return responsibleId;
     }
 
+    @StrutsParameter
     public void setResponsibleId(String responsibleId) {
         this.responsibleId = responsibleId;
     }
@@ -289,6 +299,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return source;
     }
 
+    @StrutsParameter
     public void setSource(String source) {
         this.source = source;
     }
@@ -297,6 +308,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return sourceFacility;
     }
 
+    @StrutsParameter
     public void setSourceFacility(String sourceFacility) {
         this.sourceFacility = sourceFacility;
     }
@@ -305,6 +317,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return mode;
     }
 
+    @StrutsParameter
     public void setMode(String mode) {
         this.mode = mode;
     }
@@ -313,6 +326,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return docPublic;
     }
 
+    @StrutsParameter
     public void setDocPublic(String docPublic) {
         this.docPublic = docPublic;
     }
@@ -321,6 +335,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return observationDate;
     }
 
+    @StrutsParameter
     public void setObservationDate(String observationDate) {
         this.observationDate = observationDate;
     }
@@ -329,6 +344,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return reviewerId;
     }
 
+    @StrutsParameter
     public void setReviewerId(String reviewerId) {
         this.reviewerId = reviewerId;
     }
@@ -337,6 +353,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return reviewDateTime;
     }
 
+    @StrutsParameter
     public void setReviewDateTime(String reviewDateTime) {
         this.reviewDateTime = reviewDateTime;
     }
@@ -345,6 +362,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return contentDateTime;
     }
 
+    @StrutsParameter
     public void setContentDateTime(String contentDateTime) {
         this.contentDateTime = contentDateTime;
     }
@@ -353,6 +371,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return reviewDoc;
     }
 
+    @StrutsParameter
     public void setReviewDoc(boolean reviewDoc) {
         this.reviewDoc = reviewDoc;
     }
@@ -361,6 +380,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return html;
     }
 
+    @StrutsParameter
     public void setHtml(String html) {
         this.html = html;
     }
@@ -382,6 +402,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return appointmentNo;
     }
 
+    @StrutsParameter
     public void setAppointmentNo(String appointment) {
         this.appointmentNo = appointment;
     }
@@ -390,6 +411,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return restrictToProgram;
     }
 
+    @StrutsParameter
     public void setRestrictToProgram(boolean restrictToProgram) {
         this.restrictToProgram = restrictToProgram;
     }
@@ -398,6 +420,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return receivedDate;
     }
 
+    @StrutsParameter
     public void setReceivedDate(String receivedDate) {
         this.receivedDate = receivedDate;
     }
@@ -406,6 +429,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return abnormal;
     }
 
+    @StrutsParameter
     public void setAbnormal(String abnormal) {
         this.abnormal = abnormal;
     }
@@ -414,6 +438,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return extraReviewerId;
     }
 
+    @StrutsParameter
     public void setExtraReviewerId(String extraReviewerId) {
         this.extraReviewerId = extraReviewerId;
     }
@@ -422,6 +447,7 @@ public class AddEditHtml2Action extends ActionSupport implements UploadedFilesAw
         return extraReviewDoc;
     }
 
+    @StrutsParameter
     public void setExtraReviewDoc(boolean extraReviewDoc) {
         this.extraReviewDoc = extraReviewDoc;
     }

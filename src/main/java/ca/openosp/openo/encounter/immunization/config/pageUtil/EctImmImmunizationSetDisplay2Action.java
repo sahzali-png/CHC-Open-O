@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.encounter.immunization.config.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.SpringUtils;
@@ -66,6 +68,7 @@ public class EctImmImmunizationSetDisplay2Action extends ActionSupport {
         return setId;
     }
 
+    @StrutsParameter
     public void setSetId(String str) {
         MiscUtils.getLogger().debug("set setId".concat(String.valueOf(String.valueOf(setId))));
         setId = str;

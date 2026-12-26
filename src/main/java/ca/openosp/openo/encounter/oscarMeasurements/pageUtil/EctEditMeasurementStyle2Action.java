@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.encounter.oscarMeasurements.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -92,6 +94,7 @@ public class EctEditMeasurementStyle2Action extends ActionSupport {
         return this.groupName;
     }
 
+    @StrutsParameter
     public void setGroupName(String groupName) {
         this.groupName = groupName;
     }
@@ -102,6 +105,7 @@ public class EctEditMeasurementStyle2Action extends ActionSupport {
         return this.styleSheet;
     }
 
+    @StrutsParameter
     public void setStyleSheet(String styleSheet) {
         this.styleSheet = styleSheet;
     }

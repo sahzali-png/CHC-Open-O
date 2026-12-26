@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.prescript.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.SpringUtils;
@@ -168,6 +170,7 @@ public final class RxStash2Action extends ActionSupport {
         return this.action;
     }
 
+    @StrutsParameter
     public void setAction(String RHS) {
         this.action = RHS;
     }
@@ -176,6 +179,7 @@ public final class RxStash2Action extends ActionSupport {
         return this.stashId;
     }
 
+    @StrutsParameter
     public void setStashId(int RHS) {
         this.stashId = RHS;
     }

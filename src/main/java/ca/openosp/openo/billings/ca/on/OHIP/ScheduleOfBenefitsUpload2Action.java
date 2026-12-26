@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.billings.ca.on.OHIP;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.SpringUtils;
@@ -199,6 +201,7 @@ public class ScheduleOfBenefitsUpload2Action extends ActionSupport implements Up
         return updateAssistantFees;
     }
 
+    @StrutsParameter
     public void setUpdateAssistantFees(boolean updateAssistantFees) {
         this.updateAssistantFees = updateAssistantFees;
     }
@@ -207,6 +210,7 @@ public class ScheduleOfBenefitsUpload2Action extends ActionSupport implements Up
         return updateAnaesthetistFees;
     }
 
+    @StrutsParameter
     public void setUpdateAnaesthetistFees(boolean updateAnaesthetistFees) {
         this.updateAnaesthetistFees = updateAnaesthetistFees;
     }
@@ -215,6 +219,7 @@ public class ScheduleOfBenefitsUpload2Action extends ActionSupport implements Up
         return updateAssistantFeesValue;
     }
 
+    @StrutsParameter
     public void setUpdateAssistantFeesValue(BigDecimal updateAssistantFeesValue) {
         this.updateAssistantFeesValue = updateAssistantFeesValue;
     }
@@ -223,6 +228,7 @@ public class ScheduleOfBenefitsUpload2Action extends ActionSupport implements Up
         return updateAnaesthetistFeesValue;
     }
 
+    @StrutsParameter
     public void setUpdateAnaesthetistFeesValue(BigDecimal updateAnaesthetistFeesValue) {
         this.updateAnaesthetistFeesValue = updateAnaesthetistFeesValue;
     }

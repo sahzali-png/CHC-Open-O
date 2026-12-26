@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.eform.upload;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.util.List;
 import org.apache.struts2.ActionSupport;
 import org.apache.struts2.action.UploadedFilesAware;
@@ -97,6 +99,7 @@ public class HtmlUpload2Action extends ActionSupport implements UploadedFilesAwa
         return formName;
     }
 
+    @StrutsParameter
     public void setFormName(String formName) {
         this.formName = formName;
     }
@@ -105,6 +108,7 @@ public class HtmlUpload2Action extends ActionSupport implements UploadedFilesAwa
         return subject;
     }
 
+    @StrutsParameter
     public void setSubject(String subject) {
         this.subject = subject;
     }
@@ -113,6 +117,7 @@ public class HtmlUpload2Action extends ActionSupport implements UploadedFilesAwa
         return showLatestFormOnly;
     }
 
+    @StrutsParameter
     public void setShowLatestFormOnly(boolean showLatestFormOnly) {
         this.showLatestFormOnly = showLatestFormOnly;
     }
@@ -121,6 +126,7 @@ public class HtmlUpload2Action extends ActionSupport implements UploadedFilesAwa
         return patientIndependent;
     }
 
+    @StrutsParameter
     public void setPatientIndependent(boolean patientIndependent) {
         this.patientIndependent = patientIndependent;
     }
@@ -129,6 +135,7 @@ public class HtmlUpload2Action extends ActionSupport implements UploadedFilesAwa
         return roleType;
     }
 
+    @StrutsParameter
     public void setRoleType(String roleType) {
         this.roleType = roleType;
     }

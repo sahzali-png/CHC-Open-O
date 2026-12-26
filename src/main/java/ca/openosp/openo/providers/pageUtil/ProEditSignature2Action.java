@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.providers.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.SpringUtils;
 
@@ -78,6 +80,7 @@ public class ProEditSignature2Action extends ActionSupport {
         return signature;
     }
 
+    @StrutsParameter
     public void setSignature(String str) {
         MiscUtils.getLogger().debug("signature has been set");
         signature = str;

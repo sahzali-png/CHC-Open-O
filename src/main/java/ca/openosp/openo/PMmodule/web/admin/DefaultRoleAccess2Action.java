@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.PMmodule.web.admin;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 
@@ -256,6 +258,7 @@ public class DefaultRoleAccess2Action extends ActionSupport {
      *
      * @return DefaultRoleAccess the form object being edited or saved
      */
+    @StrutsParameter(depth = 1)
     public DefaultRoleAccess getForm() {
         return form;
     }

@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.encounter.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.services.security.SecurityManager;
 import org.apache.struts2.ActionSupport;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -303,6 +305,7 @@ public class EctDisplayAction extends ActionSupport {
      *
      * @param enabled Boolean flag that indicates if the actions is enabled.
      */
+    @StrutsParameter
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }

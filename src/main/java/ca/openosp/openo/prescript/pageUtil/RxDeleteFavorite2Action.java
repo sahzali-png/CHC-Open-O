@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.prescript.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -70,6 +72,7 @@ public final class RxDeleteFavorite2Action extends ActionSupport {
         return (this.favoriteId);
     }
 
+    @StrutsParameter
     public void setFavoriteId(String favoriteId) {
         this.favoriteId = favoriteId;
     }

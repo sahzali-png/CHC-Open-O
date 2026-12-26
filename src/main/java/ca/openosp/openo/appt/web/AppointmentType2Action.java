@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.appt.web;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 
@@ -157,6 +159,7 @@ public class AppointmentType2Action extends ActionSupport {
         return typeNo;
     }
 
+    @StrutsParameter
     public void setTypeNo(int typeNo) {
         this.typeNo = typeNo;
     }
@@ -165,6 +168,7 @@ public class AppointmentType2Action extends ActionSupport {
         return id;
     }
 
+    @StrutsParameter
     public void setId(Integer id) {
         this.id = id;
     }
@@ -173,6 +177,7 @@ public class AppointmentType2Action extends ActionSupport {
         return name;
     }
 
+    @StrutsParameter
     public void setName(String name) {
         this.name = name;
     }
@@ -181,6 +186,7 @@ public class AppointmentType2Action extends ActionSupport {
         return notes;
     }
 
+    @StrutsParameter
     public void setNotes(String notes) {
         this.notes = notes;
     }
@@ -189,6 +195,7 @@ public class AppointmentType2Action extends ActionSupport {
         return reason;
     }
 
+    @StrutsParameter
     public void setReason(String reason) {
         this.reason = reason;
     }
@@ -197,6 +204,7 @@ public class AppointmentType2Action extends ActionSupport {
         return location;
     }
 
+    @StrutsParameter
     public void setLocation(String location) {
         this.location = location;
     }
@@ -205,6 +213,7 @@ public class AppointmentType2Action extends ActionSupport {
         return resources;
     }
 
+    @StrutsParameter
     public void setResources(String resources) {
         this.resources = resources;
     }
@@ -213,6 +222,7 @@ public class AppointmentType2Action extends ActionSupport {
         return duration;
     }
 
+    @StrutsParameter
     public void setDuration(int duration) {
         this.duration = duration;
     }

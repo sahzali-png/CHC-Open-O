@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.integration.mcedt;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.SpringUtils;
@@ -151,6 +153,7 @@ public class Update2Action extends ActionSupport implements UploadedFilesAware {
         return resourceId;
     }
 
+    @StrutsParameter
     public void setResourceId(String resourceId) {
         this.resourceId = resourceId;
     }

@@ -27,6 +27,8 @@
 package ca.openosp.openo.prescript.pageUtil;
 
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -242,6 +244,7 @@ public final class RxSearchAllergy2Action extends ActionSupport {
         return searchString;
     }
 
+    @StrutsParameter
     public void setSearchString(String searchString) {
         this.searchString = searchString;
     }
@@ -250,6 +253,7 @@ public final class RxSearchAllergy2Action extends ActionSupport {
         return type5;
     }
 
+    @StrutsParameter
     public void setType5(boolean type5) {
         this.type5 = type5;
     }
@@ -258,6 +262,7 @@ public final class RxSearchAllergy2Action extends ActionSupport {
         return type4;
     }
 
+    @StrutsParameter
     public void setType4(boolean type4) {
         this.type4 = type4;
     }
@@ -266,6 +271,7 @@ public final class RxSearchAllergy2Action extends ActionSupport {
         return type3;
     }
 
+    @StrutsParameter
     public void setType3(boolean type3) {
         this.type3 = type3;
     }
@@ -274,6 +280,7 @@ public final class RxSearchAllergy2Action extends ActionSupport {
         return type2;
     }
 
+    @StrutsParameter
     public void setType2(boolean type2) {
         this.type2 = type2;
     }
@@ -282,6 +289,7 @@ public final class RxSearchAllergy2Action extends ActionSupport {
         return type1;
     }
 
+    @StrutsParameter
     public void setType1(boolean type1) {
         this.type1 = type1;
     }

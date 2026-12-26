@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.providers.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.SpringUtils;
 
@@ -76,6 +78,7 @@ public class ProEditFaxNum2Action extends ActionSupport {
         return faxNumber;
     }
 
+    @StrutsParameter
     public void setFaxNumber(String faxNumber) {
         this.faxNumber = faxNumber;
     }

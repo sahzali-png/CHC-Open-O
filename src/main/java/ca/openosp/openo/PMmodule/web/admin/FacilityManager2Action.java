@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.PMmodule.web.admin;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.utility.TextArgs;
 import ca.openosp.openo.managers.SecurityInfoManager;
 
@@ -293,6 +295,7 @@ public class FacilityManager2Action extends ActionSupport {
     private Facility facility;
     private List<EForm> registrationIntakeForms;
 
+    @StrutsParameter(depth = 1)
     public Facility getFacility() {
         return facility;
     }

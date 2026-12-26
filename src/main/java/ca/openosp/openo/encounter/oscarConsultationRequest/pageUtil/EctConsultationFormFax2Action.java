@@ -10,6 +10,8 @@
 
 package ca.openosp.openo.encounter.oscarConsultationRequest.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import com.itextpdf.text.DocumentException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -250,18 +252,21 @@ public class EctConsultationFormFax2Action extends ActionSupport {
     public String getMethod() {
         return method;
     }
+    @StrutsParameter
     public void setMethod(String method) {
         this.method = method;
     }
     public String getRecipient() {
         return recipient;
     }
+    @StrutsParameter
     public void setRecipient(String recipient) {
         this.recipient = recipient;
     }
     public String getFrom() {
         return from;
     }
+    @StrutsParameter
     public void setFrom(String from) {
         this.from = from;
     }
@@ -271,18 +276,21 @@ public class EctConsultationFormFax2Action extends ActionSupport {
         }
         return recipientFaxNumber;
     }
+    @StrutsParameter
     public void setRecipientFaxNumber(String recipientFaxNumber) {
         this.recipientFaxNumber = recipientFaxNumber;
     }
     public String getSendersPhone() {
         return sendersPhone;
     }
+    @StrutsParameter
     public void setSendersPhone(String sendersPhone) {
         this.sendersPhone = sendersPhone;
     }
     public String getSendersFax() {
         return sendersFax;
     }
+    @StrutsParameter
     public void setSendersFax(String sendersFax) {
         this.sendersFax = sendersFax;
     }
@@ -291,6 +299,7 @@ public class EctConsultationFormFax2Action extends ActionSupport {
         return senderFaxNumber;
     }
 
+    @StrutsParameter
     public void setSenderFaxNumber(String senderFaxNumber) {
         this.senderFaxNumber = senderFaxNumber;
     }
@@ -298,24 +307,28 @@ public class EctConsultationFormFax2Action extends ActionSupport {
     public String getComments() {
         return comments;
     }
+    @StrutsParameter
     public void setComments(String comments) {
         this.comments = comments;
     }
     public String getRequestId() {
         return requestId;
     }
+    @StrutsParameter
     public void setRequestId(String requestId) {
         this.requestId = requestId;
     }
     public String getTransType() {
         return transType;
     }
+    @StrutsParameter
     public void setTransType(String transType) {
         this.transType = transType;
     }
     public String getDemographicNo() {
         return demographicNo;
     }
+    @StrutsParameter
     public void setDemographicNo(String demographicNo) {
         this.demographicNo = demographicNo;
     }
@@ -325,12 +338,14 @@ public class EctConsultationFormFax2Action extends ActionSupport {
         }
         return faxRecipients;
     }
+    @StrutsParameter
     public void setFaxRecipients(String[] faxRecipients) {
         this.faxRecipients = faxRecipients;
     }
     public boolean isCoverpage() {
         return coverpage;
     }
+    @StrutsParameter
     public void setCoverpage(boolean coverpage) {
         this.coverpage = coverpage;
     }

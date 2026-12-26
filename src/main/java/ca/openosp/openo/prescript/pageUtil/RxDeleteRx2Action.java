@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.prescript.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 import java.util.Date;
 import java.util.HashMap;
@@ -464,6 +466,7 @@ public final class RxDeleteRx2Action extends ActionSupport {
      *
      * @param RHS String comma-separated drug IDs
      */
+    @StrutsParameter
     public void setDrugList(String RHS) {
         this.drugList = RHS;
     }

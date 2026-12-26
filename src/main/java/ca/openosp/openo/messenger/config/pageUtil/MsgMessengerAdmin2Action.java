@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.messenger.config.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.commn.dao.GroupMembersDao;
 import ca.openosp.openo.commn.dao.GroupsDao;
 import ca.openosp.openo.commn.model.GroupMembers;
@@ -431,6 +433,7 @@ public class MsgMessengerAdmin2Action extends ActionSupport {
      * 
      * @param update The button value to set
      */
+    @StrutsParameter
     public void setUpdate(String update) {
         this.update = update;
     }
@@ -452,6 +455,7 @@ public class MsgMessengerAdmin2Action extends ActionSupport {
      * 
      * @param delete The button value to set
      */
+    @StrutsParameter
     public void setDelete(String delete) {
         this.delete = delete;
     }
@@ -470,6 +474,7 @@ public class MsgMessengerAdmin2Action extends ActionSupport {
      * 
      * @param provider The provider ID array to set
      */
+    @StrutsParameter
     public void setProvider(String[] provider) {
         this.provider = provider;
     }
@@ -491,6 +496,7 @@ public class MsgMessengerAdmin2Action extends ActionSupport {
      * 
      * @param prov The provider ID array to set
      */
+    @StrutsParameter
     public void setProviders(String[] prov) {
         this.provider = prov;
     }
@@ -512,6 +518,7 @@ public class MsgMessengerAdmin2Action extends ActionSupport {
      * 
      * @param grpNo The group number to set
      */
+    @StrutsParameter
     public void setGrpNo(String grpNo) {
         this.grpNo = grpNo;
     }

@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.eform.actions;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import org.apache.struts2.ActionSupport;
 import org.apache.struts2.ServletActionContext;
 import ca.openosp.openo.managers.SecurityInfoManager;
@@ -63,6 +65,7 @@ public class AddToGroup2Action extends ActionSupport {
         return fid;
     }
 
+    @StrutsParameter
     public void setFid(String fid) {
         this.fid = fid;
     }
@@ -71,6 +74,7 @@ public class AddToGroup2Action extends ActionSupport {
         return groupName;
     }
 
+    @StrutsParameter
     public void setGroupName(String groupName) {
         this.groupName = groupName;
     }

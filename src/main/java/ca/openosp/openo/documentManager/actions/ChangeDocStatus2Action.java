@@ -10,6 +10,8 @@
 
 package ca.openosp.openo.documentManager.actions;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -65,18 +67,22 @@ public class ChangeDocStatus2Action extends ActionSupport {
         return statusP;
     }
 
+    @StrutsParameter
     public void setDocTypeD(String docTypeD) {
         this.docTypeD = docTypeD;
     }
 
+    @StrutsParameter
     public void setDocTypeP(String docTypeP) {
         this.docTypeP = docTypeP;
     }
 
+    @StrutsParameter
     public void setStatusD(String statusD) {
         this.statusD = statusD;
     }
 
+    @StrutsParameter
     public void setStatusP(String statusP) {
         this.statusP = statusP;
     }

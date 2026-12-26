@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.dxresearch.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
@@ -292,6 +294,7 @@ public class dxResearchLoadAssociations2Action extends ActionSupport implements 
         return replace;
     }
 
+    @StrutsParameter
     public void setReplace(boolean replace) {
         this.replace = replace;
     }

@@ -28,6 +28,8 @@
 
 package ca.openosp.openo.billings.ca.on.administration;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import org.apache.struts2.ServletActionContext;
@@ -98,6 +100,7 @@ public class GstControl2Action extends ActionSupport implements ServletRequestAw
         return gstPercent;
     }
 
+    @StrutsParameter
     public void setGstPercent(String gstPercent) {
         this.gstPercent = gstPercent;
     }

@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.commn.web;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.util.Arrays;
 import java.util.List;
 
@@ -119,6 +121,7 @@ public class Episode2Action extends ActionSupport {
 
     private Episode episode;
 
+    @StrutsParameter(depth = 1)
     public Episode getEpisode() {
         return episode;
     }

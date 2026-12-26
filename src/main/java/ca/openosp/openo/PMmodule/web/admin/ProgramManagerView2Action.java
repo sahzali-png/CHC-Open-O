@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.PMmodule.web.admin;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.utility.TextArgs;
 import ca.openosp.openo.utility.PatientAccessGuard;
 import ca.openosp.openo.managers.SecurityInfoManager;
@@ -841,6 +843,7 @@ public class ProgramManagerView2Action extends ActionSupport {
         return radioRejectionReason;
     }
 
+    @StrutsParameter
     public void setRadioRejectionReason(String radioRejectionReason) {
         this.radioRejectionReason = radioRejectionReason;
     }
@@ -855,6 +858,7 @@ public class ProgramManagerView2Action extends ActionSupport {
     /**
      * @param tab The tab to set.
      */
+    @StrutsParameter
     public void setTab(String tab) {
         this.tab = tab;
     }
@@ -869,6 +873,7 @@ public class ProgramManagerView2Action extends ActionSupport {
     /**
      * @param subtab the subtab to set
      */
+    @StrutsParameter
     public void setSubtab(String subtab) {
         this.subtab = subtab;
     }
@@ -883,6 +888,7 @@ public class ProgramManagerView2Action extends ActionSupport {
     /**
      * @param clientId The clientId to set.
      */
+    @StrutsParameter
     public void setClientId(String clientId) {
         this.clientId = clientId;
     }
@@ -891,6 +897,7 @@ public class ProgramManagerView2Action extends ActionSupport {
         return queueId;
     }
 
+    @StrutsParameter
     public void setQueueId(String queueId) {
         this.queueId = queueId;
     }
@@ -909,6 +916,7 @@ public class ProgramManagerView2Action extends ActionSupport {
         return vacancyOrTemplateId;
     }
 
+    @StrutsParameter
     public void setVacancyOrTemplateId(String vacancyOrTemplateId) {
         this.vacancyOrTemplateId = vacancyOrTemplateId;
     }

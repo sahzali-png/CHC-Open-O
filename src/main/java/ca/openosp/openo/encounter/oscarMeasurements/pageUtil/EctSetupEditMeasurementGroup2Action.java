@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.encounter.oscarMeasurements.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.HashMap;
@@ -73,6 +75,7 @@ public class EctSetupEditMeasurementGroup2Action extends ActionSupport {
 
     private String groupName;
 
+    @StrutsParameter
     public void setGroupName(String groupName) {
         this.groupName = groupName;
     }

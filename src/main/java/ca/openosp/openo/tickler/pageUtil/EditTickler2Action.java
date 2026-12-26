@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.tickler.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import org.apache.struts2.ActionSupport;
 import org.apache.logging.log4j.Logger;
 import org.apache.struts2.ServletActionContext;
@@ -276,6 +278,7 @@ public class EditTickler2Action extends ActionSupport {
         return activeText;
     }
 
+    @StrutsParameter
     public void setActiveText(String[] activeText) {
         this.activeText = activeText;
     }
@@ -284,6 +287,7 @@ public class EditTickler2Action extends ActionSupport {
         return inactiveText;
     }
 
+    @StrutsParameter
     public void setInactiveText(String[] inactiveText) {
         this.inactiveText = inactiveText;
     }

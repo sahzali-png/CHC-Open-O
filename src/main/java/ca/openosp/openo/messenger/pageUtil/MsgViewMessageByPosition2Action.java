@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.messenger.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 
 import jakarta.persistence.EntityManager;
@@ -170,6 +172,7 @@ public class MsgViewMessageByPosition2Action extends ActionSupport {
         return messageID;
     }
 
+    @StrutsParameter
     public void setMessageID(String messageID) {
         this.messageID = messageID;
     }
@@ -178,6 +181,7 @@ public class MsgViewMessageByPosition2Action extends ActionSupport {
         return from;
     }
 
+    @StrutsParameter
     public void setFrom(String from) {
         this.from = from;
     }
@@ -186,6 +190,7 @@ public class MsgViewMessageByPosition2Action extends ActionSupport {
         return demographic_no;
     }
 
+    @StrutsParameter
     public void setDemographic_no(String demographic_no) {
         this.demographic_no = demographic_no;
     }
@@ -194,6 +199,7 @@ public class MsgViewMessageByPosition2Action extends ActionSupport {
         return messagePosition;
     }
 
+    @StrutsParameter
     public void setMessagePosition(String messagePosition) {
         this.messagePosition = messagePosition;
     }

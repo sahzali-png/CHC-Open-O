@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.encounter.oscarConsultationRequest.config.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 
 import jakarta.servlet.ServletException;
@@ -72,6 +74,7 @@ public class EctConAddService2Action extends ActionSupport {
         return service;
     }
 
+    @StrutsParameter
     public void setService(String str) {
         service = str;
     }

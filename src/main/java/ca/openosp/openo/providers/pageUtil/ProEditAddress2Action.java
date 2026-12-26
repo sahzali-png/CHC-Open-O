@@ -24,6 +24,8 @@
  */
 package ca.openosp.openo.providers.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -84,6 +86,7 @@ public class ProEditAddress2Action extends ActionSupport {
         return address;
     }
 
+    @StrutsParameter
     public void setAddress(String address) {
         this.address = address;
     }
@@ -92,6 +95,7 @@ public class ProEditAddress2Action extends ActionSupport {
         return city;
     }
 
+    @StrutsParameter
     public void setCity(String city) {
         this.city = city;
     }
@@ -100,6 +104,7 @@ public class ProEditAddress2Action extends ActionSupport {
         return province;
     }
 
+    @StrutsParameter
     public void setProvince(String province) {
         this.province = province;
     }
@@ -108,6 +113,7 @@ public class ProEditAddress2Action extends ActionSupport {
         return postal;
     }
 
+    @StrutsParameter
     public void setPostal(String postal) {
         this.postal = postal;
     }

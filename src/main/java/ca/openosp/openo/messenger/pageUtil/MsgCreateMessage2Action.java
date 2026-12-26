@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.messenger.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.messenger.data.MsgMessageData;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -218,6 +220,7 @@ public class MsgCreateMessage2Action extends ActionSupport {
         return provider;
     }
 
+    @StrutsParameter
     public void setProvider(String[] provider) {
         this.provider = provider;
     }
@@ -226,6 +229,7 @@ public class MsgCreateMessage2Action extends ActionSupport {
         return message;
     }
 
+    @StrutsParameter
     public void setMessage(String message) {
         this.message = message;
     }
@@ -234,6 +238,7 @@ public class MsgCreateMessage2Action extends ActionSupport {
         return subject;
     }
 
+    @StrutsParameter
     public void setSubject(String subject) {
         this.subject = subject;
     }
@@ -242,6 +247,7 @@ public class MsgCreateMessage2Action extends ActionSupport {
         return demographic_no;
     }
 
+    @StrutsParameter
     public void setDemographic_no(String demographic_no) {
         this.demographic_no = demographic_no;
     }

@@ -24,6 +24,8 @@
 
 package ca.openosp.openo.commn.web;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 
@@ -237,6 +239,7 @@ public class BillingreferralEdit2Action extends ActionSupport {
         return search;
     }
 
+    @StrutsParameter
     public void setSearch(String search) {
         this.search = search;
     }

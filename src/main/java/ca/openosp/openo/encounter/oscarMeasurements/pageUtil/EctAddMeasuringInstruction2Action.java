@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.encounter.oscarMeasurements.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.LinkedList;
@@ -143,6 +145,7 @@ public class EctAddMeasuringInstruction2Action extends ActionSupport {
         return this.typeDisplayName;
     }
 
+    @StrutsParameter
     public void setTypeDisplayName(String typeDisplayName) {
         this.typeDisplayName = typeDisplayName;
     }
@@ -151,6 +154,7 @@ public class EctAddMeasuringInstruction2Action extends ActionSupport {
         return this.measuringInstrc;
     }
 
+    @StrutsParameter
     public void setMeasuringInstrc(String measuringInstrc) {
         this.measuringInstrc = measuringInstrc;
     }
@@ -159,6 +163,7 @@ public class EctAddMeasuringInstruction2Action extends ActionSupport {
         return this.validation;
     }
 
+    @StrutsParameter
     public void setValidation(String validation) {
         this.validation = validation;
     }

@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.report.oscarMeasurements.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.utility.TextArgs;
 import org.apache.struts2.ActionSupport;
 import org.apache.struts2.ServletActionContext;
@@ -377,6 +379,7 @@ public class RptInitializePatientsInAbnormalRangeCDMReport2Action extends Action
         return patientSeenCheckbox;
     }
 
+    @StrutsParameter
     public void setPatientSeenCheckbox(String[] patientSeenCheckbox) {
         this.patientSeenCheckbox = patientSeenCheckbox;
     }
@@ -387,6 +390,7 @@ public class RptInitializePatientsInAbnormalRangeCDMReport2Action extends Action
         return startDateA;
     }
 
+    @StrutsParameter
     public void setStartDateA(String startDateA) {
         this.startDateA = startDateA;
     }
@@ -397,6 +401,7 @@ public class RptInitializePatientsInAbnormalRangeCDMReport2Action extends Action
         return endDateA;
     }
 
+    @StrutsParameter
     public void setEndDateA(String endDateA) {
         this.endDateA = endDateA;
     }
@@ -411,6 +416,7 @@ public class RptInitializePatientsInAbnormalRangeCDMReport2Action extends Action
         return abnormalCheckbox;
     }
 
+    @StrutsParameter
     public void setAbnormalCheckbox(String[] abnormalCheckbox) {
         this.abnormalCheckbox = abnormalCheckbox;
     }
@@ -421,6 +427,7 @@ public class RptInitializePatientsInAbnormalRangeCDMReport2Action extends Action
         return startDateC;
     }
 
+    @StrutsParameter
     public void setStartDateC(String[] startDateC) {
         this.startDateC = startDateC;
     }
@@ -431,6 +438,7 @@ public class RptInitializePatientsInAbnormalRangeCDMReport2Action extends Action
         return endDateC;
     }
 
+    @StrutsParameter
     public void setEndDateC(String[] endDateC) {
         this.endDateC = endDateC;
     }
@@ -441,6 +449,7 @@ public class RptInitializePatientsInAbnormalRangeCDMReport2Action extends Action
         return upperBound;
     }
 
+    @StrutsParameter
     public void setUpperBound(String[] upperBound) {
         this.upperBound = upperBound;
     }
@@ -451,6 +460,7 @@ public class RptInitializePatientsInAbnormalRangeCDMReport2Action extends Action
         return lowerBound;
     }
 
+    @StrutsParameter
     public void setLowerBound(String[] lowerBound) {
         this.lowerBound = lowerBound;
     }

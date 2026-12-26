@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.commn.web;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 
@@ -82,6 +84,7 @@ public class ClinicManage2Action extends ActionSupport {
 
     private Clinic clinic;
 
+    @StrutsParameter(depth = 1)
     public Clinic getClinic() {
         return clinic;
     }

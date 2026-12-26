@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.prescript.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -556,6 +558,7 @@ public String saveDigitalSignature() throws IOException {
         return this.drugList;
     }
 
+    @StrutsParameter
     public void setDrugList(String RHS) {
         this.drugList = RHS;
     }

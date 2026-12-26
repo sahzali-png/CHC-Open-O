@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.www;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 
@@ -121,6 +123,7 @@ public class SystemMessage2Action extends ActionSupport {
 
     private SystemMessage system_message;
 
+    @StrutsParameter(depth = 1)
     public SystemMessage getSystem_message() {
         return system_message;
     }

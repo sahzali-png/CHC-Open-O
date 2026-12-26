@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.prescript.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.SpringUtils;
@@ -80,6 +82,7 @@ public final class RxClearPending2Action extends ActionSupport {
         return this.action;
     }
 
+    @StrutsParameter
     public void setAction(String RHS) {
         this.action = RHS;
     }

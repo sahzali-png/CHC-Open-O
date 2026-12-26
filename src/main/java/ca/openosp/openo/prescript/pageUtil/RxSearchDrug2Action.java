@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.prescript.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.OscarProperties;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.prescript.data.RxDrugData;
@@ -333,6 +335,7 @@ public final class RxSearchDrug2Action extends ActionSupport {
         return ahfsString;
     }
 
+    @StrutsParameter
     public void setAhfsSearch(String str) {
         ahfsString = str;
     }
@@ -344,6 +347,7 @@ public final class RxSearchDrug2Action extends ActionSupport {
         return otcExcluded;
     }
 
+    @StrutsParameter
     public void setOtcExcluded(String str) {
         otcExcluded = str;
     }
@@ -353,6 +357,7 @@ public final class RxSearchDrug2Action extends ActionSupport {
         return (this.demographicNo);
     }
 
+    @StrutsParameter
     public void setDemographicNo(String demographicNo) {
         this.demographicNo = demographicNo;
     }
@@ -361,6 +366,7 @@ public final class RxSearchDrug2Action extends ActionSupport {
         return (this.searchString);
     }
 
+    @StrutsParameter
     public void setSearchString(String searchString) {
         this.searchString = searchString;
     }
@@ -369,6 +375,7 @@ public final class RxSearchDrug2Action extends ActionSupport {
         return (this.searchRoute);
     }
 
+    @StrutsParameter
     public void setSearchRoute(String searchRoute) {
         this.searchRoute = searchRoute;
     }
@@ -377,6 +384,7 @@ public final class RxSearchDrug2Action extends ActionSupport {
         return genericString;
     }
 
+    @StrutsParameter
     public void setGenericSearch(String str) {
         genericString = str;
     }

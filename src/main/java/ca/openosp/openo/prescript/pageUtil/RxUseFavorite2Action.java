@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.prescript.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -159,6 +161,7 @@ public final class RxUseFavorite2Action extends ActionSupport {
         return (this.favoriteId);
     }
 
+    @StrutsParameter
     public void setFavoriteId(String favoriteId) {
         this.favoriteId = favoriteId;
     }

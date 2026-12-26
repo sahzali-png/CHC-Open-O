@@ -25,6 +25,8 @@
 
 package ca.openosp.openo.encounter.pageUtil;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
 
@@ -85,6 +87,7 @@ public final class EctViewAttachment2Action extends ActionSupport {
         return this.mesId;
     }
 
+    @StrutsParameter
     public void setMesId(String str) {
         this.mesId = str;
     }

@@ -24,6 +24,8 @@
 
 package ca.openosp.openo.provider.web;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.util.Comparator;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.Logger;
@@ -2735,6 +2737,7 @@ public class ProviderProperty2Action extends ActionSupport {
     private UserProperty preventionNonISPAWarningProperty;
     private UserProperty labMacroJSON;
 
+    @StrutsParameter(depth = 1)
     public UserProperty getDateProperty() {
         return dateProperty;
     }
@@ -2743,6 +2746,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.dateProperty = dateProperty;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getSingleViewProperty() {
         return singleViewProperty;
     }
@@ -2751,6 +2755,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.singleViewProperty = singleViewProperty;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getRxPageSizeProperty() {
         return rxPageSizeProperty;
     }
@@ -2759,6 +2764,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.rxPageSizeProperty = rxPageSizeProperty;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getExistingDefaultDocQueueProperty() {
         return existingDefaultDocQueueProperty;
     }
@@ -2767,6 +2773,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.existingDefaultDocQueueProperty = existingDefaultDocQueueProperty;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getNewDefaultDocQueueProperty() {
         return newDefaultDocQueueProperty;
     }
@@ -2783,6 +2790,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.rxProfileViewProperty = rxProfileViewProperty;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getRxShowPatientDOBProperty() {
         return rxShowPatientDOBProperty;
     }
@@ -2792,6 +2800,7 @@ public class ProviderProperty2Action extends ActionSupport {
     }
 
 
+    @StrutsParameter(depth = 1)
     public UserProperty getRxUseRx3Property() {
         return rxUseRx3Property;
     }
@@ -2800,6 +2809,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.rxUseRx3Property = rxUseRx3Property;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getRxDefaultQuantityProperty() {
         return rxDefaultQuantityProperty;
     }
@@ -2808,6 +2818,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.rxDefaultQuantityProperty = rxDefaultQuantityProperty;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getDateProperty2() {
         return dateProperty2;
     }
@@ -2816,6 +2827,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.dateProperty2 = dateProperty2;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getCppSingleLineProperty() {
         return cppSingleLineProperty;
     }
@@ -2824,6 +2836,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.cppSingleLineProperty = cppSingleLineProperty;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty geteDocBrowserInDocumentReportProperty() {
         return eDocBrowserInDocumentReportProperty;
     }
@@ -2832,6 +2845,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.eDocBrowserInDocumentReportProperty = eDocBrowserInDocumentReportProperty;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty geteDocBrowserInMasterFileProperty() {
         return eDocBrowserInMasterFileProperty;
     }
@@ -2840,6 +2854,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.eDocBrowserInMasterFileProperty = eDocBrowserInMasterFileProperty;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getLabAckCommentProperty() {
         return labAckCommentProperty;
     }
@@ -2848,6 +2863,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.labAckCommentProperty = labAckCommentProperty;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getLabRecallDelegate() {
         return labRecallDelegate;
     }
@@ -2856,6 +2872,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.labRecallDelegate = labRecallDelegate;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getLabRecallMsgSubject() {
         return labRecallMsgSubject;
     }
@@ -2864,6 +2881,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.labRecallMsgSubject = labRecallMsgSubject;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getLabRecallTicklerAssignee() {
         return labRecallTicklerAssignee;
     }
@@ -2872,6 +2890,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.labRecallTicklerAssignee = labRecallTicklerAssignee;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getLabRecallTicklerPriority() {
         return labRecallTicklerPriority;
     }
@@ -2880,6 +2899,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.labRecallTicklerPriority = labRecallTicklerPriority;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getTaskAssigneeSelection() {
         return taskAssigneeSelection;
     }
@@ -2888,6 +2908,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.taskAssigneeSelection = taskAssigneeSelection;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getTaskAssigneeMRP() {
         return taskAssigneeMRP;
     }
@@ -2896,6 +2917,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.taskAssigneeMRP = taskAssigneeMRP;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getEncounterWindowWidth() {
         return encounterWindowWidth;
     }
@@ -2904,6 +2926,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.encounterWindowWidth = encounterWindowWidth;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getEncounterWindowHeight() {
         return encounterWindowHeight;
     }
@@ -2912,6 +2935,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.encounterWindowHeight = encounterWindowHeight;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getEncounterWindowMaximize() {
         return encounterWindowMaximize;
     }
@@ -2920,6 +2944,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.encounterWindowMaximize = encounterWindowMaximize;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getQuickChartSize() {
         return quickChartSize;
     }
@@ -2928,6 +2953,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.quickChartSize = quickChartSize;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getPatientNameLength() {
         return patientNameLength;
     }
@@ -2936,6 +2962,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.patientNameLength = patientNameLength;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getDisplayDocumentAsProperty() {
         return displayDocumentAsProperty;
     }
@@ -2953,6 +2980,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.hideOldEchartLinkInApptProperty = hideOldEchartLinkInApptProperty;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getDashboardShareProperty() {
         return dashboardShareProperty;
     }
@@ -2961,6 +2989,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.dashboardShareProperty = dashboardShareProperty;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getAppointmentCardName() {
         return appointmentCardName;
     }
@@ -2969,6 +2998,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.appointmentCardName = appointmentCardName;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getAppointmentCardPhone() {
         return appointmentCardPhone;
     }
@@ -2977,6 +3007,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.appointmentCardPhone = appointmentCardPhone;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getAppointmentCardFax() {
         return appointmentCardFax;
     }
@@ -2986,6 +3017,7 @@ public class ProviderProperty2Action extends ActionSupport {
     }
 
 
+    @StrutsParameter(depth = 1)
     public UserProperty getPreventionSSOWarningProperty() {
         return preventionSSOWarningProperty;
     }
@@ -2994,6 +3026,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.preventionSSOWarningProperty = preventionSSOWarningProperty;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getPreventionISPAWarningProperty() {
         return preventionISPAWarningProperty;
     }
@@ -3002,6 +3035,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.preventionISPAWarningProperty = preventionISPAWarningProperty;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getPreventionNonISPAWarningProperty() {
         return preventionNonISPAWarningProperty;
     }
@@ -3010,6 +3044,7 @@ public class ProviderProperty2Action extends ActionSupport {
         this.preventionNonISPAWarningProperty = preventionNonISPAWarningProperty;
     }
 
+    @StrutsParameter(depth = 1)
     public UserProperty getLabMacroJSON() {
         return labMacroJSON;
     }

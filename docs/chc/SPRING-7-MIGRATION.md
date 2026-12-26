@@ -80,7 +80,7 @@ findings open. The current, supported lines are used instead.
 | `jspc-maven-plugin` 3.0.0 → 5.0.0 with Jasper 11.0.30 | The old plugin compiles `javax` JSPs only. `mvn -Pjspc package` now compiles all 1,339 JSPs. |
 | `session.getValue(…)` → `session.getAttribute(…)` (117 calls in 112 JSPs) | `HttpSession.getValue` was removed in Servlet 6; those pages would have failed with HTTP 500 on first use. Found by the JSP precompile. |
 | `org.apache.commons.beanutils` → `beanutils2` in 4 JSPs; `admin/manageFlowsheetsUpload.jsp` → fileupload2 (with a 5 MB limit); `hospitalReportManager/displayHRMReport.jsp` reads the CSRF token through the CSRFGuard 4 token service | Same: classes that no longer exist. |
-| `struts.xml`: `struts.parameters.requireAnnotations=false` | Struts 7 only fills action setters marked `@StrutsParameter`. No OpenO action has it yet, so with the default every form field was dropped (login failed). This keeps the Struts 6 behaviour. **Follow-up:** annotate the actions, then remove the line. |
+| `@StrutsParameter` on 1,248 action members; `struts.parameters.requireAnnotations=true` | Struts 7 only fills an action setter marked `@StrutsParameter`, and only follows a nested name such as `caseNote.note` through a getter marked `@StrutsParameter(depth = n)`. Before this, any public setter or getter chain on an action could be reached from a request, including the 27 getters that return DAOs or managers (for example `programManager.x=…`). What was annotated: the 1,192 setters that take plain values (strings, numbers, booleans, dates, and arrays or lists of them), which is what forms post; and 56 getters for model objects that a linked JSP really posts nested fields into (the action's result JSP or a page that names the action), each at the depth used there (`clinic.*`, `caseNote.*`, the 30 provider preference pages, PMmodule program edit, `issueCheckList[i].…`). Not annotated: the 226 setters that take DAOs, managers, services, servlet objects or model objects. The selection was done by a reflection inventory of all 473 mapped actions plus a scan of the webapp's form fields, URLs and script for nested names. |
 | `struts.xml`: `struts.mapper.alwaysSelectFullNamespace=false`, `struts.actionConfig.fallbackToEmptyNamespace=true` | Struts 7 changed both defaults. With the new values every action with a slash in its name (`tickler/ListTicklers`, `messenger/DisplayMessages`, `oscarRx/choosePatient`, …) returned 404. |
 | `struts.xml`: `struts.allowlist.packageNames=ca.openosp` | Struts 7 turns the OGNL allowlist on. OpenO's own classes are allowed; JDK and framework classes stay blocked. |
 | Devcontainer image `tomcat:9.0.124-jdk25-temurin-noble` → `tomcat:11.0.30-jdk25-temurin-noble` | No known vulnerabilities in 11.0.30 (OSV, 2026-12-25). The drugref image is a separate app and stays on Tomcat 9. |
@@ -126,6 +126,8 @@ All on JDK 25, 2026-12-25/26.
 | Boot on Tomcat 11.0.30 with the devcontainer `server.xml` and demo database | boots on Tomcat 9 | boots in about 26 s, no errors |
 | Browser smoke test: login, forced password change, day schedule, patient search, tickler list, messenger, inbox, admin, preventions, eChart, Rx, Ontario billing | all load | all load, same as before |
 | Write test: add a tickler | saved | saved |
+| Struts parameter check on (`requireAnnotations=true`), same suites | n/a | legacy 3,154 run, 8 failed (the 7 above plus `QueueDocumentLinkDaoTest`, which orders by a timestamp the test sets to the same second and fails at random); modern identical |
+| Same, in the browser with refused parameters logged: login, smoke test, add tickler, save a provider preference (`rxPageSizeProperty.value`), save the clinic address (`clinic.*`), crawl of 500 linked pages | n/a | all work; 253 distinct parameters were refused and **none** had a setter or getter on its action, so none was bound before either; crafted `programManager.x` / `vacancyTemplateManager.x` are refused |
 
 The failing tests are the same ones that fail before the migration (MCEDT keystore, FHIR builders,
 `PreventionReportBuilderTest`). Lab, HRM, fax, SAML sign-in, REST/SOAP web services, drugref and
@@ -137,9 +139,17 @@ JasperReports output were not exercised by the browser test and need a manual pa
   converter, so the 40 templates (Rourke, BCAR, billing reports) must be converted and each checked by
   eye. Exposure is low: the advisories concern loading serialized `.jasper` files, OpenO only loads
   its own three bundled ones, and template upload is now admin-only.
-- **Struts parameter annotations.** `struts.parameters.requireAnnotations` is off (see Web layer).
-  Turning it on safely means adding `@StrutsParameter` to the setters each of the 439 actions really
-  binds, then testing each screen.
+- **Struts parameter annotations: simple setters are all open.** Every plain-value setter is
+  annotated, which keeps today's behaviour. Some of them are set by the action's own code rather than
+  by a form, and those could be unmarked one by one to tighten things further.
+- **When a form field stops saving**, the likely cause is a missing annotation: find it with the
+  `StrutsParameterAuthorizer` logger described in `struts.xml`.
+- **Program management (`PMmodule/ProgramManager.do`) does not work, before or after the migration.**
+  The action fails to start (no `VacancyTemplateManager` bean since commit 2b69c3b35, 2025-12-19), and
+  its results name Struts 1 Tiles definitions (`page.pmm.admin.list`) that Struts 2 cannot render.
+- **Twelve `struts.xml` mappings name classes that no longer exist** (`ArchiveMOHFile2Action`,
+  two `org.oscarehr.*` and nine `oscar.*` class names left over from the package rename); requests to
+  them fail today and did before the migration.
 - **Manual testing still needed** for the areas the smoke test did not reach (see Test results).
 - **Bytecode still Java 21.** Spring 7 reads Java 25 class files, so `<release>25</release>` can now
   be tried.

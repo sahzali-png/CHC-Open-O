@@ -33,6 +33,8 @@
 package ca.openosp.openo.prevention.pageUtil;
 
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -140,6 +142,7 @@ public class PreventionReport2Action extends ActionSupport {
         return patientSet;
     }
 
+    @StrutsParameter
     public void setPatientSet(String patientSet) {
         this.patientSet = patientSet;
     }
@@ -148,6 +151,7 @@ public class PreventionReport2Action extends ActionSupport {
         return prevention;
     }
 
+    @StrutsParameter
     public void setPrevention(String prevention) {
         this.prevention = prevention;
     }
@@ -156,6 +160,7 @@ public class PreventionReport2Action extends ActionSupport {
         return asofDate;
     }
 
+    @StrutsParameter
     public void setAsofDate(String asofDate) {
         this.asofDate = asofDate;
     }

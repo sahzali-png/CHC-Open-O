@@ -26,6 +26,8 @@
 
 package ca.openosp.openo.eform.actions;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import jakarta.servlet.http.HttpServletRequest;
 
 import ca.openosp.openo.managers.SecurityInfoManager;
@@ -56,6 +58,7 @@ public class AddGroup2Action extends ActionSupport {
         return groupName;
     }
 
+    @StrutsParameter
     public void setGroupName(java.lang.String groupName) {
         this.groupName = groupName;
     }

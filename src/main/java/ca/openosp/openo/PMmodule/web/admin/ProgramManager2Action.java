@@ -23,6 +23,8 @@
 
 package ca.openosp.openo.PMmodule.web.admin;
 
+
+import org.apache.struts2.interceptor.parameter.StrutsParameter;
 import ca.openosp.openo.utility.TextArgs;
 import ca.openosp.openo.managers.SecurityInfoManager;
 
@@ -178,6 +180,7 @@ public class ProgramManager2Action extends ActionSupport {
         this.restriction = restriction;
     }
 
+    @StrutsParameter(depth = 1)
     public ProgramClientStatus getClient_status() {
         return client_status;
     }
@@ -186,6 +189,7 @@ public class ProgramManager2Action extends ActionSupport {
         this.client_status = client_status;
     }
 
+    @StrutsParameter(depth = 1)
     public ProgramTeam getTeam() {
         return team;
     }
@@ -204,6 +208,7 @@ public class ProgramManager2Action extends ActionSupport {
 
     private ProgramTeam team;
 
+    @StrutsParameter(depth = 1)
     public ProgramFunctionalUser getFunction() {
         return function;
     }
@@ -212,6 +217,7 @@ public class ProgramManager2Action extends ActionSupport {
         this.function = function;
     }
 
+    @StrutsParameter(depth = 1)
     public Program getProgram() {
         return program;
     }
@@ -220,6 +226,7 @@ public class ProgramManager2Action extends ActionSupport {
         this.program = program;
     }
 
+    @StrutsParameter(depth = 1)
     public ProgramProvider getProvider() {
         return provider;
     }
@@ -228,6 +235,7 @@ public class ProgramManager2Action extends ActionSupport {
         this.provider = provider;
     }
 
+    @StrutsParameter(depth = 1)
     public Admission getAdmission() {
         return admission;
     }
@@ -236,6 +244,7 @@ public class ProgramManager2Action extends ActionSupport {
         this.admission = admission;
     }
 
+    @StrutsParameter(depth = 1)
     public ProgramAccess getAccess() {
         return access;
     }
@@ -1723,6 +1732,7 @@ public class ProgramManager2Action extends ActionSupport {
         return searchStatus;
     }
 
+    @StrutsParameter
     public void setSearchStatus(String searchStatus) {
         this.searchStatus = searchStatus;
     }
@@ -1731,6 +1741,7 @@ public class ProgramManager2Action extends ActionSupport {
         return searchType;
     }
 
+    @StrutsParameter
     public void setSearchType(String searchType) {
         this.searchType = searchType;
     }
@@ -1739,6 +1750,7 @@ public class ProgramManager2Action extends ActionSupport {
         return searchFacilityId;
     }
 
+    @StrutsParameter
     public void setSearchFacilityId(String searchFacilityId) {
         this.searchFacilityId = searchFacilityId;
     }
@@ -1747,6 +1759,7 @@ public class ProgramManager2Action extends ActionSupport {
         return vacancyOrTemplateId;
     }
 
+    @StrutsParameter
     public void setVacancyOrTemplateId(String vacancyOrTemplateId) {
         this.vacancyOrTemplateId = vacancyOrTemplateId;
     }
