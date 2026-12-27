@@ -41,8 +41,11 @@ public abstract class OscarBaseFilter implements Filter {
             throws IOException, ServletException {
 
         if (request instanceof HttpServletRequest httpRequest) {
-            String contextPath = httpRequest.getContextPath();
-            if (isURLExcludedForCustomFilters(httpRequest.getRequestURI(), contextPath)) {
+            // Use the decoded, normalised path Tomcat maps the request with. The raw URI let
+            // "/oscar/ops/../admin/admin.jsp" match "/ops/" and skip every custom filter, sign-in included.
+            String servletPath = httpRequest.getServletPath() == null ? "" : httpRequest.getServletPath();
+            String pathInfo = httpRequest.getPathInfo() == null ? "" : httpRequest.getPathInfo();
+            if (isURLExcludedForCustomFilters(servletPath + pathInfo)) {
                 chain.doFilter(request, response);
                 return;
             }
@@ -64,16 +67,13 @@ public abstract class OscarBaseFilter implements Filter {
             throws IOException, ServletException;
 
     /**
-     * Checks if the given request URI is in the list of excluded paths.
+     * Checks if the given path is in the list of excluded paths.
      *
-     * @param requestURI  the URI of the current request
-     * @param contextPath the context path of the web application
-     * @return true if the URI is excluded, false otherwise
+     * @param path String the normalised path inside the application (servlet path plus path info)
+     * @return boolean true if the path is excluded, false otherwise
      */
-    private static boolean isURLExcludedForCustomFilters(String requestURI, String contextPath) {
-        return EXCLUDED_PATHS.stream()
-                .map(contextPath::concat)
-                .anyMatch(requestURI::startsWith);
+    static boolean isURLExcludedForCustomFilters(String path) {
+        return EXCLUDED_PATHS.stream().anyMatch(path::startsWith);
     }
 
 }

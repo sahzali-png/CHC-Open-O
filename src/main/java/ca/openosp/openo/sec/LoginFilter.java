@@ -79,7 +79,9 @@ public class LoginFilter extends OscarBaseFilter {
             "/loginResource",
             "/css/font/Roboto",
 		"/csrfguard",
-		"/mfa/"
+		"/mfa/",
+            // stylesheet and script of the MFA code page, shown before the user is signed in
+            "/library/bootstrap/5.0.2/"
     };
 
     private static final String[] EXEMPT_URLS_FOR_REQUEST_TIMEOUT = {
@@ -137,6 +139,10 @@ public class LoginFilter extends OscarBaseFilter {
         HttpServletResponse httpResponse = (HttpServletResponse) response;
         String contextPath = httpRequest.getContextPath();
         String requestURI = httpRequest.getRequestURI();
+        // Match exemptions against the decoded, normalised path that Tomcat maps the request with, not the raw
+        // URI: with the raw URI, "/oscar/mfa/../admin/admin.jsp" started with an exempt prefix and skipped
+        // the sign-in check while Tomcat still served /admin/admin.jsp.
+        String path = normalisedPath(httpRequest);
         String InActivityLimitInMins = OscarProperties.getInstance().getProperty("INACTIVITY_LIMIT_MINS");
 
         SecurityTokenManager stm = SecurityTokenManager.getInstance();
@@ -167,7 +173,7 @@ public class LoginFilter extends OscarBaseFilter {
              * bug fix: removed root directory auto-exemption. If you want to have a resource
              * be an exemption, you must explicitely add to EXEMPT_URLS array.
              */
-            if (!inListOfExemptions(requestURI, contextPath, EXEMPT_URLS)) {
+            if (!inListOfExemptions(path, EXEMPT_URLS)) {
                 httpResponse.sendRedirect(contextPath + "/logout.jsp");
                 return;
             }
@@ -184,13 +190,13 @@ public class LoginFilter extends OscarBaseFilter {
                     long thisRequest = thisRequestDate.getTime();
                     timeSinceLastRequest = thisRequest - lastRequest;
                     logger.debug("lastRequestDate.getTime() " + lastRequestDate.getTime() + " thisRequestDate.getTime() " + thisRequestDate.getTime() + " -- " + timeSinceLastRequest);
-                    if (timeSinceLastRequest > timeBeforeExpire && !inListOfExemptions(requestURI, contextPath, EXEMPT_URLS_FOR_REQUEST_TIMEOUT_REDIRECT)) {
+                    if (timeSinceLastRequest > timeBeforeExpire && !inListOfExemptions(path, EXEMPT_URLS_FOR_REQUEST_TIMEOUT_REDIRECT)) {
                         httpResponse.sendRedirect(contextPath + "/logout.jsp");
                         return;
                     }
                 }
 
-                if (!inListOfExemptions(requestURI, contextPath, EXEMPT_URLS_FOR_REQUEST_TIMEOUT)) {
+                if (!inListOfExemptions(path, EXEMPT_URLS_FOR_REQUEST_TIMEOUT)) {
                     logger.debug("reseting timer list uri " + httpRequest.getRequestURI());
                     session.setAttribute("last_request_time", thisRequestDate);
                 }
@@ -204,9 +210,29 @@ public class LoginFilter extends OscarBaseFilter {
         chain.doFilter(request, response);
     }
 
-    boolean inListOfExemptions(String requestURI, String contextPath, String[] EXEMPT_URLS) {
+    /**
+     * Returns the request's path inside the web application as Tomcat resolved it: decoded, with
+     * {@code ..} segments and {@code ;} path parameters removed.
+     *
+     * @param request HttpServletRequest the request
+     * @return String the servlet path plus the path info, for example {@code /admin/admin.jsp}
+     */
+    static String normalisedPath(HttpServletRequest request) {
+        String servletPath = request.getServletPath() == null ? "" : request.getServletPath();
+        String pathInfo = request.getPathInfo() == null ? "" : request.getPathInfo();
+        return servletPath + pathInfo;
+    }
+
+    /**
+     * Whether a path starts with one of the exempt prefixes.
+     *
+     * @param path String the normalised path inside the application (see {@link #normalisedPath})
+     * @param EXEMPT_URLS String[] the exempt prefixes, each starting with {@code /}
+     * @return boolean true if the path is exempt
+     */
+    boolean inListOfExemptions(String path, String[] EXEMPT_URLS) {
         for (String exemptUrl : EXEMPT_URLS) {
-            if (requestURI.startsWith(contextPath + exemptUrl)) {
+            if (path.startsWith(exemptUrl)) {
                 return true;
             }
         }

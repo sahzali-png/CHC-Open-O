@@ -136,7 +136,8 @@ public final class Login2Action extends ActionSupport {
         if (isMfaVerifyFlow) {
             cl = request.getSession().getAttribute("cl") == null ? new LoginCheckLogin()
                     : (LoginCheckLogin) request.getSession().getAttribute("cl");
-            if (cl.getSecurity() == null) {
+            String[] pendingAuth = (String[]) request.getSession().getAttribute(MFA_PENDING_AUTH_ATTR);
+            if (cl.getSecurity() == null || pendingAuth == null) {
                 // no password step in this session: nothing to verify the code against
                 return "failure";
             }
@@ -184,9 +185,26 @@ public final class Login2Action extends ActionSupport {
                     request.getSession().removeAttribute(MFA_SECRET_ATTR);
                     request.getSession().removeAttribute(MFA_SECRET_OWNER_ATTR);
                 }
-                // Continue with post-authentication flow after successful MFA
-                return resumePostAuthenticationFlow(cl, ip, isMobileOptimized, submitType, ajaxResponse);
+                // Correct code: drop the pending state, take a new session id (the pre-MFA id may have been
+                // seen), and finish the sign-in exactly as a sign-in without MFA does.
+                request.getSession().removeAttribute(MFA_PENDING_AUTH_ATTR);
+                request.getSession().removeAttribute(MFA_FAILED_ATTEMPTS_ATTR);
+                request.getSession().removeAttribute("cl");
+                removeAttributesFromSession(request);
+                request.changeSessionId();
+                return completeSignIn(cl, pendingAuth, ip, isMobileOptimized, submitType, ajaxResponse);
             } else {
+                // Limit wrong codes per password step, so the six-digit code cannot be guessed by trying them all.
+                Integer failed = (Integer) request.getSession().getAttribute(MFA_FAILED_ATTEMPTS_ATTR);
+                failed = failed == null ? 1 : failed + 1;
+                if (failed >= MFA_MAX_FAILED_ATTEMPTS) {
+                    logger.warn(LOG_PRE + " Too many wrong MFA codes; password step required again");
+                    cl.updateLoginList(ip, cl.getSecurity().getUserName());
+                    request.getSession().invalidate();
+                    response.sendRedirect(request.getContextPath() + "/logout.do?login=failed");
+                    return NONE;
+                }
+                request.getSession().setAttribute(MFA_FAILED_ATTEMPTS_ATTR, failed);
                 if (registrationFlow) {
                     request.setAttribute("mfaRegistrationRequired", true);
                     request.setAttribute("qrData", this.mfaManager.getQRCodeImageData(cl.getSecurity().getId(), mfaSecret.toString()));
@@ -456,36 +474,16 @@ public final class Login2Action extends ActionSupport {
             logger.debug("Assigned new session for: " + strAuth[0] + " : " + strAuth[3] + " : " + strAuth[4]);
             LogAction.addLog(strAuth[0], LogConst.LOGIN, LogConst.CON_LOGIN, "", ip);
 
-            // initial db setting
-            Properties pvar = OscarProperties.getInstance();
-
-            String providerNo = strAuth[0];
-            session.setAttribute("user", strAuth[0]);
-            session.setAttribute("userfirstname", strAuth[1]);
-            session.setAttribute("userlastname", strAuth[2]);
-            session.setAttribute("userrole", strAuth[4]);
-            session.setAttribute("oscar_context_path", request.getContextPath());
-            session.setAttribute("expired_days", strAuth[5]);
-            // If a new session has been created, we must set the mobile attribute again
-            if (isMobileOptimized) {
-                if ("Full".equalsIgnoreCase(submitType)) {
-                    session.setAttribute("fullSite", "true");
-                } else {
-                    session.setAttribute("mobileOptimized", "true");
-                }
-            }
-
-            // Check for MFA if enabled
+            // Check for MFA if enabled. The session is not signed in (no "user" attribute, which LoginFilter
+            // treats as signed in) until the code has been checked: the authentication result waits in the
+            // session and completeSignIn() runs after a correct code.
             if (MfaManager.isOscarMfaEnabled()) {
                 Security sec = this.getSecurity(userName);
                 if (Objects.nonNull(sec) && sec.isUsingMfa()) {
-                    // MFA Enabled
-                    try {
-                        setUserInfoToSession(request, userName, password, pin, nextPage);
-                        request.getSession().setAttribute("cl", cl);
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
+                    session.setAttribute("userName", userName);
+                    session.setAttribute("cl", cl);
+                    session.setAttribute(MFA_PENDING_AUTH_ATTR, strAuth);
+                    session.setAttribute(MFA_FAILED_ATTEMPTS_ATTR, 0);
 
                     try {
                         if (this.mfaManager.isMfaRegistrationRequired(sec.getId())) {
@@ -507,110 +505,7 @@ public final class Login2Action extends ActionSupport {
                 }
             }
 
-            // Continue with the rest of authentication flow
-            // initiate sec manager
-            String default_pmm = null;
-
-            // get preferences from preference table
-            ProviderPreference providerPreference = providerPreferenceDao.find(providerNo);
-
-            if (providerPreference == null)
-                providerPreference = new ProviderPreference();
-
-            session.setAttribute(SessionConstants.LOGGED_IN_PROVIDER_PREFERENCE, providerPreference);
-
-            if (IsPropertiesOn.isCaisiEnable()) {
-                String tklerProviderNo = null;
-                UserProperty prop = propDao.getProp(providerNo, UserProperty.PROVIDER_FOR_TICKLER_WARNING);
-                if (prop == null) {
-                    tklerProviderNo = providerNo;
-                } else {
-                    tklerProviderNo = prop.getValue();
-                }
-                session.setAttribute("tklerProviderNo", tklerProviderNo);
-
-                session.setAttribute("newticklerwarningwindow", providerPreference.getNewTicklerWarningWindow());
-                session.setAttribute("default_pmm", providerPreference.getDefaultCaisiPmm());
-                session.setAttribute("caisiBillingPreferenceNotDelete",
-                        String.valueOf(providerPreference.getDefaultDoNotDeleteBilling()));
-
-                default_pmm = providerPreference.getDefaultCaisiPmm();
-                @SuppressWarnings("unchecked")
-                ArrayList<String> newDocArr = (ArrayList<String>) request.getSession().getServletContext()
-                        .getAttribute("CaseMgmtUsers");
-                if ("enabled".equals(providerPreference.getDefaultNewOscarCme())) {
-                    newDocArr.add(providerNo);
-                    session.setAttribute("CaseMgmtUsers", newDocArr);
-                }
-            }
-            session.setAttribute("starthour", providerPreference.getStartHour().toString());
-            session.setAttribute("endhour", providerPreference.getEndHour().toString());
-            session.setAttribute("everymin", providerPreference.getEveryMin().toString());
-            session.setAttribute("groupno", providerPreference.getMyGroupNo());
-
-            where = "provider";
-
-            if (where.equals("provider") && default_pmm != null && "enabled".equals(default_pmm)) {
-                where = "caisiPMM";
-            }
-
-            if (where.equals("provider")
-                    && OscarProperties.getInstance().getProperty("useProgramLocation", "false").equals("true")) {
-                where = "programLocation";
-            }
-
-
-            /*
-             * if (OscarProperties.getInstance().isTorontoRFQ()) { where = "caisiPMM"; }
-             */
-            // Lazy Loads AlertTimer instance only once, will run as daemon for duration of
-            // server runtime
-            if (pvar.getProperty("billregion").equals("BC")) {
-                String alertFreq = pvar.getProperty("ALERT_POLL_FREQUENCY");
-                if (alertFreq != null) {
-                    Long longFreq = Long.valueOf(alertFreq);
-                    String[] alertCodes = OscarProperties.getInstance().getProperty("CDM_ALERTS").split(",");
-                    AlertTimer.getInstance(alertCodes, longFreq.longValue());
-                }
-            }
-
-            String username = (String) session.getAttribute("user");
-            Provider provider = providerManager.getProvider(username);
-            session.setAttribute(SessionConstants.LOGGED_IN_PROVIDER, provider);
-            session.setAttribute(SessionConstants.LOGGED_IN_SECURITY, cl.getSecurity());
-
-            LoggedInInfo loggedInInfo = LoggedInUserFilter.generateLoggedInInfoFromSession(request);
-
-            if (where.equals("provider")) {
-            }
-
-            List<Integer> facilityIds = providerDao.getFacilityIds(provider.getProviderNo());
-            if (facilityIds.size() > 1) {
-                String newURL = request.getContextPath() + "/select_facility.jsp?nextPage=" + where;
-
-                response.sendRedirect(newURL);
-                return NONE;
-            } else if (facilityIds.size() == 1) {
-                // set current facility
-                Facility facility = facilityDao.find(facilityIds.get(0));
-                request.getSession().setAttribute("currentFacility", facility);
-                LogAction.addLog(strAuth[0], LogConst.LOGIN, LogConst.CON_LOGIN, "facilityId=" + facilityIds.get(0),
-                        ip);
-            } else {
-                List<Facility> facilities = facilityDao.findAll(true);
-                if (facilities != null && facilities.size() >= 1) {
-                    Facility fac = facilities.get(0);
-                    int first_id = fac.getId();
-                    providerDao.addProviderToFacility(providerNo, first_id);
-                    Facility facility = facilityDao.find(first_id);
-                    request.getSession().setAttribute("currentFacility", facility);
-                    LogAction.addLog(strAuth[0], LogConst.LOGIN, LogConst.CON_LOGIN, "facilityId=" + first_id, ip);
-                }
-            }
-
-            if (UserRoleUtils.hasRole(request, "Patient Intake")) {
-                return "patientIntake";
-            }
+            return completeSignIn(cl, strAuth, ip, isMobileOptimized, submitType, ajaxResponse);
 
         }
         // >> 6. Authentication Failure Handling
@@ -654,6 +549,151 @@ public final class Login2Action extends ActionSupport {
             return NONE;
         }
 
+    }
+
+    /**
+     * Finishes a successful sign-in: puts the provider's details and preferences in the session, picks the
+     * facility, and chooses the landing page. Runs straight after the password step, or after a correct MFA
+     * code when MFA is on for the account, so both paths end the same way.
+     *
+     * @param cl LoginCheckLogin the sign-in check that authenticated the user
+     * @param strAuth String[] the authentication result (provider number, names, role, expiry, ...)
+     * @param ip String the client address, for the audit log
+     * @param isMobileOptimized boolean whether the mobile site was chosen
+     * @param submitType String the sign-in button used ("Full" for the full site)
+     * @param ajaxResponse boolean whether to answer with JSON instead of a page
+     * @return String the Struts result to show, or null/NONE when the response has been written
+     * @throws IOException if writing the response fails
+     */
+    private String completeSignIn(LoginCheckLogin cl, String[] strAuth, String ip, boolean isMobileOptimized,
+                                  String submitType, boolean ajaxResponse) throws IOException {
+        HttpSession session = request.getSession();
+        String where = "failure";
+
+        // initial db setting
+        Properties pvar = OscarProperties.getInstance();
+
+        String providerNo = strAuth[0];
+        session.setAttribute("user", strAuth[0]);
+        session.setAttribute("userfirstname", strAuth[1]);
+        session.setAttribute("userlastname", strAuth[2]);
+        session.setAttribute("userrole", strAuth[4]);
+        session.setAttribute("oscar_context_path", request.getContextPath());
+        session.setAttribute("expired_days", strAuth[5]);
+        // If a new session has been created, we must set the mobile attribute again
+        if (isMobileOptimized) {
+            if ("Full".equalsIgnoreCase(submitType)) {
+                session.setAttribute("fullSite", "true");
+            } else {
+                session.setAttribute("mobileOptimized", "true");
+            }
+        }
+
+        // Continue with the rest of authentication flow
+        // initiate sec manager
+        String default_pmm = null;
+
+        // get preferences from preference table
+        ProviderPreference providerPreference = providerPreferenceDao.find(providerNo);
+
+        if (providerPreference == null)
+            providerPreference = new ProviderPreference();
+
+        session.setAttribute(SessionConstants.LOGGED_IN_PROVIDER_PREFERENCE, providerPreference);
+
+        if (IsPropertiesOn.isCaisiEnable()) {
+            String tklerProviderNo = null;
+            UserProperty prop = propDao.getProp(providerNo, UserProperty.PROVIDER_FOR_TICKLER_WARNING);
+            if (prop == null) {
+                tklerProviderNo = providerNo;
+            } else {
+                tklerProviderNo = prop.getValue();
+            }
+            session.setAttribute("tklerProviderNo", tklerProviderNo);
+
+            session.setAttribute("newticklerwarningwindow", providerPreference.getNewTicklerWarningWindow());
+            session.setAttribute("default_pmm", providerPreference.getDefaultCaisiPmm());
+            session.setAttribute("caisiBillingPreferenceNotDelete",
+                    String.valueOf(providerPreference.getDefaultDoNotDeleteBilling()));
+
+            default_pmm = providerPreference.getDefaultCaisiPmm();
+            @SuppressWarnings("unchecked")
+            ArrayList<String> newDocArr = (ArrayList<String>) request.getSession().getServletContext()
+                    .getAttribute("CaseMgmtUsers");
+            if ("enabled".equals(providerPreference.getDefaultNewOscarCme())) {
+                newDocArr.add(providerNo);
+                session.setAttribute("CaseMgmtUsers", newDocArr);
+            }
+        }
+        session.setAttribute("starthour", providerPreference.getStartHour().toString());
+        session.setAttribute("endhour", providerPreference.getEndHour().toString());
+        session.setAttribute("everymin", providerPreference.getEveryMin().toString());
+        session.setAttribute("groupno", providerPreference.getMyGroupNo());
+
+        where = "provider";
+
+        if (where.equals("provider") && default_pmm != null && "enabled".equals(default_pmm)) {
+            where = "caisiPMM";
+        }
+
+        if (where.equals("provider")
+                && OscarProperties.getInstance().getProperty("useProgramLocation", "false").equals("true")) {
+            where = "programLocation";
+        }
+
+
+        /*
+         * if (OscarProperties.getInstance().isTorontoRFQ()) { where = "caisiPMM"; }
+         */
+        // Lazy Loads AlertTimer instance only once, will run as daemon for duration of
+        // server runtime
+        if (pvar.getProperty("billregion").equals("BC")) {
+            String alertFreq = pvar.getProperty("ALERT_POLL_FREQUENCY");
+            if (alertFreq != null) {
+                Long longFreq = Long.valueOf(alertFreq);
+                String[] alertCodes = OscarProperties.getInstance().getProperty("CDM_ALERTS").split(",");
+                AlertTimer.getInstance(alertCodes, longFreq.longValue());
+            }
+        }
+
+        String username = (String) session.getAttribute("user");
+        Provider provider = providerManager.getProvider(username);
+        session.setAttribute(SessionConstants.LOGGED_IN_PROVIDER, provider);
+        session.setAttribute(SessionConstants.LOGGED_IN_SECURITY, cl.getSecurity());
+
+        LoggedInInfo loggedInInfo = LoggedInUserFilter.generateLoggedInInfoFromSession(request);
+
+        if (where.equals("provider")) {
+        }
+
+        List<Integer> facilityIds = providerDao.getFacilityIds(provider.getProviderNo());
+        if (facilityIds.size() > 1) {
+            String newURL = request.getContextPath() + "/select_facility.jsp?nextPage=" + where;
+
+            response.sendRedirect(newURL);
+            return NONE;
+        } else if (facilityIds.size() == 1) {
+            // set current facility
+            Facility facility = facilityDao.find(facilityIds.get(0));
+            request.getSession().setAttribute("currentFacility", facility);
+            LogAction.addLog(strAuth[0], LogConst.LOGIN, LogConst.CON_LOGIN, "facilityId=" + facilityIds.get(0),
+                    ip);
+        } else {
+            List<Facility> facilities = facilityDao.findAll(true);
+            if (facilities != null && facilities.size() >= 1) {
+                Facility fac = facilities.get(0);
+                int first_id = fac.getId();
+                providerDao.addProviderToFacility(providerNo, first_id);
+                Facility facility = facilityDao.find(first_id);
+                request.getSession().setAttribute("currentFacility", facility);
+                LogAction.addLog(strAuth[0], LogConst.LOGIN, LogConst.CON_LOGIN, "facilityId=" + first_id, ip);
+            }
+        }
+
+        if (UserRoleUtils.hasRole(request, "Patient Intake")) {
+            return "patientIntake";
+        }
+
         if (request.getParameter("oauth_token") != null) {
             logger.debug("checking oauth_token");
             String proNo = (String) request.getSession().getAttribute("user");
@@ -677,35 +717,6 @@ public final class Login2Action extends ActionSupport {
         }
 
         logger.debug("rendering standard response : " + where);
-        return where;
-    }
-
-    /**
-     * Resume post-authentication flow after MFA validation
-     */
-    private String resumePostAuthenticationFlow(LoginCheckLogin cl, String ip, boolean isMobileOptimized, 
-                                               String submitType, boolean ajaxResponse) throws IOException {
-        HttpSession session = request.getSession();
-        
-        // Continue with normal post-authentication flow
-        String providerNo = (String) session.getAttribute("user");
-        String where = "provider";
-        
-        // Set up all the session attributes and preferences
-        // (This is a simplified version - would need full implementation)
-        
-        if (ajaxResponse) {
-            logger.debug("rendering ajax response");
-            Provider prov = providerDao.getProvider(providerNo);
-            ObjectNode json = objectMapper.createObjectNode();
-            json.put("success", true);
-            json.put("providerName", Encode.forJavaScript(prov.getFormattedName()));
-            json.put("providerNo", prov.getProviderNo());
-            response.setContentType("text/x-json");
-            response.getWriter().write(json.toString());
-            return null;
-        }
-        
         return where;
     }
 
@@ -847,6 +858,15 @@ public final class Login2Action extends ActionSupport {
     private static final String MFA_SECRET_ATTR = "mfaSecret";
     /** Session attribute holding the security id that {@link #MFA_SECRET_ATTR} was issued for. */
     private static final String MFA_SECRET_OWNER_ATTR = "mfaSecretSecurityId";
+
+    /** Session attribute holding the authentication result while the MFA code is awaited. */
+    private static final String MFA_PENDING_AUTH_ATTR = "mfaPendingAuth";
+
+    /** Session attribute counting wrong MFA codes since the password step. */
+    private static final String MFA_FAILED_ATTEMPTS_ATTR = "mfaFailedAttempts";
+
+    /** Wrong MFA codes allowed per password step before the user has to sign in again. */
+    private static final int MFA_MAX_FAILED_ATTEMPTS = 5;
 
     public String getUsername() {
         return username;

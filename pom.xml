@@ -1950,6 +1950,8 @@
                                 <!-- consultation access and eData URL security tests -->
                                 <include>**/oscarConsultationRequest/**/*Test.java</include>
                                 <include>**/hl7/v2/oscar_to_oscar/**/*Test.java</include>
+                                <!-- sign-in filter security tests -->
+                                <include>**/openo/sec/**/*Test.java</include>
                             </includes>
                             <excludes>
                                 <!-- Exclude archive tests from modern test run -->
