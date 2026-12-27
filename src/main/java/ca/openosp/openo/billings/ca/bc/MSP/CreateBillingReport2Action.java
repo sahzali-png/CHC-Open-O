@@ -178,12 +178,8 @@ public class CreateBillingReport2Action extends ActionSupport {
                     IOUtils.closeQuietly(subS23);
                 }
 
-                InputStream subS23orphan = osc.getDocumentStream(REPORTS_PATH + this.reportCfg.getProperty("REP_MSPREMSUM_S23_ORPHAN"));
-                try {
-                    reportParams.put("orphanAdj", osc.getJasperReport(subS23orphan));
-                } finally {
-                    IOUtils.closeQuietly(subS23orphan);
-                }
+                // No orphan-adjustment sub-report: msppremsum.s23_orphan.jrxml was never shipped and the remittance
+                // summary templates take no "orphanAdj" parameter, so loading it only logged a compile error.
 
                 //This is the broadcast messages subreport stream
                 InputStream msgs = osc.getDocumentStream(REPORTS_PATH + this.reportCfg.getProperty("MSGS"));
@@ -289,7 +285,6 @@ public class CreateBillingReport2Action extends ActionSupport {
         this.reportCfg.setProperty(MSPReconcile.REP_MSPREMSUM, "rep_mspremsum.jrxml");
         this.reportCfg.setProperty(MSPReconcile.REP_MSPREMSUM_PRACTSUM, "msppremsum.practsum.jrxml");
         this.reportCfg.setProperty(MSPReconcile.REP_MSPREMSUM_S23, "msppremsum.s23.jrxml");
-        this.reportCfg.setProperty(MSPReconcile.REP_MSPREMSUM_S23_ORPHAN, "msppremsum.s23_orphan.jrxml");
         this.reportCfg.setProperty("MSGS", "broadcastmessages.jrxml");
     }
 

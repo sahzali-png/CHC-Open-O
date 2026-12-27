@@ -442,7 +442,18 @@
             <artifactId>commons-lang3</artifactId>
             <version>3.18.0</version>
         </dependency>
-        <!-- commons-beanutils removed: migrated to Spring BeanUtils (Phase 1 of issue #2202) -->
+        <!-- commons-beanutils: application code was moved to Spring BeanUtils (issue #2202), but JasperReports 6
+             still needs it at run time (JRXmlLoader uses MethodUtils to load .jrxml files; bean data sources use
+             PropertyUtils). Without it every report compile failed with NoClassDefFoundError. Runtime scope keeps
+             it out of the compile classpath, so new code cannot start using it again. 1.11.0 has no known CVEs
+             (CVE-2014-0114 and CVE-2019-10086 were fixed in 1.9.4, CVE-2025-48734 in 1.11.0). Drop it when moving
+             to JasperReports 7. -->
+        <dependency>
+            <groupId>commons-beanutils</groupId>
+            <artifactId>commons-beanutils</artifactId>
+            <version>1.11.0</version>
+            <scope>runtime</scope>
+        </dependency>
         <!-- Added higher version to avoid security issue, suggested by GitHub Dependabot -->
         <!-- https://mvnrepository.com/artifact/commons-net/commons-net -->
         <dependency>
@@ -1953,6 +1964,8 @@
                                 <!-- sign-in filter security tests -->
                                 <include>**/openo/sec/**/*Test.java</include>
                                 <include>**/openo/login/**/*Test.java</include>
+                                <!-- every JasperReports template must compile -->
+                                <include>**/openo/reporttemplates/**/*Test.java</include>
                             </includes>
                             <excludes>
                                 <!-- Exclude archive tests from modern test run -->

@@ -113,6 +113,7 @@ findings open. The current, supported lines are used instead.
 | `BillingDaoImpl.countBillingVisitsByProvider`, `DiagnosticCodeDaoImpl`, `DocumentDaoImpl` | Missing spaces between clauses (`?1AND`). | Spaces added. |
 | `SecurityDaoImpl`, `ProgramDaoImpl`, `MdsZRGDaoImpl`, `ScheduleTemplateDaoImpl`, `DocumentDaoImpl`, `CaisiFormInstanceDaoImpl`, `BillingONCHeader1DaoImpl` | Queries used property names that do not exist (wrong case or name), so they failed on Hibernate 5 too. | Correct names. |
 | `OscarLogDaoImpl.purgeLogEntries` | Compared the log date with a formatted string. | Compares with the date. |
+| Report generation (all JasperReports output: patient and chart labels, letters, appointment receipts, Rourke and BCAR prints, billing reports) | `commons-beanutils` was removed from the build on 2026-01-30 (a2f2908fa), but JasperReports 6 needs it to read `.jrxml` files. Every report failed with `NoClassDefFoundError: org/apache/commons/beanutils/MethodUtils` (HTTP 500). Separately, three BC remittance templates (`msppremsum.practsum.jrxml`, `msppremsum.s23.jrxml`, `msppremsums23.jrxml`) imported `ca.openosp.openo.billings.MSP.*`, whose `MSPReconcile` has no `convCurValue`, so they could not compile even with the library. The BC remittance summary also loaded `msppremsum.s23_orphan.jrxml`, which never existed and which no template uses. | `commons-beanutils` 1.11.0 is back with `runtime` scope, so app code still cannot use it (1.11.0 has no known advisories; drop it with JasperReports 7). The three templates import `billings.ca.bc.MSP.MSPReconcile`. The missing sub-report is no longer loaded. New `ReportTemplateCompileTest` compiles all 40 templates as the app does (the 3 failed before the fix, all pass after). On Tomcat: the patient, address and chart labels went from 500 to PDF. |
 | `jjwt` 0.13.0 | Declared but used by nothing; has an unfixed advisory (GHSA-j78m-9g88-c867). | Removed. |
 
 ### Libraries rebuilt for Jakarta (in `local_repo/`)
@@ -130,7 +131,7 @@ Apache Tomcat `jakartaee-migration` tool (`-profile=EE`), because no Jakarta rel
     500-page crawl gave the same results as with Java 21 classes.
   - JasperReports 6.21 compiles report expressions with its bundled ECJ 3.21, and 11 BC billing reports
     call app classes. Compiling all 40 `.jrxml` files gives the same result with Java 21 and Java 25
-    classes (37 compile; the same 3 fail, see below).
+    classes (37 compile; the same 3 failed, since fixed: see "Bugs that predate the migration").
   - Drools 2.0 rules (prevention, flowsheets) are compiled by Janino 2.3.2, which looks classes up
     through the class loader. `prevention.drl` gives the same 7 warnings for a test child either way.
   - Two older class-file readers remain: `asm-3.3.1` (via cglib 2.2.2 via `commons-digester3`) and a
@@ -198,12 +199,8 @@ JasperReports output were not exercised by the browser test and need a manual pa
   rebuilt from this branch's Dockerfile (JDK 25), a pulled JDK 21 image cannot compile
   `<release>25</release>` ("release version 25 not supported"). The image could not be inspected from
   here.
-- **Report compilation is broken, before and after this work:** JasperReports 6's XML loader needs
-  `org.apache.commons.beanutils.MethodUtils`, but `commons-beanutils` was removed from the build in
-  a2f2908fa (2026-01-30). Every runtime `.jrxml` compile fails with `NoClassDefFoundError`. JasperReports 7
-  (on the list) drops that dependency; otherwise add `commons-beanutils` 1.11.0 back.
-- **Three BC billing reports import the wrong `MSPReconcile`** (`msppremsum.practsum.jrxml`,
-  `msppremsum.s23.jrxml`, `msppremsums23.jrxml` import `ca.openosp.openo.billings.MSP.*`, whose
-  `MSPReconcile` has no `convCurValue`; the method is in `billings.ca.bc.MSP.MSPReconcile`).
+- **Report output not checked by eye.** Templates now compile and labels print, but BC remittance,
+  Rourke, BCAR, letters and receipts were not filled with real data and looked at; BC billing needs a
+  BC-configured instance.
 - Three queries reference fields that do not exist (`CaisiFormDaoImpl.getCaisiForms`,
   `getCaisiFormsByClientId`, `FormBCAR2020Dao` line 40); they fail today and on Hibernate 5.
