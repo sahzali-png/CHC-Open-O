@@ -87,9 +87,16 @@ public class EctConsultationFormRequestPrintAction22Action extends ActionSupport
         }
 
         String reqId = (String) request.getAttribute("reqId");
-        if (request.getParameter("reqId") != null) reqId = request.getParameter("reqId");
+        if (reqId == null) {
+            reqId = request.getParameter("reqId");
+        }
 
         String demoNo = request.getParameter("demographicNo");
+        // This action is also reachable directly: require access to the patient, and that the consultation
+        // is that patient's, before printing it. The creator below reads the same id from the attribute.
+        Integer demographicId = ConsultationAccess.requirePatient(loggedInInfo, demoNo, "r");
+        ConsultationAccess.requireConsultationOf(reqId, demographicId);
+        request.setAttribute("reqId", reqId);
         ArrayList<EDoc> docs = EDocUtil.listDocs(loggedInInfo, demoNo, reqId, EDocUtil.ATTACHED);
         String path = OscarProperties.getInstance().getDocumentDirectory();
         if (!path.endsWith(File.separator)) {

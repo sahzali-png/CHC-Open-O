@@ -1,6 +1,5 @@
 package ca.openosp.openo.commn.hl7.v2.oscar_to_oscar;
 
-import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -88,7 +87,7 @@ public final class EDataUrlPolicy {
             throw new IllegalArgumentException("eData host cannot be resolved");
         }
         for (InetAddress address : addresses) {
-            if (address.isLinkLocalAddress() || address.isAnyLocalAddress() || address.isMulticastAddress()) {
+            if (isNeverAllowed(address)) {
                 throw new IllegalArgumentException("eData host resolves to a link-local, wildcard or multicast address");
             }
             if (!listed && isInternal(address)) {
@@ -127,12 +126,84 @@ public final class EDataUrlPolicy {
         return host;
     }
 
-    private static boolean isInternal(InetAddress address) {
-        if (address.isLoopbackAddress() || address.isSiteLocalAddress()) {
+    /** Link-local (including the cloud metadata address, also inside an IPv6 form), wildcard or multicast. */
+    private static boolean isNeverAllowed(InetAddress address) {
+        if (address.isLinkLocalAddress() || address.isAnyLocalAddress() || address.isMulticastAddress()) {
             return true;
         }
-        // IPv6 unique-local addresses (fc00::/7) are not covered by isSiteLocalAddress()
-        return address instanceof Inet6Address && (address.getAddress()[0] & 0xFE) == 0xFC;
+        if (address.isLoopbackAddress()) {
+            return false;
+        }
+        byte[] b = address.getAddress();
+        byte[] v4 = b.length == 4 ? b : embeddedIpv4(b);
+        return v4 != null && (isLinkLocalIpv4(v4) || (v4[0] & 0xFF) == 0 || (v4[0] & 0xFF) >= 224);
+    }
+
+    /**
+     * Whether an address is not on the public internet: loopback, private, carrier-grade NAT, reserved and
+     * benchmarking IPv4 ranges, IPv6 unique-local, and IPv6 forms that carry an IPv4 address (IPv4-mapped,
+     * IPv4-compatible, NAT64 {@code 64:ff9b::/96} and 6to4 {@code 2002::/16}), whose IPv4 part is checked.
+     */
+    static boolean isInternal(InetAddress address) {
+        if (address.isLoopbackAddress() || address.isSiteLocalAddress() || address.isLinkLocalAddress()
+                || address.isAnyLocalAddress() || address.isMulticastAddress()) {
+            return true;
+        }
+        byte[] b = address.getAddress();
+        if (b.length == 4) {
+            return isInternalIpv4(b);
+        }
+        // IPv6 unique-local (fc00::/7)
+        if ((b[0] & 0xFE) == 0xFC) {
+            return true;
+        }
+        byte[] embedded = embeddedIpv4(b);
+        return embedded != null && (isInternalIpv4(embedded) || isLinkLocalIpv4(embedded));
+    }
+
+    private static boolean isInternalIpv4(byte[] b) {
+        int a0 = b[0] & 0xFF;
+        int a1 = b[1] & 0xFF;
+        return a0 == 0                                   // 0.0.0.0/8 "this network"
+                || a0 == 10                              // private
+                || a0 == 127                             // loopback
+                || (a0 == 100 && (a1 & 0xC0) == 64)      // 100.64.0.0/10 carrier-grade NAT
+                || (a0 == 172 && (a1 & 0xF0) == 16)      // private
+                || (a0 == 192 && a1 == 168)              // private
+                || (a0 == 192 && a1 == 0 && (b[2] & 0xFF) == 0) // 192.0.0.0/24 protocol assignments
+                || (a0 == 198 && (a1 & 0xFE) == 18)      // 198.18.0.0/15 benchmarking
+                || a0 >= 224;                            // multicast, 240.0.0.0/4 reserved, broadcast
+    }
+
+    private static boolean isLinkLocalIpv4(byte[] b) {
+        return (b[0] & 0xFF) == 169 && (b[1] & 0xFF) == 254;
+    }
+
+    /** The IPv4 address carried in an IPv6 address, or null if it carries none. */
+    private static byte[] embeddedIpv4(byte[] b) {
+        boolean firstTenZero = true;
+        for (int i = 0; i < 10; i++) {
+            firstTenZero &= b[i] == 0;
+        }
+        // IPv4-mapped ::ffff:a.b.c.d and IPv4-compatible ::a.b.c.d
+        if (firstTenZero && ((b[10] == (byte) 0xFF && b[11] == (byte) 0xFF) || (b[10] == 0 && b[11] == 0))) {
+            return Arrays.copyOfRange(b, 12, 16);
+        }
+        // NAT64 64:ff9b::/96
+        if (b[0] == 0 && b[1] == 0x64 && b[2] == (byte) 0xFF && b[3] == (byte) 0x9B) {
+            boolean zero = true;
+            for (int i = 4; i < 12; i++) {
+                zero &= b[i] == 0;
+            }
+            if (zero) {
+                return Arrays.copyOfRange(b, 12, 16);
+            }
+        }
+        // 6to4 2002:a.b.c.d::/48
+        if (b[0] == 0x20 && b[1] == 0x02) {
+            return Arrays.copyOfRange(b, 2, 6);
+        }
+        return null;
     }
 
     private static Set<String> configuredAllowedHosts() {

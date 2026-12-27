@@ -9,6 +9,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -115,6 +117,34 @@ class EDataUrlPolicyTest {
         void shouldRejectMetadataAddress_evenWhenHostIsListed() {
             assertThatThrownBy(() -> EDataUrlPolicy.validateBeforeSend("https://emr.internal/u", Set.of("emr.internal"), resolvesTo("169.254.169.254")))
                     .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("link-local");
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"100.64.0.1", "0.1.2.3", "192.0.0.8", "198.18.0.1", "240.0.0.1", "::ffff:10.0.0.1",
+                "2002:0a00:0001::1", "64:ff9b::0a00:0001", "::10.0.0.1"})
+        void shouldRejectReservedOrEmbeddedInternalAddress_whenHostIsNotListed(String ip) {
+            assertThatThrownBy(() -> EDataUrlPolicy.validateBeforeSend("https://emr.example.org/u", NO_LIST, resolvesTo(ip)))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"64:ff9b::a9fe:a9fe", "2002:a9fe:a9fe::1", "::ffff:169.254.169.254"})
+        void shouldRejectMetadataAddressInIpv6Form_evenWhenHostIsListed(String ip) {
+            assertThatThrownBy(() -> EDataUrlPolicy.validateBeforeSend("https://emr.internal/u", Set.of("emr.internal"), resolvesTo(ip)))
+                    .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("link-local");
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"2606:4700::1111", "2002:cb00:710a::1", "8.8.8.8"})
+        void shouldAllowPublicAddress_whenNotInternalInAnyForm(String ip) {
+            assertThatCode(() -> EDataUrlPolicy.validateBeforeSend("https://emr.example.org/u", NO_LIST, resolvesTo(ip)))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        void shouldAllowIpv6Loopback_whenHostIsListed() {
+            assertThatCode(() -> EDataUrlPolicy.validateBeforeSend("https://emr.internal/u", Set.of("emr.internal"), resolvesTo("::1")))
+                    .doesNotThrowAnyException();
         }
 
         @Test
