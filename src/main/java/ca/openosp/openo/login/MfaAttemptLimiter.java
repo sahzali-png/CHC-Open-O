@@ -59,18 +59,33 @@ public final class MfaAttemptLimiter {
     }
 
     /**
-     * Records a wrong code for the account.
+     * Reserves one code attempt for the account before the code is checked, counting it as a wrong code until
+     * {@link #recordSuccess} clears the count. The check and the count happen in one atomic step, so requests
+     * sent at the same time cannot all pass the limit before any of them is counted.
      *
      * @param securityId Integer the account's security record id
+     * @return boolean true if the attempt may go ahead; false if the account has used up its attempts
      */
-    public void recordFailure(Integer securityId) {
+    public boolean tryAcquire(Integer securityId) {
         Instant now = clock.instant();
-        failuresByAccount.compute(securityId, (id, f) ->
-                f == null || expired(f, now) ? new Failures(1, now) : new Failures(f.count() + 1, now));
+        boolean[] allowed = new boolean[1];
+        failuresByAccount.compute(securityId, (id, f) -> {
+            if (f == null || expired(f, now)) {
+                allowed[0] = true;
+                return new Failures(1, now);
+            }
+            if (f.count() >= maxFailures) {
+                allowed[0] = false;
+                return f;
+            }
+            allowed[0] = true;
+            return new Failures(f.count() + 1, now);
+        });
+        return allowed[0];
     }
 
     /**
-     * Clears the count after a correct code.
+     * Clears the count after a correct code (including the attempt reserved for it).
      *
      * @param securityId Integer the account's security record id
      */

@@ -134,10 +134,9 @@ public final class Login2Action extends ActionSupport {
         boolean isMfaVerifyFlow = (this.code != null && !this.code.isEmpty());
         
         if (isMfaVerifyFlow) {
-            cl = request.getSession().getAttribute("cl") == null ? new LoginCheckLogin()
-                    : (LoginCheckLogin) request.getSession().getAttribute("cl");
+            cl = (LoginCheckLogin) request.getSession().getAttribute("cl");
             String[] pendingAuth = (String[]) request.getSession().getAttribute(MFA_PENDING_AUTH_ATTR);
-            if (cl.getSecurity() == null || pendingAuth == null) {
+            if (cl == null || pendingAuth == null || cl.getSecurity() == null) {
                 // no password step in this session: nothing to verify the code against
                 return "failure";
             }
@@ -146,7 +145,9 @@ public final class Login2Action extends ActionSupport {
             // also counts as a failed sign-in (LoginCheckLogin): a new password step does not give new guesses.
             Integer accountId = cl.getSecurity().getId();
             String accountUser = cl.getSecurity().getUserName();
-            if (MfaAttemptLimiter.getInstance().isLocked(accountId) || cl.isBlock(ip, accountUser)) {
+            // tryAcquire counts this attempt before the code is checked (atomically), so parallel requests
+            // cannot all slip under the limit; a correct code clears the count again.
+            if (cl.isBlock(ip, accountUser) || !MfaAttemptLimiter.getInstance().tryAcquire(accountId)) {
                 logger.warn(LOG_PRE + " MFA code refused: too many wrong codes or failed sign-ins");
                 request.getSession().invalidate();
                 response.sendRedirect(request.getContextPath()
@@ -207,7 +208,6 @@ public final class Login2Action extends ActionSupport {
                 request.changeSessionId();
                 return completeSignIn(cl, pendingAuth, ip, isMobileOptimized, submitType, ajaxResponse);
             } else {
-                MfaAttemptLimiter.getInstance().recordFailure(accountId);
                 cl.updateLoginList(ip, accountUser);
                 // Also limit wrong codes per password step.
                 Integer failed = (Integer) request.getSession().getAttribute(MFA_FAILED_ATTEMPTS_ATTR);
