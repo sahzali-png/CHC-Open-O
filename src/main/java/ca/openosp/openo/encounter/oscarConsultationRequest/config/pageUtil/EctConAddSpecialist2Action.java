@@ -36,6 +36,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.logging.log4j.Logger;
 import ca.openosp.openo.commn.dao.ProfessionalSpecialistDao;
+import ca.openosp.openo.commn.hl7.v2.oscar_to_oscar.EDataUrlPolicy;
 import ca.openosp.openo.commn.model.ProfessionalSpecialist;
 import ca.openosp.openo.managers.SecurityInfoManager;
 import ca.openosp.openo.utility.LoggedInInfo;
@@ -72,6 +73,9 @@ public class EctConAddSpecialist2Action extends ActionSupport {
         if (whichType == 1) //create
         {
             professionalSpecialist = new ProfessionalSpecialist();
+            if (!eDataChangeAllowed(professionalSpecialist)) {
+                return SUCCESS;
+            }
             populateFields(professionalSpecialist);
             if (professionalSpecialist.getReferralNo() != null && professionalSpecialist.getReferralNo().length() > 0) {
                 if (referralNoValid(professionalSpecialist.getReferralNo())) {
@@ -91,6 +95,13 @@ public class EctConAddSpecialist2Action extends ActionSupport {
 
             Integer specId = Integer.parseInt(this.getSpecId());
             professionalSpecialist = professionalSpecialistDao.find(specId);
+            if (professionalSpecialist == null) {
+                logger.error("no specialist with id " + specId);
+                return SUCCESS;
+            }
+            if (!eDataChangeAllowed(professionalSpecialist)) {
+                return SUCCESS;
+            }
             populateFields(professionalSpecialist);
             if (professionalSpecialist.getReferralNo() != null && professionalSpecialist.getReferralNo().length() > 0) {
                 if (referralNoValid(professionalSpecialist.getReferralNo())) {
@@ -116,6 +127,41 @@ public class EctConAddSpecialist2Action extends ActionSupport {
         String added = "" + professionalSpecialist.getFirstName() + " " + professionalSpecialist.getLastName();
         request.setAttribute("Added", added);
         return SUCCESS;
+    }
+
+    /**
+     * Checks a change to the specialist's eData settings (the URL consultation data is sent to, and its keys).
+     * Changing them needs {@code _admin} write access, and the URL must meet {@link EDataUrlPolicy}.
+     *
+     * @param stored ProfessionalSpecialist the specialist as stored (new and empty when creating)
+     * @return boolean true if the save may go ahead; false if the URL is invalid (the reason is put on the
+     *         request as {@code eDataUrlInvalid} for the form)
+     * @throws SecurityException if the eData settings change and the user lacks {@code _admin} write access
+     */
+    private boolean eDataChangeAllowed(ProfessionalSpecialist stored) {
+        boolean changed = !sameValue(stored.geteDataUrl(), this.geteDataUrl())
+                || !sameValue(stored.geteDataOscarKey(), this.geteDataOscarKey())
+                || !sameValue(stored.geteDataServiceKey(), this.geteDataServiceKey())
+                || !sameValue(stored.geteDataServiceName(), this.geteDataServiceName());
+        if (!changed) {
+            return true;
+        }
+        if (!securityInfoManager.hasPrivilege(LoggedInInfo.getLoggedInInfoFromSession(request), "_admin", "w", null)) {
+            throw new SecurityException("changing a specialist's eData settings requires _admin write access");
+        }
+        try {
+            EDataUrlPolicy.validateForSave(this.geteDataUrl());
+        } catch (IllegalArgumentException e) {
+            request.setAttribute("eDataUrlInvalid", e.getMessage());
+            return false;
+        }
+        return true;
+    }
+
+    private static boolean sameValue(String a, String b) {
+        String x = a == null ? "" : a.trim();
+        String y = b == null ? "" : b.trim();
+        return x.equals(y);
     }
 
     private boolean referralNoInUse(String referralNo) {

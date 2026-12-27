@@ -87,6 +87,8 @@ public final class SendingUtils {
     }
 
     public static int send(LoggedInInfo loggedInInfo, byte[] dataBytes, String url, PublicKey receiverOscarKey, PrivateKey publicServiceKey, String serviceName) throws InvalidKeyException, SignatureException, NoSuchAlgorithmException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, IOException {
+        // the URL is user-entered (specialist eData settings): refuse internal or unlisted hosts before connecting
+        EDataUrlPolicy.validateBeforeSend(url);
         byte[] signature = getSignature(dataBytes, publicServiceKey);
         SecretKey senderSecretKey = createSecretKey();
         byte[] encryptedBytes = encryptData(dataBytes, senderSecretKey);

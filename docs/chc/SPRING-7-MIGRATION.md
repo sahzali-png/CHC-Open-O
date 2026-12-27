@@ -101,6 +101,9 @@ findings open. The current, supported lines are used instead.
 | `EctConDisplayService2Action`, `EctConDisplayInstitution2Action` (`oscarEncounter/UpdateServiceSpecialists`, `UpdateInstitutionDepartment`) | **Security.** They delete and rewrite the service–specialist and institution–department mappings but checked only *read* access to `_con`. | Require `_con` update, like the other `EctConEdit*` actions. |
 | `ClientSearchAction22Action` `search` / `attachSearch` | **Security.** The "search outside my programs" checkbox is only shown when that feature is on, but a posted `criteria.searchOutsideDomain=on` was honoured regardless. | Forced off unless `ClientManager.isOutsideOfDomainEnabled()`. A lookup by client number also skipped the program restriction entirely, so any client could be found by number; `DemographicDaoImpl.search(ClientSearchFormBean)` now applies it there too (regression test in `DemographicDaoTest`). |
 | `ManagePatientLetters2Action`, `report/ManageLetters.jsp` | **Security.** Any user with *read* access to reports could upload a letter template. Templates are JRXML, whose expressions are Java code run on the server when a letter is generated. | Uploading now needs `_admin` write rights; the upload form is hidden from everyone else. Viewing and generating letters is unchanged. |
+| `EctConsultationFormRequest2Action` (save, update, print preview, fax, e-send) | **Security.** The patient number and consultation id were taken from the form with only a role check. A user could change either to read, change, print or send another patient's consultation, including patients locked away from them. Shown on the test deployment: posting patient 1 with patient 3's consultation returned patient 3's consultation PDF. | Requires access to the posted patient's chart (plus `_con` write), and for an existing consultation that it belongs to that patient (`ConsultationAccess`). Checked after the fix: the same post is refused; the patient's own consultation still renders. |
+| `EctConsultationFormFax2Action` | **Security.** Same problem for faxing: another patient's consultation could be rendered and faxed to any number. | Same checks (`_con` read, because the fax screen is reached with read access). Checked: the mismatched fax post is refused. |
+| Specialist eData URL (`EctConAddSpecialist2Action`, `SendingUtils`) | **Security (server-side request forgery).** Anyone with consultation write access could set a specialist's eData URL to any address, including internal ones such as the cloud metadata address, and the server would post the consultation (HL7) there when it was e-sent. | Changing the eData URL or keys now needs `_admin` write access. The URL must be https with no user name or password. If `consultation.edata.allowed_hosts` is set, the host must be listed. Before sending, the host's addresses are checked: loopback and private addresses only for listed hosts, and link-local, wildcard and multicast never (`EDataUrlPolicy`). Checked: an http metadata URL is refused with a message on the form; https and empty URLs save. The DNS check does not stop a host whose answer changes between the check and the connection; the allowlist does. |
 | `QueueDaoImpl.getQueueid` | **Security.** The queue name was concatenated into the query (injection), and unquoted, so it never matched. | Bound as a parameter. |
 | `DrugDaoImpl.findByParameter` | **Security.** Column and value concatenated into native SQL; a drug name with an apostrophe broke it. | Column checked against a fixed list; value bound. |
 | `DiagnosticCodeDaoImpl.findByRegionAndType` | Joined the code id to the code text, so it never matched: the BC billing form's diagnostic-code list was always empty. | Joins on the code. **The list will now show codes.** |
@@ -167,9 +170,15 @@ JasperReports output were not exercised by the browser test and need a manual pa
 - **MFA sign-in cannot be finished from the UI**, before or after the migration: the code page posts to
   `/mfa/loginMfa.do`, which exists only in the old Struts 1 config. Map it (or point the form at
   `login.do`).
-- **Open security findings in consultations:** `EctConsultationFormRequest2Action` and
-  `EctConsultationFormFax2Action` trust the posted patient and request numbers without a patient
-  access check, and the specialist eData URL is stored unvalidated and later called by the server.
+- **Most modern tests never run in the modern profile.** Its surefire includes only match tests under
+  `test`, `tickler` and `managers` packages (plus the two consultation/eData packages added with the
+  consultation fixes): 28 of the 37 modern test classes, such as `ParameterizedClauseTest`, are not
+  run by `make install --run-modern-tests`. Widening the includes may surface failures that have gone
+  unseen; not tried.
+- **Specialist eData: set `consultation.edata.allowed_hosts`** in `oscar.properties` to the hosts the
+  clinic really sends to (see the eData row in the fixed table). Without it any public https host is
+  accepted. Specialists saved before this change keep their stored URL; a plain http one now fails at
+  send time with the usual "could not send" message, so check existing entries.
 - **PMmodule client search finds nobody on the test deployment**, by name or by number, with or
   without the out-of-domain fix: no demographic query runs, which points to an empty program list
   in the session (`program_domain`, set by `PMMFilter`). Not diagnosed further.

@@ -372,7 +372,11 @@
                                     </tr>
                                     <tr>
                                         <td><fmt:message key="oscarEncounter.oscarConsultationRequest.config.AddSpecialist.eDataUrl"/></td>
-                                        <td colspan="5"><input type="text" style="width:100%" name="eDataUrl" value="<e:forHtmlAttribute value='${EctConAddSpecialistForm.eDataUrl}'/>"/></td>
+                                        <td colspan="5">
+                                            <c:if test="${not empty requestScope.eDataUrlInvalid}">
+                                                <span style="color: red;"><e:forHtml value="${requestScope.eDataUrlInvalid}"/></span><br/>
+                                            </c:if>
+                                            <input type="text" style="width:100%" name="eDataUrl" value="<e:forHtmlAttribute value='${EctConAddSpecialistForm.eDataUrl}'/>"/></td>
                                     </tr>
                                     <tr>
                                         <td><fmt:message key="oscarEncounter.oscarConsultationRequest.config.AddSpecialist.eDataOscarKey"/></td>

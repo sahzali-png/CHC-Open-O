@@ -121,6 +121,13 @@ public class EctConsultationFormRequest2Action extends ActionSupport {
         String providerNo = this.getProviderNo();
         String demographicNo = this.getDemographicNo();
 
+        // The patient and consultation ids come from the request: require access to that patient's chart,
+        // and for anything other than a new consultation, that the stored consultation is that patient's.
+        Integer demographicId = ConsultationAccess.requirePatient(loggedInInfo, demographicNo, "w");
+        if (submission == null || !submission.startsWith("Submit")) {
+            ConsultationAccess.requireConsultationOf(this.getRequestId(), demographicId);
+        }
+
         String requestId = "";
 
         boolean newSignature = request.getParameter("newSignature") != null && request.getParameter("newSignature").equalsIgnoreCase("true");

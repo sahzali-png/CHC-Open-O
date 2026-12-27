@@ -90,6 +90,10 @@ public class EctConsultationFormFax2Action extends ActionSupport {
     	this.setRequest(request);
 	   	String reqId = this.getRequestId();
 		String demoNo = this.getDemographicNo();
+		// The patient and consultation ids come from the request: require access to that patient's chart and
+		// that the stored consultation is that patient's, before it is rendered and faxed anywhere.
+		Integer demographicId = ConsultationAccess.requirePatient(loggedInInfo, demoNo, "r");
+		ConsultationAccess.requireConsultationOf(reqId, demographicId);
 		String faxNumber = this.getSenderFaxNumber();
 		String consultResponsePage = request.getParameter("consultResponsePage");
 		boolean doCoverPage = this.isCoverpage();
