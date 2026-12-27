@@ -50,6 +50,7 @@ import javax.net.ssl.SSLContext;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.HttpClient;
+import org.apache.http.client.params.ClientPNames;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.conn.ClientConnectionManager;
 import org.apache.http.conn.scheme.Scheme;
@@ -119,6 +120,9 @@ public final class SendingUtils {
 
         HttpClient httpClient = getSecureHttpClient();
         httpClient.getParams().setParameter("http.connection.timeout", CONNECTION_TIME_OUT);
+        // Never follow redirects: the eData URL was checked by EDataUrlPolicy, a redirect target was not.
+        // A 3xx is returned to the caller as a non-200 status, which callers treat as a failed send.
+        httpClient.getParams().setBooleanParameter(ClientPNames.HANDLE_REDIRECTS, false);
         HttpResponse httpResponse = httpClient.execute(httpPost);
         int statusCode = httpResponse.getStatusLine().getStatusCode();
         logger.debug("StatusCode:" + statusCode);
