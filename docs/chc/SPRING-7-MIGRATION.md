@@ -116,7 +116,20 @@ Apache Tomcat `jakartaee-migration` tool (`-profile=EE`), because no Jakarta rel
 ### Build
 - OpenSAML 5 (needed by WSS4J for CXF 4) is only published to the Shibboleth repository, so the pom
   adds `https://build.shibboleth.net/maven/releases/`. Build machines need access to that host.
-- Bytecode stays at Java 21 for now (`<release>21</release>`); see "Not done yet".
+- **Compiled to Java 25** (`<release>25</release>`, class file major version 69, since 2026-12-27).
+  Building needs JDK 25; the dev container image and CI build inside it. Everything that reads the
+  app's class files was checked:
+  - Spring 7 (ASM), Hibernate 7 / Byte Buddy 1.18, AspectJ 1.9.27, JaCoCo 0.8.16, Mockito 5: support 25.
+  - JSPs are compiled by Tomcat 11's own ECJ 4.41, which supports 25. All smoke-test screens and the
+    500-page crawl gave the same results as with Java 21 classes.
+  - JasperReports 6.21 compiles report expressions with its bundled ECJ 3.21, and 11 BC billing reports
+    call app classes. Compiling all 40 `.jrxml` files gives the same result with Java 21 and Java 25
+    classes (37 compile; the same 3 fail, see below).
+  - Drools 2.0 rules (prevention, flowsheets) are compiled by Janino 2.3.2, which looks classes up
+    through the class loader. `prevention.drl` gives the same 7 warnings for a test child either way.
+  - Two older class-file readers remain: `asm-3.3.1` (via cglib 2.2.2 via `commons-digester3`) and a
+    BCEL copy inside JSTL. Neither showed up in any error in the test suites, the smoke test or the
+    crawl; they were not traced further.
 
 ## Test results
 All on JDK 25, 2026-12-25/26.
@@ -130,6 +143,9 @@ All on JDK 25, 2026-12-25/26.
 | Boot on Tomcat 11.0.30 with the devcontainer `server.xml` and demo database | boots on Tomcat 9 | boots in about 26 s, no errors |
 | Browser smoke test: login, forced password change, day schedule, patient search, tickler list, messenger, inbox, admin, preventions, eChart, Rx, Ontario billing | all load | all load, same as before |
 | Write test: add a tickler | saved | saved |
+| **Java 25 bytecode** (2026-12-27): legacy / modern suites | 3,154 / 305 run at Java 21 bytecode | 3,155 run, 8 failed (the 7 known + flaky `QueueDocumentLinkDaoTest`) / 305 run, 2 failed, 7 errors: baseline |
+| Java 25 bytecode on Tomcat 11: login, 10 smoke screens, tickler save, Rx preference and clinic address saves, 500-page crawl | Java 21 bytecode | same results; no class-version or JSP compile errors in the log |
+| Java 25 bytecode: compile all 40 `.jrxml` reports (with `commons-beanutils` added to the test classpath) / run `prevention.drl` | 37 compile / 7 warnings | 37 compile / 7 warnings |
 | Struts parameter check on (`requireAnnotations=true`), same suites | n/a | legacy 3,154 run, 8 failed (the 7 above plus `QueueDocumentLinkDaoTest`, which orders by a timestamp the test sets to the same second and fails at random); modern identical |
 | Same, in the browser with refused parameters logged: login, smoke test, add tickler, save a provider preference (`rxPageSizeProperty.value`), save the clinic address (`clinic.*`), crawl of 500 linked pages | n/a | all work; 253 distinct parameters were refused and **none** had a setter or getter on its action, so none was bound before either; crafted `programManager.x` / `vacancyTemplateManager.x` are refused |
 
@@ -164,7 +180,17 @@ JasperReports output were not exercised by the browser test and need a manual pa
   two `org.oscarehr.*` and nine `oscar.*` class names left over from the package rename); requests to
   them fail today and did before the migration.
 - **Manual testing still needed** for the areas the smoke test did not reach (see Test results).
-- **Bytecode still Java 21.** Spring 7 reads Java 25 class files, so `<release>25</release>` can now
-  be tried.
+- **CI image:** `maven-project.yml` and `sonarcloud.yml` first pull the prebuilt
+  `ghcr.io/<owner>/openo-tomcat-dev:latest`, which is rebuilt only from `main`/`develop`. Until it is
+  rebuilt from this branch's Dockerfile (JDK 25), a pulled JDK 21 image cannot compile
+  `<release>25</release>` ("release version 25 not supported"). The image could not be inspected from
+  here.
+- **Report compilation is broken, before and after this work:** JasperReports 6's XML loader needs
+  `org.apache.commons.beanutils.MethodUtils`, but `commons-beanutils` was removed from the build in
+  a2f2908fa (2026-01-30). Every runtime `.jrxml` compile fails with `NoClassDefFoundError`. JasperReports 7
+  (on the list) drops that dependency; otherwise add `commons-beanutils` 1.11.0 back.
+- **Three BC billing reports import the wrong `MSPReconcile`** (`msppremsum.practsum.jrxml`,
+  `msppremsum.s23.jrxml`, `msppremsums23.jrxml` import `ca.openosp.openo.billings.MSP.*`, whose
+  `MSPReconcile` has no `convCurValue`; the method is in `billings.ca.bc.MSP.MSPReconcile`).
 - Three queries reference fields that do not exist (`CaisiFormDaoImpl.getCaisiForms`,
   `getCaisiFormsByClientId`, `FormBCAR2020Dao` line 40); they fail today and on Hibernate 5.

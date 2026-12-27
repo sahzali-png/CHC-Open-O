@@ -1737,12 +1737,13 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
-                    <!-- CHC Java 25: the app RUNS on the Java 25 JVM but is COMPILED to Java 21 bytecode.
-                         Spring 5.3.39's bundled ASM rejects class files newer than Java 21 (major version 65),
-                         so release 25 bytecode breaks component-scan / packagesToScan at startup
-                         ("Unsupported class file major version 69"). Raise to 25 only after the Spring 6 upgrade.
-                         See docs/chc/JAVA-25-UPGRADE.md. -->
-                    <release>21</release>
+                    <!-- CHC Java 25: compiled to Java 25 bytecode (class file major version 69).
+                         Everything that reads the app's class files must understand version 69: Spring 7's ASM,
+                         Hibernate 7 / Byte Buddy, AspectJ 1.9.27, JaCoCo 0.8.16, Tomcat 11's JSP compiler
+                         (ECJ 4.41), and JasperReports' ECJ when a report refers to app classes. Building
+                         therefore needs JDK 25 (the dev container Dockerfile has it; CI's prebuilt image must be rebuilt from it).
+                         See docs/chc/SPRING-7-MIGRATION.md. -->
+                    <release>25</release>
                     <compilerArgs>
                         <arg>-Xmaxerrs</arg>
                         <arg>${javac.maxerrs}</arg>
@@ -2068,7 +2069,7 @@
                     <failOnError>false</failOnError>
                     <failOnWarnings>false</failOnWarnings>
                     <quiet>true</quiet>
-                    <source>21</source>
+                    <source>25</source>
                     <additionalJOptions>
                         <additionalJOption>-Xdoclint:none</additionalJOption>
                     </additionalJOptions>

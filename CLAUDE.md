@@ -17,7 +17,7 @@
 ## Core Context
 
 **Domain**: Canadian healthcare EMR system with multi-jurisdictional compliance (BC, ON, generic)
-**Stack**: Java 25 runtime (code still compiled to Java 21 bytecode, `<release>21</release>`), Jakarta EE 11, Spring 7.1, Spring Security 7.2, Hibernate 7.4, Struts 7.5, CXF 4.2, Maven 3, Tomcat 11.0.30, MariaDB/MySQL
+**Stack**: Java 25 (compiled to Java 25 bytecode, `<release>25</release>`; building needs JDK 25), Jakarta EE 11, Spring 7.1, Spring Security 7.2, Hibernate 7.4, Struts 7.5, CXF 4.2, Maven 3, Tomcat 11.0.30, MariaDB/MySQL
 **Regulatory**: HIPAA/PIPEDA compliance REQUIRED - PHI protection is CRITICAL
 
 ## Essential Commands
@@ -250,7 +250,7 @@ private SomeManager someManager = SpringUtils.getBean(SomeManager.class);
 ## Technology Stack Details
 
 ### Core Technologies
-- **Java 25** runtime; source/bytecode level still Java 21; Spring 7 can read Java 25 class files, so this can now be raised (see `docs/chc/SPRING-7-MIGRATION.md`)
+- **Java 25** runtime and bytecode (`<release>25</release>`, class file major version 69); building needs JDK 25 (see `docs/chc/SPRING-7-MIGRATION.md`)
 - **Spring Framework 7.1.1**: IoC container, MVC, AOP, Security, transaction management
 - **Hibernate 7.4.18**: ORM framework (hbm.xml mappings still read by the legacy binder) with custom MySQL dialect (`OscarMySQL5Dialect`)
 - **Maven 3**: Build management with 200+ healthcare-specific dependencies

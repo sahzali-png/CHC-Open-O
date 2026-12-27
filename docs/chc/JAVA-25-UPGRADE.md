@@ -13,6 +13,10 @@ OpenO already runs on Java 21. Java 25 is the current long-term-support release 
 Oracle premier support to Sept 2030). Free Oracle updates for JDK 21 ended in Oct 2026; OpenJDK
 builds (e.g. Temurin) still cover 21, so this is planned maintenance, not an emergency.
 
+> **Update 2026-12-27:** after the Spring 7 / Jakarta EE 11 migration the code is now compiled to
+> Java 25 (`<release>25</release>`). See `docs/chc/SPRING-7-MIGRATION.md`. The notes below describe
+> the earlier Java 21-bytecode stage.
+
 ## Summary in plain language
 - OpenO now **runs on Java 25** (the devcontainer uses Tomcat 9.0.124 on Temurin JDK 25).
 - The code is still **compiled to the Java 21 format** (`<release>21</release>`). Java 25 runs
