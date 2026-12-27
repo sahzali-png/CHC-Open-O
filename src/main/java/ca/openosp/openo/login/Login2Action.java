@@ -142,6 +142,18 @@ public final class Login2Action extends ActionSupport {
                 return "failure";
             }
 
+            // Wrong codes are limited per account across sessions and addresses (MfaAttemptLimiter), and each
+            // also counts as a failed sign-in (LoginCheckLogin): a new password step does not give new guesses.
+            Integer accountId = cl.getSecurity().getId();
+            String accountUser = cl.getSecurity().getUserName();
+            if (MfaAttemptLimiter.getInstance().isLocked(accountId) || cl.isBlock(ip, accountUser)) {
+                logger.warn(LOG_PRE + " MFA code refused: too many wrong codes or failed sign-ins");
+                request.getSession().invalidate();
+                response.sendRedirect(request.getContextPath()
+                        + "/loginfailed.jsp?errormsg=Too many incorrect codes. Please wait and try again later.");
+                return NONE;
+            }
+
             // Whether this is first-time MFA setup is decided from the stored account, never from the request:
             // trusting a posted flag let a code for a secret planted in the session pass for any account.
             boolean registrationFlow;
@@ -174,6 +186,7 @@ public final class Login2Action extends ActionSupport {
             Totp totp = new Totp(mfaSecret.toString());
             
             if (totp.verify(this.code)) {
+                MfaAttemptLimiter.getInstance().recordSuccess(accountId);
                 if (registrationFlow) {
                     Security security = cl.getSecurity();
                     LoggedInInfo loggedInInfo = LoggedInUserFilter.generateLoggedInInfoFromSession(request);
@@ -194,12 +207,13 @@ public final class Login2Action extends ActionSupport {
                 request.changeSessionId();
                 return completeSignIn(cl, pendingAuth, ip, isMobileOptimized, submitType, ajaxResponse);
             } else {
-                // Limit wrong codes per password step, so the six-digit code cannot be guessed by trying them all.
+                MfaAttemptLimiter.getInstance().recordFailure(accountId);
+                cl.updateLoginList(ip, accountUser);
+                // Also limit wrong codes per password step.
                 Integer failed = (Integer) request.getSession().getAttribute(MFA_FAILED_ATTEMPTS_ATTR);
                 failed = failed == null ? 1 : failed + 1;
                 if (failed >= MFA_MAX_FAILED_ATTEMPTS) {
                     logger.warn(LOG_PRE + " Too many wrong MFA codes; password step required again");
-                    cl.updateLoginList(ip, cl.getSecurity().getUserName());
                     request.getSession().invalidate();
                     response.sendRedirect(request.getContextPath() + "/logout.do?login=failed");
                     return NONE;
