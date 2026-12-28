@@ -60,12 +60,6 @@
 		<filter-name>struts2</filter-name>
 		<filter-class>org.apache.struts2.dispatcher.filter.StrutsPrepareAndExecuteFilter</filter-class>
 	</filter>
-	<filter-mapping>
-		<filter-name>struts2</filter-name>
-		<url-pattern>/*</url-pattern>
-		<dispatcher>REQUEST</dispatcher>
-		<dispatcher>FORWARD</dispatcher>
-	</filter-mapping>
     <filter>
             <filter-name>WebServiceSessionInvalidatingFilter</filter-name>
             <filter-class>ca.openosp.openo.webserv.WebServiceSessionInvalidatingFilter</filter-class>
@@ -285,6 +279,17 @@
 	<filter-mapping>
 		<filter-name>XforwardHeader</filter-name>
 		<url-pattern>/*</url-pattern>
+	</filter-mapping>
+
+	<!-- Struts must be the LAST filter mapping. StrutsPrepareAndExecuteFilter runs an action itself and does not
+	     pass the request on, so any filter mapped after it never sees a .do request. It used to be mapped near the
+	     top, which meant LoginFilter, CSRFGuard, UserActivityFilter (access audit), DbConnectionFilter, PMMFilter,
+	     the privacy statement and clickjacking filters, and the filters mapped to *.do, all skipped every action. -->
+	<filter-mapping>
+		<filter-name>struts2</filter-name>
+		<url-pattern>/*</url-pattern>
+		<dispatcher>REQUEST</dispatcher>
+		<dispatcher>FORWARD</dispatcher>
 	</filter-mapping>
 
 	<servlet>

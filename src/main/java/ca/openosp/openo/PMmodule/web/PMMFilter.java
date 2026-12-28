@@ -59,9 +59,10 @@ public class PMMFilter extends OscarBaseFilter {
     private void setProviderManager() {
         WebApplicationContext wac = WebApplicationContextUtils.getWebApplicationContext(config.getServletContext());
 
-        agencyManager = (AgencyManager) wac.getBean(AgencyManager.class);
-        oscarSecurityManager = (OscarSecurityManager) wac.getBean(OscarSecurityManager.class);
-        providerManager = (ProviderManager) wac.getBean(ProviderManager.class);
+        // These beans come from applicationContextCaisi.xml, which is only loaded when ModuleNames includes Caisi.
+        agencyManager = wac.getBeanProvider(AgencyManager.class).getIfAvailable();
+        oscarSecurityManager = wac.getBeanProvider(OscarSecurityManager.class).getIfAvailable();
+        providerManager = wac.getBeanProvider(ProviderManager.class).getIfAvailable();
     }
 
     public void init(FilterConfig config) throws ServletException {
@@ -74,6 +75,11 @@ public class PMMFilter extends OscarBaseFilter {
         HttpSession session = request.getSession();
 
         setProviderManager();
+        if (agencyManager == null || oscarSecurityManager == null || providerManager == null) {
+            // CAISI is not loaded: there is no program domain to set up, so pass the request on unchanged
+            chain.doFilter(baseRequest, baseResponse);
+            return;
+        }
 
         String oscarUser = (String) session.getAttribute("user");
         if (oscarUser == null || oscarUser.length() == 0) {

@@ -117,7 +117,11 @@
         if (!"true".equals(OscarProperties.getInstance().getProperty("pmm.client.search.outside.of.domain.enabled", "true"))) {
             outOfDomain = false;
         }
-        if (request.getParameter("outofdomain") != null && request.getParameter("outofdomain").equals("true")) {
+        // only users with _search.outofdomain are offered the "search outside domain" button; check it here too,
+        // so the parameter alone cannot lift the program-domain limit
+        if ("true".equals(request.getParameter("outofdomain"))
+                && ((ca.openosp.openo.managers.SecurityInfoManager) SpringUtils.getBean(ca.openosp.openo.managers.SecurityInfoManager.class)).hasPrivilege(
+                        LoggedInInfo.getLoggedInInfoFromSession(request), "_search.outofdomain", "r", null)) {
             outOfDomain = true;
         }
     }

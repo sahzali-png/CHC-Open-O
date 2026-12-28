@@ -1861,8 +1861,10 @@
             <result name="results">/PMmodule/ProviderSearch.jsp</result>
         </action>
         <action name="PMmodule/ClientSearch2" class="ca.openosp.openo.PMmodule.web.ClientSearchAction22Action" method="execute">
-            <result name="form">page.pmm.client.searchform</result>
-            <result name="search">page.pmm.client.searchresults</result>
+            <!-- The CAISI search pages (Tiles page.pmm.client.searchform/searchresults) are not in this code base;
+                 these results were 404s. The attach-to-note search (attachSearch) has its own page and still works. -->
+            <result name="form" type="redirect">/demographic/search.jsp</result>
+            <result name="search" type="redirect">/demographic/search.jsp</result>
             <result name="attachSearch">/casemgmt/attachClient.jsp</result>
         </action>
         <action name="PMmodule/ClientManager" class="ca.openosp.openo.PMmodule.web.ClientManager2Action" method="execute">
