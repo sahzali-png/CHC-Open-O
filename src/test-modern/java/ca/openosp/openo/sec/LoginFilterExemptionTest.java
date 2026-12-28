@@ -100,6 +100,19 @@ class LoginFilterExemptionTest {
     }
 
     @Test
+    void shouldLetLogoutActionThrough_whenNotSignedIn() throws Exception {
+        // logout.jsp redirects to logout.do; sending logout.do back to logout.jsp looped forever
+        HttpServletRequest request = request("/oscar/logout.do", "/logout.do", null);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        FilterChain chain = mock(FilterChain.class);
+
+        filter.doFilterInternal(request, response, chain);
+
+        verify(chain).doFilter(request, response);
+        verify(response, never()).sendRedirect("/oscar/logout.jsp");
+    }
+
+    @Test
     void shouldLetMfaPageStylesheetThrough_whenNotSignedIn() throws Exception {
         HttpServletRequest request = request("/oscar/library/bootstrap/5.0.2/css/bootstrap.min.css",
                 "/library/bootstrap/5.0.2/css/bootstrap.min.css", null);

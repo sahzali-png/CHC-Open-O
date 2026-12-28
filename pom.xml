@@ -1966,6 +1966,8 @@
                                 <include>**/openo/login/**/*Test.java</include>
                                 <!-- every JasperReports template must compile -->
                                 <include>**/openo/reporttemplates/**/*Test.java</include>
+                                <!-- CSRF script injection -->
+                                <include>**/openo/app/**/*Test.java</include>
                             </includes>
                             <excludes>
                                 <!-- Exclude archive tests from modern test run -->

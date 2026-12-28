@@ -27,6 +27,13 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 (function () {
+    // Load once per page. CsrfGuardScriptInjectionFilter adds this script to the head of pages that do not load it
+    // there; a page that also loads it further down would otherwise hook XMLHttpRequest twice and send the token
+    // header twice, which the server rejects.
+    if (window.__openoCsrfGuardLoaded) {
+        return;
+    }
+    window.__openoCsrfGuardLoaded = true;
     /**
      * Code to ensure our event always gets triggered when the DOM is updated.
      * @param obj
@@ -463,6 +470,30 @@
                     this.setRequestHeader("X-Requested-With", "XMLHttpRequest")
                     this.setRequestHeader(token_name, token_value);
                 }
+            };
+        }
+
+        /** add the token to same-site fetch() requests too; the XMLHttpRequest hook above does not see them **/
+        if ('%INJECT_XHR%' == true && typeof window.fetch === 'function') {
+            var originalFetch = window.fetch;
+            window.fetch = function (input, init) {
+                var url = (typeof input === 'string') ? input : (input && input.url) || '';
+                if (url !== '' && url.charAt(0) !== '/' && url.indexOf('://') === -1) {
+                    // a relative address such as "save.do" is on this site
+                    url = '/' + url;
+                }
+                if (isValidUrl(url)) {
+                    init = init || {};
+                    var headers = new Headers(init.headers || (typeof input !== 'string' && input.headers) || {});
+                    if (!headers.has(token_name)) {
+                        headers.set(token_name, token_value);
+                    }
+                    if (!headers.has('X-Requested-With')) {
+                        headers.set('X-Requested-With', 'XMLHttpRequest');
+                    }
+                    init.headers = headers;
+                }
+                return originalFetch.call(this, input, init);
             };
         }
 

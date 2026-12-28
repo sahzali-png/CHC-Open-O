@@ -547,7 +547,7 @@ Note: Use dynamic locale from request, not hardcoded "en".
 OpenO EMR uses OWASP CSRF Guard (configured in `web.xml` and `Owasp.CsrfGuard.properties`). **All POST forms MUST include the CSRF token** to prevent Cross-Site Request Forgery attacks.
 
 **CSRF Token Implementation:**
-The project uses `CSRFPreservingFilter` and `CsrfJavaScriptInjectionFilter` for automatic token handling.
+`CsrfGuardScriptInjectionFilter` adds the CSRFGuard script to every HTML page, and the script puts the token into forms, XMLHttpRequest and `fetch` requests. Forms rendered as part of a full page need nothing extra; HTML inserted later (AJAX fragments) gets the token only if it is a form posted through the script's XMLHttpRequest/`fetch` hooks or the page adds it as below.
 
 ```jsp
 <%@ taglib uri="http://www.owasp.org/index.php/OWASP_CSRFGuard" prefix="csrf" %>

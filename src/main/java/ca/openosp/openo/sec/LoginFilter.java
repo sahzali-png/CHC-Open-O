@@ -62,6 +62,9 @@ public class LoginFilter extends OscarBaseFilter {
             "/ssoLogin.do",
             "/econsultSSOLogin.do",
             "/logout.jsp",
+            // logout.jsp redirects here; without this, a signed-out browser loops between the two now that this
+            // filter runs before Struts (web.xml filter order)
+            "/logout.do",
             "/index.jsp",
             "/forcepasswordreset.jsp",
             "/loginfailed.jsp",
@@ -92,6 +95,9 @@ public class LoginFilter extends OscarBaseFilter {
             "/ssoLogin.do",
             "/econsultSSOLogin.do",
             "/logout.jsp",
+            // logout.jsp redirects here; without this, a signed-out browser loops between the two now that this
+            // filter runs before Struts (web.xml filter order)
+            "/logout.do",
             "/index.jsp",
             "/loginfailed.jsp",
             "/index.html",

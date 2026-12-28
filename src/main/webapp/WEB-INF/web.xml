@@ -205,6 +205,17 @@
         <filter-name>CSRFGuard</filter-name>
         <url-pattern>/*</url-pattern>
     </filter-mapping>
+    <!-- Adds the CSRFGuard script to every HTML page that does not load it already, so forms, XMLHttpRequest and
+         fetch requests carry the CSRF token (CsrfGuardScriptInjectionFilter). -->
+    <filter>
+        <filter-name>CsrfGuardScriptInjectionFilter</filter-name>
+        <filter-class>ca.openosp.openo.app.CsrfGuardScriptInjectionFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>CsrfGuardScriptInjectionFilter</filter-name>
+        <url-pattern>*.jsp</url-pattern>
+        <url-pattern>*.do</url-pattern>
+    </filter-mapping>
     <servlet>
         <servlet-name>CsrfServlet</servlet-name>
         <servlet-class>org.owasp.csrfguard.servlet.JavaScriptServlet</servlet-class>
@@ -216,9 +227,12 @@
             <param-name>inject-into-forms</param-name>
             <param-value>true</param-value>
         </init-param>
+        <!-- No token in links (href/src): GET is not protected, and the token would end up in access logs, history
+             and bookmarks on every page now that CsrfGuardScriptInjectionFilter loads the script everywhere. This
+             init-param overrides injectIntoAttributes in Owasp.CsrfGuard.properties, so both say false. -->
         <init-param>
             <param-name>inject-into-attributes</param-name>
-            <param-value>true</param-value>
+            <param-value>false</param-value>
         </init-param>
         <init-param>
             <param-name>domain-strict</param-name>

@@ -775,8 +775,8 @@ src/main/java/ca/openosp/openo/*/web/*2Action.java # Security check implementati
 # CSRF Protection Implementation
 src/main/webapp/WEB-INF/Owasp.CsrfGuard.properties # CSRF Guard configuration
 src/main/webapp/WEB-INF/csrfguard.js               # Client-side token injection
-src/main/java/ca/openosp/openo/app/CSRFPreservingFilter.java    # Custom CSRF filter
-src/main/java/ca/openosp/openo/app/CsrfJavaScriptInjectionFilter.java # JS injection
+src/main/java/ca/openosp/openo/app/OscarCsrfGuardFilter.java # CSRFGuard filter (redirect only with csrf_do_redirect)
+src/main/java/ca/openosp/openo/app/CsrfGuardScriptInjectionFilter.java # adds the CSRF script to every page
 
 ```
 
