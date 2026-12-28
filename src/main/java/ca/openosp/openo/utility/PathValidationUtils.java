@@ -122,26 +122,41 @@ public final class PathValidationUtils {
      * Extracts and validates the underlying {@link java.io.File} from a Struts 2 {@link UploadedFile}.
      *
      * <p>The {@link UploadedFile} interface returns {@link Object} from {@link UploadedFile#getContent()},
-     * requiring a cast to {@link java.io.File}. This method centralizes that cast with a safety check
-     * via {@link UploadedFile#isFile()}, avoiding raw casts scattered across action classes.</p>
+     * requiring a cast to {@link java.io.File}. This method centralizes that cast with a type check,
+     * avoiding raw casts scattered across action classes.</p>
      *
-     * <p>The returned {@link java.io.File} has been validated via {@link #validateUpload(File)} to
-     * confirm it resides in an allowed temp directory. Callers can use the result directly for
-     * file operations without additional source validation.</p>
+     * <p>Works for both kinds of upload the Struts 7 multipart parser produces:</p>
+     * <ul>
+     *   <li>Uploads above the parser's in-memory threshold ({@code struts.multipart.bufferSize},
+     *       10 KB by default) are already on disk as a {@code StrutsUploadedFile}.</li>
+     *   <li>Smaller uploads are kept in memory as a {@code StrutsInMemoryUploadedFile}, whose
+     *       {@link UploadedFile#isFile()} is {@code false} until its content is first requested.
+     *       Calling {@link UploadedFile#getContent()} makes Struts write the bytes to a new,
+     *       randomly named file in the multipart save directory (it refuses to overwrite an
+     *       existing file), and Struts deletes that file when the request is cleaned up.
+     *       For that reason this method does not test {@link UploadedFile#isFile()} first.</li>
+     * </ul>
      *
-     * @param uploadedFile the Struts 2 uploaded file wrapper
+     * <p>Either way, the returned {@link java.io.File} has been validated via
+     * {@link #validateUpload(File)} to confirm it is a regular file in an allowed temp directory.
+     * Callers can use the result directly for file operations without additional source validation.</p>
+     *
+     * @param uploadedFile UploadedFile the Struts 2 uploaded file wrapper
      * @return File the validated underlying temporary file
      * @throws IllegalStateException if uploadedFile is null or its content is not a File
-     * @throws SecurityException if the file is not in an allowed temp directory
+     * @throws SecurityException if the file is not a regular file in an allowed temp directory
+     * @throws org.apache.struts2.StrutsException if Struts cannot write in-memory content to disk
      */
     public static File toFile(UploadedFile uploadedFile) {
         if (uploadedFile == null) {
             throw new IllegalStateException("UploadedFile is null");
         }
-        if (!uploadedFile.isFile()) {
+        // getContent() writes in-memory uploads to the Struts save directory on first call
+        Object content = uploadedFile.getContent();
+        if (!(content instanceof File file)) {
             throw new IllegalStateException("UploadedFile content is not a File");
         }
-        return validateUpload((File) uploadedFile.getContent());
+        return validateUpload(file);
     }
 
     /**

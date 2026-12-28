@@ -78,6 +78,36 @@ InputStream is = new FileInputStream(uploadedFile);
 
 **Throws**: `SecurityException` if validation fails
 
+### toFile(UploadedFile uploadedFile)
+
+**Use for**: Getting a validated `File` from a Struts 2 `UploadedFile` in an action's
+`withUploadedFiles(List<UploadedFile>)` (every upload action uses this).
+
+**What it does**:
+1. Calls `uploadedFile.getContent()` and checks that it is a `File`
+2. Validates that file with `validateUpload(File)` (regular file, in an allowed temp directory)
+
+```java
+@Override
+public void withUploadedFiles(List<UploadedFile> uploadedFiles) {
+    for (UploadedFile uploadedFile : uploadedFiles) {
+        if ("docFile".equals(uploadedFile.getInputName())) {
+            this.docFileOnDisk = PathValidationUtils.toFile(uploadedFile);
+        }
+    }
+}
+```
+
+**Small uploads (Struts 7)**: the Jakarta multipart parser keeps uploads below
+`struts.multipart.bufferSize` (10 KB by default) in memory as a `StrutsInMemoryUploadedFile`.
+Its `isFile()` is `false` until the content is first requested; `getContent()` then writes the
+bytes to a new, randomly named file in the multipart save directory (the Tomcat work directory),
+and Struts deletes it when the request is cleaned up. So `toFile` works for any size, and callers
+must **not** test `uploadedFile.isFile()` before calling it.
+
+**Throws**: `IllegalStateException` if the upload is null or its content is not a `File`;
+`SecurityException` if the file fails `validateUpload(File)`
+
 ### validateUpload(File sourceFile, String userProvidedFileName, File destinationDir)
 
 **Use for**: Complete end-to-end upload validation.
