@@ -234,6 +234,16 @@
             <param-name>inject-into-attributes</param-name>
             <param-value>false</param-value>
         </init-param>
+        <!-- Token only as a hidden field in POST forms: not in GET form URLs, not in form action URLs (access logs).
+             OscarCsrfGuardFilter reads it from multipart bodies, so uploads need no token in the URL. -->
+        <init-param>
+            <param-name>inject-get-forms</param-name>
+            <param-value>false</param-value>
+        </init-param>
+        <init-param>
+            <param-name>inject-form-attributes</param-name>
+            <param-value>false</param-value>
+        </init-param>
         <init-param>
             <param-name>domain-strict</param-name>
             <param-value>false</param-value>

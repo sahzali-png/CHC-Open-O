@@ -318,6 +318,11 @@
         var value = tokenValue;
         var action = form.getAttribute("action");
 
+        // never hand the token to a form that posts to another site
+        if (action != null && action !== "" && !isValidUrl(action)) {
+            return;
+        }
+
         if (action != null && isValidUrl(action)) {
             var uri = parseUri(action);
             value = pageTokens[uri] != null ? pageTokens[uri] : tokenValue;
