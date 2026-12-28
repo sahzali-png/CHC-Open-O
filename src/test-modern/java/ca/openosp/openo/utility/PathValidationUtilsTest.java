@@ -21,6 +21,9 @@
  */
 package ca.openosp.openo.utility;
 
+import org.apache.struts2.dispatcher.multipart.StrutsInMemoryUploadedFile;
+import org.apache.struts2.dispatcher.multipart.StrutsUploadedFile;
+import org.apache.struts2.dispatcher.multipart.UploadedFile;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -341,6 +344,76 @@ public class PathValidationUtilsTest {
             // When/Then - should not throw (file is in allowed temp directory)
             assertThatCode(() -> PathValidationUtils.validateUpload(tempFile))
                 .doesNotThrowAnyException();
+        }
+    }
+
+    // ========================================================================
+    // STRUTS UPLOADED FILES
+    // ========================================================================
+
+    @Nested
+    @DisplayName("Struts UploadedFile Tests")
+    class StrutsUploadedFileTests {
+
+        @Test
+        @DisplayName("should write an in-memory upload to its file and return it")
+        void shouldReturnFile_whenUploadIsHeldInMemory() throws IOException {
+            // Given - Struts 7 keeps small uploads in memory until their content is asked for
+            // (the builder takes the upload directory; Struts names the file in it)
+            File saveDir = Files.createTempDirectory("upload_inmemory_").toFile();
+            saveDir.deleteOnExit();
+            byte[] bytes = "small synthetic upload".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            UploadedFile uploaded = StrutsInMemoryUploadedFile.Builder.create(bytes, saveDir.toPath())
+                    .withOriginalName("small.txt").withContentType("text/plain").withInputName("docFile").build();
+            assertThat(uploaded.isFile()).isFalse();
+
+            // When
+            File file = PathValidationUtils.toFile(uploaded);
+
+            // Then
+            assertThat(file.getCanonicalFile().getParentFile()).isEqualTo(saveDir.getCanonicalFile());
+            assertThat(Files.readAllBytes(file.toPath())).isEqualTo(bytes);
+            uploaded.delete();
+            Files.deleteIfExists(saveDir.toPath());
+        }
+
+        @Test
+        @DisplayName("should return the file of an upload saved to disk")
+        void shouldReturnFile_whenUploadIsOnDisk() throws IOException {
+            // Given
+            File onDisk = File.createTempFile("upload_ondisk_", ".tmp");
+            onDisk.deleteOnExit();
+            UploadedFile uploaded = StrutsUploadedFile.Builder.create(onDisk)
+                    .withOriginalName("large.txt").withContentType("text/plain").withInputName("docFile").build();
+
+            // When/Then
+            assertThat(PathValidationUtils.toFile(uploaded)).isEqualTo(onDisk);
+        }
+
+        @Test
+        @DisplayName("should still reject an in-memory upload whose file is outside the temp directories")
+        void shouldThrowSecurityException_whenInMemoryUploadTargetIsOutsideTemp() throws IOException {
+            // Given - a target outside every allowed temp directory
+            File outside = new File(System.getProperty("user.dir"), "target/upload_outside_" + System.nanoTime());
+            outside.mkdirs();
+            UploadedFile uploaded = StrutsInMemoryUploadedFile.Builder.create(new byte[] {1, 2, 3}, outside.toPath())
+                    .withOriginalName("x.bin").withContentType("application/octet-stream").withInputName("f").build();
+
+            // When/Then
+            try {
+                assertThatThrownBy(() -> PathValidationUtils.toFile(uploaded))
+                        .isInstanceOf(SecurityException.class);
+            } finally {
+                uploaded.delete();
+                Files.deleteIfExists(outside.toPath());
+            }
+        }
+
+        @Test
+        @DisplayName("should throw IllegalStateException when the upload is null")
+        void shouldThrowIllegalStateException_whenUploadIsNull() {
+            assertThatThrownBy(() -> PathValidationUtils.toFile(null))
+                    .isInstanceOf(IllegalStateException.class);
         }
     }
 

@@ -122,8 +122,12 @@ public final class PathValidationUtils {
      * Extracts and validates the underlying {@link java.io.File} from a Struts 2 {@link UploadedFile}.
      *
      * <p>The {@link UploadedFile} interface returns {@link Object} from {@link UploadedFile#getContent()},
-     * requiring a cast to {@link java.io.File}. This method centralizes that cast with a safety check
-     * via {@link UploadedFile#isFile()}, avoiding raw casts scattered across action classes.</p>
+     * requiring a cast to {@link java.io.File}. This method centralizes that cast, avoiding raw casts
+     * scattered across action classes.</p>
+     *
+     * <p>Struts 7 keeps small uploads in memory ({@code StrutsInMemoryUploadedFile}): {@link UploadedFile#isFile()}
+     * is false until {@link UploadedFile#getContent()} has written the bytes to a file in the upload directory.
+     * {@code getContent()} is therefore called first, and the file it returns is checked.</p>
      *
      * <p>The returned {@link java.io.File} has been validated via {@link #validateUpload(File)} to
      * confirm it resides in an allowed temp directory. Callers can use the result directly for
@@ -138,10 +142,12 @@ public final class PathValidationUtils {
         if (uploadedFile == null) {
             throw new IllegalStateException("UploadedFile is null");
         }
-        if (!uploadedFile.isFile()) {
+        // writes an in-memory upload to its file in the upload directory; a file upload returns its file
+        Object content = uploadedFile.getContent();
+        if (!(content instanceof File) || !((File) content).isFile()) {
             throw new IllegalStateException("UploadedFile content is not a File");
         }
-        return validateUpload((File) uploadedFile.getContent());
+        return validateUpload((File) content);
     }
 
     /**
