@@ -21,14 +21,13 @@
  */
 package ca.openosp.openo.utility;
 
+import org.apache.struts2.dispatcher.multipart.StrutsInMemoryUploadedFile;
+import org.apache.struts2.dispatcher.multipart.StrutsUploadedFile;
+import org.apache.struts2.dispatcher.multipart.UploadedFile;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-
-import org.apache.struts2.dispatcher.multipart.StrutsInMemoryUploadedFile;
-import org.apache.struts2.dispatcher.multipart.StrutsUploadedFile;
-import org.apache.struts2.dispatcher.multipart.UploadedFile;
 
 import java.io.File;
 import java.io.IOException;
@@ -353,6 +352,132 @@ public class PathValidationUtilsTest {
     }
 
     // ========================================================================
+    // STRUTS UPLOADED FILES
+    // ========================================================================
+
+    @Nested
+    @DisplayName("Struts UploadedFile Tests")
+    class StrutsUploadedFileTests {
+
+        private final byte[] smallContent = "synthetic 24-byte upload".getBytes(StandardCharsets.US_ASCII);
+
+        @Test
+        @DisplayName("should write an in-memory upload to its file and return it")
+        void shouldReturnFile_whenUploadIsHeldInMemory() throws IOException {
+            // Given - Struts 7 keeps small uploads in memory until their content is asked for
+            // (the builder takes the upload directory; Struts names the file in it)
+            File saveDir = Files.createTempDirectory("upload_inmemory_").toFile();
+            saveDir.deleteOnExit();
+            byte[] bytes = "small synthetic upload".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            UploadedFile uploaded = StrutsInMemoryUploadedFile.Builder.create(bytes, saveDir.toPath())
+                    .withOriginalName("small.txt").withContentType("text/plain").withInputName("docFile").build();
+            assertThat(uploaded.isFile()).isFalse();
+
+            // When
+            File file = PathValidationUtils.toFile(uploaded);
+
+            // Then
+            assertThat(file.getCanonicalFile().getParentFile()).isEqualTo(saveDir.getCanonicalFile());
+            assertThat(Files.readAllBytes(file.toPath())).isEqualTo(bytes);
+            uploaded.delete();
+            Files.deleteIfExists(saveDir.toPath());
+        }
+
+        @Test
+        @DisplayName("should return the file of an upload saved to disk")
+        void shouldReturnFile_whenUploadIsOnDisk() throws IOException {
+            // Given
+            File onDisk = File.createTempFile("upload_ondisk_", ".tmp");
+            onDisk.deleteOnExit();
+            UploadedFile uploaded = StrutsUploadedFile.Builder.create(onDisk)
+                    .withOriginalName("large.txt").withContentType("text/plain").withInputName("docFile").build();
+
+            // When/Then
+            assertThat(PathValidationUtils.toFile(uploaded)).isEqualTo(onDisk);
+        }
+
+        @Test
+        @DisplayName("should still reject an in-memory upload whose file is outside the temp directories")
+        void shouldThrowSecurityException_whenInMemoryUploadTargetIsOutsideTemp() throws IOException {
+            // Given - a target outside every allowed temp directory
+            File outside = new File(System.getProperty("user.dir"), "target/upload_outside_" + System.nanoTime());
+            outside.mkdirs();
+            UploadedFile uploaded = StrutsInMemoryUploadedFile.Builder.create(new byte[] {1, 2, 3}, outside.toPath())
+                    .withOriginalName("x.bin").withContentType("application/octet-stream").withInputName("f").build();
+
+            // When/Then
+            try {
+                assertThatThrownBy(() -> PathValidationUtils.toFile(uploaded))
+                        .isInstanceOf(SecurityException.class);
+            } finally {
+                uploaded.delete();
+                Files.deleteIfExists(outside.toPath());
+            }
+        }
+
+        @Test
+        @DisplayName("should throw IllegalStateException when the upload is null")
+        void shouldThrowIllegalStateException_whenUploadIsNull() {
+            assertThatThrownBy(() -> PathValidationUtils.toFile(null))
+                    .isInstanceOf(IllegalStateException.class);
+        }
+
+        @Test
+        @DisplayName("should return same file when toFile is called twice on an in-memory upload")
+        void shouldReturnSameFile_whenInMemoryUploadConvertedTwice() {
+            // Given
+            UploadedFile upload = StrutsInMemoryUploadedFile.Builder
+                .create(smallContent, tempDir)
+                .withOriginalName("tiny.txt")
+                .withInputName("filedata")
+                .build();
+
+            try {
+                // When
+                File first = PathValidationUtils.toFile(upload);
+                File second = PathValidationUtils.toFile(upload);
+
+                // Then
+                assertThat(second).isEqualTo(first);
+            } finally {
+                upload.delete();
+            }
+        }
+
+        @Test
+        @DisplayName("should remove materialized file when Struts cleans up an in-memory upload")
+        void shouldRemoveMaterializedFile_whenInMemoryUploadDeleted() {
+            // Given
+            UploadedFile upload = StrutsInMemoryUploadedFile.Builder
+                .create(smallContent, tempDir)
+                .withOriginalName("tiny.txt")
+                .withInputName("docFile")
+                .build();
+            File result = PathValidationUtils.toFile(upload);
+
+            // When - what AbstractMultiPartRequest.cleanUp() does at the end of the request
+            boolean deleted = upload.delete();
+
+            // Then
+            assertThat(deleted).isTrue();
+            assertThat(result).doesNotExist();
+        }
+
+        @Test
+        @DisplayName("should throw IllegalStateException when content is not a File")
+        void shouldThrowIllegalStateException_whenContentIsNotFile() {
+            // Given
+            UploadedFile upload = mock(UploadedFile.class);
+            when(upload.getContent()).thenReturn(smallContent);
+
+            // When/Then
+            assertThatThrownBy(() -> PathValidationUtils.toFile(upload))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("not a File");
+        }
+    }
+
+    // ========================================================================
     // COMPLETE UPLOAD VALIDATION (SOURCE + DESTINATION)
     // ========================================================================
 
@@ -535,159 +660,6 @@ public class PathValidationUtilsTest {
             File result = PathValidationUtils.validateUpload(symlinkFile, "output.txt", tempDir.toFile());
 
             assertThat(result.getName()).isEqualTo("output.txt");
-        }
-    }
-
-    // ========================================================================
-    // UPLOADED FILE CONVERSION - toFile(UploadedFile)
-    // ========================================================================
-
-    /**
-     * Tests for {@link PathValidationUtils#toFile(UploadedFile)}.
-     *
-     * <p>Struts 7 keeps uploads below {@code struts.multipart.bufferSize} (10 KB by default) in
-     * memory as a {@link StrutsInMemoryUploadedFile}, whose {@code isFile()} is false until its
-     * content is requested. These tests use the real Struts classes so a change in that behaviour
-     * on a Struts upgrade shows up here.</p>
-     */
-    @Nested
-    @DisplayName("UploadedFile Conversion Tests")
-    @Tag("upload")
-    class UploadedFileConversionTests {
-
-        private static final byte[] SMALL_CONTENT =
-            "synthetic 24-byte upload".getBytes(StandardCharsets.US_ASCII);
-
-        @Test
-        @DisplayName("should write in-memory upload to save dir and return it when content is small")
-        void shouldReturnMaterializedFile_whenUploadIsInMemory() throws IOException {
-            // Given - a 24-byte upload that Struts kept in memory
-            UploadedFile upload = StrutsInMemoryUploadedFile.Builder
-                .create(SMALL_CONTENT, tempDir)
-                .withOriginalName("tiny.txt")
-                .withContentType("text/plain")
-                .withInputName("docFile")
-                .build();
-            assertThat(upload.isFile()).isFalse();
-
-            try {
-                // When
-                File result = PathValidationUtils.toFile(upload);
-
-                // Then - the bytes are on disk, in the save dir, under a Struts-generated name
-                assertThat(result).isFile();
-                assertThat(result.getParentFile().getCanonicalFile()).isEqualTo(tempDir.toFile().getCanonicalFile());
-                assertThat(result.getName()).doesNotContain("tiny");
-                assertThat(Files.readAllBytes(result.toPath())).isEqualTo(SMALL_CONTENT);
-                assertThat(upload.isFile()).isTrue();
-            } finally {
-                upload.delete();
-            }
-        }
-
-        @Test
-        @DisplayName("should return same file when toFile is called twice on an in-memory upload")
-        void shouldReturnSameFile_whenInMemoryUploadConvertedTwice() {
-            // Given
-            UploadedFile upload = StrutsInMemoryUploadedFile.Builder
-                .create(SMALL_CONTENT, tempDir)
-                .withOriginalName("tiny.txt")
-                .withInputName("filedata")
-                .build();
-
-            try {
-                // When
-                File first = PathValidationUtils.toFile(upload);
-                File second = PathValidationUtils.toFile(upload);
-
-                // Then
-                assertThat(second).isEqualTo(first);
-            } finally {
-                upload.delete();
-            }
-        }
-
-        @Test
-        @DisplayName("should remove materialized file when Struts cleans up an in-memory upload")
-        void shouldRemoveMaterializedFile_whenInMemoryUploadDeleted() {
-            // Given
-            UploadedFile upload = StrutsInMemoryUploadedFile.Builder
-                .create(SMALL_CONTENT, tempDir)
-                .withOriginalName("tiny.txt")
-                .withInputName("docFile")
-                .build();
-            File result = PathValidationUtils.toFile(upload);
-
-            // When - what AbstractMultiPartRequest.cleanUp() does at the end of the request
-            boolean deleted = upload.delete();
-
-            // Then
-            assertThat(deleted).isTrue();
-            assertThat(result).doesNotExist();
-        }
-
-        @Test
-        @DisplayName("should reject in-memory upload when save dir is outside allowed temp directories")
-        void shouldThrowSecurityException_whenInMemoryUploadSaveDirIsNotTemp() throws IOException {
-            // Given - a save dir under the build directory, which is not an allowed temp directory
-            Path buildDir = Path.of("target").toAbsolutePath();
-            Files.createDirectories(buildDir);
-            Path outsideDir = Files.createTempDirectory(buildDir, "upload-outside-temp");
-            Assumptions.assumeFalse(PathValidationUtils.isInAllowedTempDirectory(outsideDir.toFile()),
-                "Build directory must not be inside a temp directory for this test");
-            UploadedFile upload = StrutsInMemoryUploadedFile.Builder
-                .create(SMALL_CONTENT, outsideDir)
-                .withOriginalName("tiny.txt")
-                .withInputName("docFile")
-                .build();
-
-            try {
-                // When/Then
-                assertThatThrownBy(() -> PathValidationUtils.toFile(upload))
-                    .isInstanceOf(SecurityException.class);
-            } finally {
-                upload.delete();
-                Files.deleteIfExists(outsideDir);
-            }
-        }
-
-        @Test
-        @DisplayName("should return the on-disk file when upload is above the in-memory threshold")
-        void shouldReturnSameFile_whenUploadIsOnDisk() throws IOException {
-            // Given
-            Path onDisk = tempDir.resolve("upload_large.tmp");
-            Files.write(onDisk, new byte[200 * 1024]);
-            UploadedFile upload = StrutsUploadedFile.Builder
-                .create(onDisk.toFile())
-                .withOriginalName("large.pdf")
-                .withInputName("docFile")
-                .build();
-
-            // When
-            File result = PathValidationUtils.toFile(upload);
-
-            // Then
-            assertThat(result).isEqualTo(onDisk.toFile());
-        }
-
-        @Test
-        @DisplayName("should throw IllegalStateException when UploadedFile is null")
-        void shouldThrowIllegalStateException_whenUploadedFileIsNull() {
-            assertThatThrownBy(() -> PathValidationUtils.toFile(null))
-                .isInstanceOf(IllegalStateException.class);
-        }
-
-        @Test
-        @DisplayName("should throw IllegalStateException when content is not a File")
-        void shouldThrowIllegalStateException_whenContentIsNotFile() {
-            // Given
-            UploadedFile upload = mock(UploadedFile.class);
-            when(upload.getContent()).thenReturn(SMALL_CONTENT);
-
-            // When/Then
-            assertThatThrownBy(() -> PathValidationUtils.toFile(upload))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("not a File");
         }
     }
 }

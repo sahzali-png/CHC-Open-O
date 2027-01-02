@@ -230,37 +230,25 @@
     }
 
     /** determine if uri/url points to valid domain **/
+    /**
+     * Whether a URL is on this page's origin, so the token may be sent to it. The browser's own URL parser
+     * resolves it against the page, exactly as a request would: a hand-written parser accepted inputs such
+     * as "/\\evil.example" or "/<tab>/evil.example", which browsers resolve to another site.
+     */
     function isValidUrl(src) {
-        var result = false;
-
-        /** parse out domain to make sure it points to our own **/
-        if (src.substring(0, 7) == "http://" || src.substring(0, 8) == "https://") {
-            var token = "://";
-            var index = src.indexOf(token);
-            var part = src.substring(index + token.length);
-            var domain = "";
-
-            /** parse up to end, first slash, or anchor **/
-            for (var i = 0; i < part.length; i++) {
-                var character = part.charAt(i);
-
-                if (character == '/' || character == ':' || character == '#') {
-                    break;
-                } else {
-                    domain += character;
-                }
-            }
-
-            result = isValidDomain(document.domain, domain);
-            /** explicitly skip anchors **/
-        } else if (src.charAt(0) == '#') {
-            result = false;
-            /** ensure it is a local resource without a protocol **/
-        } else if (!startsWith(src, "//") && (src.charAt(0) == '/' || src.indexOf(':') == -1)) {
-            result = true;
+        if (src == null) {
+            return false;
         }
-
-        return result;
+        var resolved;
+        try {
+            resolved = new URL(String(src), document.baseURI);
+        } catch (e) {
+            return false;
+        }
+        if (resolved.protocol !== "http:" && resolved.protocol !== "https:") {
+            return false;
+        }
+        return resolved.origin === window.location.origin;
     }
 
     /** parse uri from url **/
@@ -318,9 +306,25 @@
         var value = tokenValue;
         var action = form.getAttribute("action");
 
-        // never hand the token to a form that posts to another site
+        // never hand the token to a form that posts to another site, by its action or by a submit button's
+        // formaction (inside the form, or outside it and linked with form="id")
         if (action != null && action !== "" && !isValidUrl(action)) {
             return;
+        }
+        var overrides = form.querySelectorAll("[formaction]");
+        if (form.id) {
+            var linked = document.querySelectorAll("[formaction][form]");
+            for (var j = 0; j < linked.length; j++) {
+                if (linked[j].getAttribute("form") === form.id && !isValidUrl(linked[j].getAttribute("formaction"))) {
+                    return;
+                }
+            }
+        }
+        for (var k = 0; k < overrides.length; k++) {
+            var formAction = overrides[k].getAttribute("formaction");
+            if (formAction !== "" && !isValidUrl(formAction)) {
+                return;
+            }
         }
 
         if (action != null && isValidUrl(action)) {
@@ -482,11 +486,7 @@
         if ('%INJECT_XHR%' == true && typeof window.fetch === 'function') {
             var originalFetch = window.fetch;
             window.fetch = function (input, init) {
-                var url = (typeof input === 'string') ? input : (input && input.url) || '';
-                if (url !== '' && url.charAt(0) !== '/' && url.indexOf('://') === -1) {
-                    // a relative address such as "save.do" is on this site
-                    url = '/' + url;
-                }
+                var url = (input && typeof input === 'object' && 'url' in input) ? input.url : String(input);
                 if (isValidUrl(url)) {
                     init = init || {};
                     var headers = new Headers(init.headers || (typeof input !== 'string' && input.headers) || {});

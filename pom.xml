@@ -1968,7 +1968,7 @@
                                 <include>**/openo/reporttemplates/**/*Test.java</include>
                                 <!-- CSRF script injection -->
                                 <include>**/openo/app/**/*Test.java</include>
-                                <!-- PathValidationUtils (upload and path checks) and HTML encoding -->
+                                <!-- PathValidationUtils and HtmlEncodingUtils (were never run by default) -->
                                 <include>**/openo/utility/**/*Test.java</include>
                             </includes>
                             <excludes>
