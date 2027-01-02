@@ -60,7 +60,7 @@ class StrutsConfigIntegrityTest {
 
     /**
      * Result pages that actions still return but that are not in this repository (program
-     * management and its lookup and report pages, and the pregnancy episode pages). They were
+     * management and its lookup and report pages). They were
      * already missing at the start of this repository's history.
      */
     private static final Set<String> KNOWN_MISSING_PAGES = Set.of(
@@ -79,10 +79,7 @@ class StrutsConfigIntegrityTest {
             "/PMmodule/reports/BasicReport.jsp",
             "/PMmodule/reports/ClientListsReportForm.jsp",
             "/PMmodule/reports/ClientListsReport.jsp",
-            "/PMmodule/vaccine/vaccine_provider_report.jsp",
-            "/pregnancy/list.jsp",
-            "/pregnancy/success.jsp",
-            "/pregnancy/complete.jsp");
+            "/PMmodule/vaccine/vaccine_provider_report.jsp");
 
     private static Document struts;
     private static Set<String> servletPatterns;

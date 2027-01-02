@@ -33,11 +33,11 @@ import org.apache.struts2.ActionSupport;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.commons.text.WordUtils;
 import org.apache.struts2.ServletActionContext;
 import ca.openosp.openo.PMmodule.dao.ProviderDao;
 import ca.openosp.openo.utility.LoggedInInfo;
 import ca.openosp.openo.utility.MiscUtils;
+import ca.openosp.openo.utility.PatientAccessGuard;
 import ca.openosp.openo.utility.SpringUtils;
 import ca.openosp.OscarProperties;
 import ca.openosp.openo.log.LogAction;
@@ -62,6 +62,22 @@ public class Pregnancy2Action extends ActionSupport {
     HttpServletResponse response = ServletActionContext.getResponse();
 
     private EpisodeDao episodeDao = SpringUtils.getBean(EpisodeDao.class);
+
+    /** The only coding system pregnancy episodes are recorded in. */
+    static final String PREGNANCY_CODING_SYSTEM = "SnomedCore";
+
+    /**
+     * The pregnancy types offered in eChart: SNOMED CT code to its preferred term. The names are kept here
+     * because the SNOMED CT table is an optional, separately licensed download that many installations lack.
+     */
+    static final Map<String, String> PREGNANCY_TYPES = Map.of(
+            "72892002", "Normal pregnancy",
+            "47200007", "High risk pregnancy",
+            "16356006", "Multiple pregnancy",
+            "34801009", "Ectopic pregnancy");
+
+    /** The SNOMED CT codes of {@link #PREGNANCY_TYPES}. */
+    static final List<String> PREGNANCY_CODES = List.copyOf(new TreeSet<>(PREGNANCY_TYPES.keySet()));
     private ObjectMapper objectMapper = new ObjectMapper();
 
     static String labReqVersion;
@@ -79,6 +95,15 @@ public class Pregnancy2Action extends ActionSupport {
         if (!privilegeChecker.hasPrivilege(
                 LoggedInInfo.getLoggedInInfoFromSession(ServletActionContext.getRequest()), "_form", "w", null)) {
             throw new SecurityException("missing required sec object (_form)");
+        }
+
+        // Every method given a patient number (the AR form's allergy, medication, measurement, lab and save calls
+        // among them) may only be used for a patient the user may open
+        String patient = request.getParameter("demographicNo") != null
+                ? request.getParameter("demographicNo") : request.getParameter("demographic_no");
+        if (patient != null) {
+            PatientAccessGuard.requirePatientAccess(LoggedInInfo.getLoggedInInfoFromSession(request),
+                    PatientAccessGuard.parseDemographicNo(patient));
         }
 
         String method = request.getParameter("method");
@@ -144,31 +169,43 @@ public class Pregnancy2Action extends ActionSupport {
         return null;
     }
 
+    /**
+     * Starts a pregnancy episode for a patient, with a new ON AR Enhanced form record linked to it.
+     *
+     * <p>A GET only asks for confirmation (request attribute {@code confirm}); the episode is created by the POST
+     * that the confirmation page sends, so a link from another site cannot create one. On success the request
+     * attributes {@code demographicNo} and {@code formId} name the new form record.</p>
+     *
+     * @return String the {@code success} result
+     */
     public String create() {
-        Integer demographicNo = Integer.parseInt(request.getParameter("demographicNo"));
+        requirePregnancyRight("w");
+        LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
+        Integer demographicNo = PatientAccessGuard.parseDemographicNo(request.getParameter("demographicNo"));
+        PatientAccessGuard.requirePatientAccess(loggedInInfo, demographicNo);
         String code = request.getParameter("code");
         String codeType = request.getParameter("codetype");
+        // codetype used to choose the Spring bean by name; only the pregnancy codes are accepted now
+        if (!PREGNANCY_CODING_SYSTEM.equals(codeType) || !PREGNANCY_CODES.contains(code)) {
+            throw new SecurityException("not a pregnancy code");
+        }
+        request.setAttribute("demographicNo", demographicNo);
+        request.setAttribute("code", code);
+        request.setAttribute("codetype", codeType);
 
-        LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
         String providerNo = loggedInInfo.getLoggedInProviderNo();
 
         //check for an existing pregnancy
-        List<String> codes = new ArrayList<String>();
-        codes.add("72892002");
-        codes.add("47200007");
-        codes.add("16356006");
-        codes.add("34801009");
-        List<Episode> existingEpisodes = episodeDao.findCurrentByCodeTypeAndCodes(demographicNo, "SnomedCore", codes);
+        List<Episode> existingEpisodes = episodeDao.findCurrentByCodeTypeAndCodes(demographicNo, PREGNANCY_CODING_SYSTEM, new ArrayList<>(PREGNANCY_CODES));
         if (existingEpisodes.size() > 0) {
             request.setAttribute("error", "There is already a pregnancy in progress. Please close the existing one before creating a new one.");
             return SUCCESS;
         }
 
-        AbstractCodeSystemDao dao = (AbstractCodeSystemDao) SpringUtils.getBean(WordUtils.uncapitalize(codeType) + "Dao");
-        AbstractCodeSystemModel mod = dao.findByCode(code);
-
-        if (mod == null) {
-            request.setAttribute("error", "There was an internal error processing this request, please contact your system administrator");
+        String description = PREGNANCY_TYPES.get(code);
+        if (!"POST".equalsIgnoreCase(request.getMethod())) {
+            request.setAttribute("confirm", true);
+            request.setAttribute("description", description);
             return SUCCESS;
         }
 
@@ -182,7 +219,7 @@ public class Pregnancy2Action extends ActionSupport {
         e.setLastUpdateUser(providerNo);
         e.setStatus("Current");
         e.setStartDate(new Date());
-        e.setDescription(mod.getDescription());
+        e.setDescription(description);
         episodeDao.persist(e);
 
         //start up a new ar on enhanced form
@@ -190,72 +227,173 @@ public class Pregnancy2Action extends ActionSupport {
             FrmONAREnhancedRecord f = new FrmONAREnhancedRecord();
             Properties p = f.getFormRecord(loggedInInfo, demographicNo, 0);
             p.setProperty("episodeId", String.valueOf(e.getId()));
-            f.saveFormRecord(p);
+            request.setAttribute("formId", f.saveFormRecord(p));
         } catch (SQLException ee) {
             MiscUtils.getLogger().error("Error", ee);
+            request.setAttribute("error", "The pregnancy was recorded, but its antenatal record could not be started. Please contact your system administrator.");
         }
 
         return SUCCESS;
     }
 
+    /**
+     * Shows the form that completes or deletes a patient's current pregnancy episode.
+     *
+     * @return String the {@code complete} result, with the episode in request attribute {@code episode}
+     */
     public String complete() {
-        Integer episodeId = Integer.parseInt(request.getParameter("episodeId"));
-        Episode e = episodeDao.find(episodeId);
-        if (e == null) {
-            request.setAttribute("error", "There was an internal error. Please contact tech support.");
-        }
+        requirePregnancyRight("w");
+        Episode e = findPregnancyEpisode();
         request.setAttribute("episode", e);
+        if (!"Current".equals(e.getStatus())) {
+            request.setAttribute("error", "This pregnancy is already closed.");
+        }
         return "complete";
     }
 
+    /**
+     * Marks the current pregnancy episode complete, with the end date ({@code yyyy-MM-dd}) and notes from the
+     * form. POST only.
+     *
+     * @return String the {@code complete} result; request attribute {@code close} is set on success
+     */
     public String doComplete() {
-        //Integer demographicNo = Integer.parseInt(request.getParameter("demographicNo"));
-        Integer episodeId = Integer.parseInt(request.getParameter("episodeId"));
-        String endDate = request.getParameter("endDate");
-        String notes = request.getParameter("notes");
-        Episode e = episodeDao.find(episodeId);
-        if (e != null) {
-            e.setStatus("Complete");
-            e.setEndDateStr(endDate);
-            e.setNotes(notes);
-            episodeDao.merge(e);
-            request.setAttribute("close", true);
-        } else {
-            request.setAttribute("error", "There was an internal error. Please contact tech support.");
+        Episode e = findCurrentPregnancyEpisodeForUpdate();
+        request.setAttribute("episode", e);
+        Date endDate = parseEndDate(request.getParameter("endDate"));
+        if (endDate == null) {
+            request.setAttribute("error", "Please enter the end date as YYYY-MM-DD, no earlier than the start date and not in the future.");
             return "complete";
         }
+        if (e.getStartDate() != null && endDate.before(stripTime(e.getStartDate()))) {
+            request.setAttribute("error", "Please enter the end date as YYYY-MM-DD, no earlier than the start date and not in the future.");
+            return "complete";
+        }
+        e.setStatus("Complete");
+        e.setEndDate(endDate);
+        e.setNotes(request.getParameter("notes"));
+        e.setLastUpdateTime(new Date());
+        e.setLastUpdateUser(LoggedInInfo.getLoggedInInfoFromSession(request).getLoggedInProviderNo());
+        episodeDao.merge(e);
+        request.setAttribute("close", true);
         return "complete";
     }
 
+    /**
+     * Marks the current pregnancy episode deleted (for one recorded in error), with the notes from the form.
+     * POST only.
+     *
+     * @return String the {@code complete} result; request attribute {@code close} is set on success
+     */
     public String doDelete() {
-        //Integer demographicNo = Integer.parseInt(request.getParameter("demographicNo"));
-        Integer episodeId = Integer.parseInt(request.getParameter("episodeId"));
-        Episode e = episodeDao.find(episodeId);
-        String notes = request.getParameter("notes");
-        if (e != null) {
-            e.setNotes(notes);
-            e.setStatus("Deleted");
-            e.setEndDate(new Date());
-            episodeDao.merge(e);
-            request.setAttribute("close", true);
-        } else {
-            request.setAttribute("error", "There was an internal error. Please contact tech support.");
-            return "complete";
-        }
+        Episode e = findCurrentPregnancyEpisodeForUpdate();
+        request.setAttribute("episode", e);
+        e.setNotes(request.getParameter("notes"));
+        e.setStatus("Deleted");
+        e.setEndDate(new Date());
+        e.setLastUpdateTime(new Date());
+        e.setLastUpdateUser(LoggedInInfo.getLoggedInInfoFromSession(request).getLoggedInProviderNo());
+        episodeDao.merge(e);
+        request.setAttribute("close", true);
         return "complete";
     }
 
-    public String list() {
-        Integer demographicNo = Integer.parseInt(request.getParameter("demographicNo"));
+    /**
+     * Loads the episode named by the {@code episodeId} parameter, if it is a pregnancy episode of a patient the
+     * user may open.
+     *
+     * @return Episode the episode
+     * @throws SecurityException if the id is not a number, names no pregnancy episode, or names one of a patient
+     *                           the user may not open
+     */
+    private Episode findPregnancyEpisode() {
+        Episode e;
+        try {
+            e = episodeDao.find(Integer.valueOf(String.valueOf(request.getParameter("episodeId")).trim()));
+        } catch (NumberFormatException ex) {
+            throw new SecurityException("invalid episode");
+        }
+        if (e == null || !PREGNANCY_CODING_SYSTEM.equals(e.getCodingSystem()) || !PREGNANCY_CODES.contains(e.getCode())) {
+            throw new SecurityException("invalid episode");
+        }
+        PatientAccessGuard.requirePatientAccess(LoggedInInfo.getLoggedInInfoFromSession(request), e.getDemographicNo());
+        return e;
+    }
 
-        List<String> codes = new ArrayList<String>();
-        codes.add("72892002");
-        codes.add("47200007");
-        codes.add("16356006");
-        codes.add("34801009");
-        List<Episode> episodes = episodeDao.findCurrentByCodeTypeAndCodes(demographicNo, "SnomedCore", codes);
-        List<Episode> episodes2 = episodeDao.findCompletedByCodeTypeAndCodes(demographicNo, "SnomedCore", codes);
-        episodes.addAll(episodes2);
+    /**
+     * As {@link #findPregnancyEpisode()}, for a change: the request must be a POST (so the CSRF token is checked)
+     * and the episode still current.
+     *
+     * @return Episode the current episode
+     * @throws SecurityException if the request is not a POST or the episode is not a current pregnancy episode
+     *                           of a patient the user may open
+     */
+    private Episode findCurrentPregnancyEpisodeForUpdate() {
+        if (!"POST".equalsIgnoreCase(request.getMethod())) {
+            throw new SecurityException("POST required");
+        }
+        requirePregnancyRight("w");
+        Episode e = findPregnancyEpisode();
+        if (!"Current".equals(e.getStatus())) {
+            throw new SecurityException("episode is not current");
+        }
+        return e;
+    }
+
+    /**
+     * Requires the {@code _pregnancy} right that also controls eChart's Pregnancy heading, so a clinic that
+     * switches the feature off (the stock setting for doctors is no access) also closes these URLs.
+     *
+     * @param right String the right needed: {@code r} or {@code w}
+     * @throws SecurityException if the user lacks it
+     */
+    private void requirePregnancyRight(String right) {
+        SecurityInfoManager securityInfoManager = SpringUtils.getBean(SecurityInfoManager.class);
+        if (!securityInfoManager.hasPrivilege(LoggedInInfo.getLoggedInInfoFromSession(request), "_pregnancy", right, null)) {
+            throw new SecurityException("missing required sec object (_pregnancy)");
+        }
+    }
+
+    /**
+     * Parses an end date in {@code yyyy-MM-dd} form.
+     *
+     * @param value String the date entered
+     * @return Date the date, or null if it is missing, not a real date, or in the future
+     */
+    static Date parseEndDate(String value) {
+        if (value == null) {
+            return null;
+        }
+        try {
+            java.time.LocalDate date = java.time.LocalDate.parse(value.trim());
+            if (date.isAfter(java.time.LocalDate.now())) {
+                return null;
+            }
+            return Date.from(date.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant());
+        } catch (java.time.format.DateTimeParseException e) {
+            return null;
+        }
+    }
+
+    private static Date stripTime(Date date) {
+        return Date.from(date.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                .atStartOfDay(java.time.ZoneId.systemDefault()).toInstant());
+    }
+
+    /**
+     * Lists a patient's current and completed pregnancy episodes.
+     *
+     * @return String the {@code list} result, with the episodes in request attribute {@code episodes}
+     */
+    public String list() {
+        requirePregnancyRight("r");
+        Integer demographicNo = PatientAccessGuard.parseDemographicNo(request.getParameter("demographicNo"));
+        PatientAccessGuard.requirePatientAccess(LoggedInInfo.getLoggedInInfoFromSession(request), demographicNo);
+
+        List<String> codes = new ArrayList<>(PREGNANCY_CODES);
+        List<Episode> episodes = new ArrayList<>(episodeDao.findCurrentByCodeTypeAndCodes(demographicNo, PREGNANCY_CODING_SYSTEM, codes));
+        episodes.addAll(episodeDao.findCompletedByCodeTypeAndCodes(demographicNo, PREGNANCY_CODING_SYSTEM, codes));
+        request.setAttribute("demographicNo", demographicNo);
         request.setAttribute("episodes", episodes);
         return "list";
     }

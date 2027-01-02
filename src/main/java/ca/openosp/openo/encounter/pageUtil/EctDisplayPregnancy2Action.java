@@ -28,12 +28,11 @@ import ca.openosp.openo.commn.dao.EpisodeDao;
 import ca.openosp.openo.commn.model.Episode;
 import ca.openosp.openo.utility.MiscUtils;
 import ca.openosp.openo.utility.SpringUtils;
-import ca.openosp.OscarProperties;
-import ca.openosp.openo.encounter.data.EctFormData;
 import ca.openosp.openo.util.OscarRoleObjectPrivilege;
 import ca.openosp.openo.util.StringUtils;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.owasp.encoder.Encode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
@@ -87,17 +86,8 @@ public class EctDisplayPregnancy2Action extends EctDisplayAction {
                 Dao.addPopUpUrl("popupPage(700,1000,'" + winName + "', '" + request.getContextPath() + "/Pregnancy.do?method=create&code=34801009&codetype=SnomedCore&demographicNo=" + bean.demographicNo + "&appointment=" + bean.appointmentNo + "')");
                 Dao.addPopUpText("Ectopic");
 
-                //check to see if they have an onar2005 form
-                if (OscarProperties.getInstance().getProperty("billregion", "ON").equals("ON")) {
-                    EctFormData.PatientForm[] pforms = EctFormData.getPatientForms(bean.demographicNo, "formONAR");
-                    EctFormData.PatientForm[] eforms = EctFormData.getPatientForms(bean.demographicNo, "formONAREnhancedRecord");
-
-                    if (pforms.length > 0 && eforms.length == 0) {
-                        Dao.addPopUpUrl("popupPage(700,1000,'" + winName + "', '" + request.getContextPath() + "/Pregnancy.do?method=migrate&demographicNo=" + bean.demographicNo + "')");
-                        Dao.addPopUpText("Migration tool");
-
-                    }
-                }
+                // A "Migration tool" entry (method=migrate, AR2005 to ON AR Enhanced) used to be offered here;
+                // Pregnancy2Action has no such method, so it is no longer shown.
 
 
                 //check for an existing pregnancy
@@ -111,8 +101,9 @@ public class EctDisplayPregnancy2Action extends EctDisplayAction {
                     Episode episode = existingCurEpisodes.get(0);
                     NavBarDisplayDAO.Item item = NavBarDisplayDAO.Item();
                     String itemHeader = StringUtils.maxLenString(episode.getDescription(), MAX_LEN_TITLE, CROP_LEN_TITLE, ELLIPSES);
-                    item.setLinkTitle((episode.getNotes() != null ? episode.getNotes() : ""));
-                    item.setTitle(itemHeader);
+                    // The nav bar prints titles as they are, so encode here (the notes are typed in by users)
+                    item.setLinkTitle(Encode.forHtmlAttribute(episode.getNotes() != null ? episode.getNotes() : ""));
+                    item.setTitle(Encode.forHtml(itemHeader));
                     item.setDate(episode.getStartDate());
                     int hash = Math.abs(winName.hashCode());
                     url = "popupPage(500,900,'" + hash + "','" + request.getContextPath() + "/Pregnancy.do?method=complete&episodeId=" + episode.getId() + "'); return false;";
@@ -124,8 +115,9 @@ public class EctDisplayPregnancy2Action extends EctDisplayAction {
                 for (Episode episode : existingPastEpisodes) {
                     NavBarDisplayDAO.Item item = NavBarDisplayDAO.Item();
                     String itemHeader = StringUtils.maxLenString(episode.getDescription(), MAX_LEN_TITLE, CROP_LEN_TITLE, ELLIPSES);
-                    item.setLinkTitle((episode.getNotes() != null ? episode.getNotes() : ""));
-                    item.setTitle("<span style=\"color:red\" title=\"" + (episode.getNotes() != null ? episode.getNotes() : "") + "\">" + itemHeader + "</span>");
+                    String notes = episode.getNotes() != null ? episode.getNotes() : "";
+                    item.setLinkTitle(Encode.forHtmlAttribute(notes));
+                    item.setTitle("<span style=\"color:red\" title=\"" + Encode.forHtmlAttribute(notes) + "\">" + Encode.forHtml(itemHeader) + "</span>");
                     item.setDate(episode.getStartDate());
                     url = "return false;";
                     item.setURL(url);
