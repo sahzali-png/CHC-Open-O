@@ -146,6 +146,46 @@ class Doc2PDFIntegrationTest extends OpenOTestBase {
 
         // Then - Should still produce a PDF (even if empty)
         assertThat(response.getContentType()).isEqualTo("application/pdf");
+        assertThat(new String(response.getContentAsByteArray(), 0, 5, java.nio.charset.StandardCharsets.US_ASCII))
+                .isEqualTo("%PDF-");
+    }
+
+    @Test
+    @Tag("parse")
+    @DisplayName("should produce Base64 PDF when empty HTML is converted to binary")
+    void shouldProduceBinaryPdf_whenEmptyHtmlProvided() {
+        // When
+        String binaryPdf = Doc2PDF.parseString2Bin(request, response, "");
+
+        // Then - a blank one-page PDF, not null
+        assertThat(binaryPdf).isNotEmpty();
+        byte[] pdf = java.util.Base64.getDecoder().decode(binaryPdf.replaceAll("\\s", ""));
+        assertThat(new String(pdf, 0, 5, java.nio.charset.StandardCharsets.US_ASCII)).isEqualTo("%PDF-");
+    }
+
+    @Test
+    @Tag("parse")
+    @DisplayName("should not add a blank page when content spans pages")
+    void shouldKeepPageCount_whenContentSpansPages() throws Exception {
+        // Given - enough paragraphs for more than one A4 page
+        StringBuilder html = new StringBuilder("<html><body>");
+        for (int i = 0; i < 120; i++) {
+            html.append("<p>Synthetic paragraph ").append(i).append("</p>");
+        }
+        html.append("</body></html>");
+
+        // When
+        Doc2PDF.parseString2PDF(request, response, html.toString());
+
+        // Then - every page has text
+        com.itextpdf.text.pdf.PdfReader reader = new com.itextpdf.text.pdf.PdfReader(response.getContentAsByteArray());
+        try {
+            assertThat(reader.getNumberOfPages()).isGreaterThan(1);
+            String lastPage = com.itextpdf.text.pdf.parser.PdfTextExtractor.getTextFromPage(reader, reader.getNumberOfPages());
+            assertThat(lastPage).contains("Synthetic paragraph");
+        } finally {
+            reader.close();
+        }
     }
 
     @Test

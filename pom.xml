@@ -1953,23 +1953,11 @@
                             <testSourceDirectory>src/test-modern/java</testSourceDirectory>
                             <reportsDirectory>${project.build.directory}/surefire-reports-modern</reportsDirectory>
                             <testClassesDirectory>${project.build.directory}/test-classes</testClassesDirectory>
+                            <!-- Every modern test class. This was a list of folders, and classes outside it never ran:
+                                 the utility, util, report, consultation DAO, encounter and EBS client tests among them. -->
                             <includes>
-                                <include>**/test/**/*Test.java</include>
-                                <include>**/test/**/*Tests.java</include>
-                                <include>**/tickler/**/*Test.java</include>
-                                <include>**/managers/**/*Test.java</include>
-                                <!-- consultation access and eData URL security tests -->
-                                <include>**/oscarConsultationRequest/**/*Test.java</include>
-                                <include>**/hl7/v2/oscar_to_oscar/**/*Test.java</include>
-                                <!-- sign-in filter security tests -->
-                                <include>**/openo/sec/**/*Test.java</include>
-                                <include>**/openo/login/**/*Test.java</include>
-                                <!-- every JasperReports template must compile -->
-                                <include>**/openo/reporttemplates/**/*Test.java</include>
-                                <!-- CSRF script injection -->
-                                <include>**/openo/app/**/*Test.java</include>
-                                <!-- PathValidationUtils and HtmlEncodingUtils (were never run by default) -->
-                                <include>**/openo/utility/**/*Test.java</include>
+                                <include>**/*Test.java</include>
+                                <include>**/*Tests.java</include>
                             </includes>
                             <excludes>
                                 <!-- Exclude archive tests from modern test run -->

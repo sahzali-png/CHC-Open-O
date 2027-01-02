@@ -288,6 +288,12 @@ public class Doc2PDF {
             document.open();
             InputStream is = new ByteArrayInputStream(docText.getBytes(StandardCharsets.UTF_8));
             XMLWorkerHelper.getInstance().parseXHtml(writer, document, is);
+            // HTML with no content leaves the document without pages, and iText then refuses to close it
+            // ("The document has no pages"); mark the first page used so the result is a blank one-page PDF.
+            // Only on page 1: on a later page this would add a blank page after a trailing page break.
+            if (writer.getPageNumber() == 1) {
+                writer.setPageEmpty(false);
+            }
             document.close();
             return (new String(Base64.encodeBase64(baos.toByteArray())));
         } catch (Exception e) {
@@ -354,6 +360,12 @@ public class Doc2PDF {
             document.open();
             InputStream is = new ByteArrayInputStream(docText.getBytes(StandardCharsets.UTF_8));
             XMLWorkerHelper.getInstance().parseXHtml(writer, document, is);
+            // HTML with no content leaves the document without pages, and iText then refuses to close it
+            // ("The document has no pages"); mark the first page used so the result is a blank one-page PDF.
+            // Only on page 1: on a later page this would add a blank page after a trailing page break.
+            if (writer.getPageNumber() == 1) {
+                writer.setPageEmpty(false);
+            }
             document.close();
             byte[] binArray = baos.toByteArray();
             PrintPDFFromBytes(response, binArray);
