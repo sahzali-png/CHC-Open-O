@@ -98,12 +98,16 @@ public class Pregnancy2Action extends ActionSupport {
         }
 
         // Every method given a patient number (the AR form's allergy, medication, measurement, lab and save calls
-        // among them) may only be used for a patient the user may open
-        String patient = request.getParameter("demographicNo") != null
-                ? request.getParameter("demographicNo") : request.getParameter("demographic_no");
-        if (patient != null) {
-            PatientAccessGuard.requirePatientAccess(LoggedInInfo.getLoggedInInfoFromSession(request),
-                    PatientAccessGuard.parseDemographicNo(patient));
+        // among them) may only be used for a patient the user may open. Check every value of both spellings:
+        // methods read different ones, so checking only the first found would let a second one through.
+        LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
+        for (String name : new String[]{"demographicNo", "demographic_no"}) {
+            String[] values = request.getParameterValues(name);
+            if (values != null) {
+                for (String value : values) {
+                    PatientAccessGuard.requirePatientAccess(loggedInInfo, PatientAccessGuard.parseDemographicNo(value));
+                }
+            }
         }
 
         String method = request.getParameter("method");
@@ -159,7 +163,11 @@ public class Pregnancy2Action extends ActionSupport {
         Integer formId = 0;
         if (episodeId != null) {
             try {
-                formId = PregnancyFormsDao.getLatestFormIdByPregnancy(Integer.parseInt(episodeId));
+                Episode episode = episodeDao.find(Integer.parseInt(episodeId));
+                if (episode != null) {
+                    PatientAccessGuard.requirePatientAccess(LoggedInInfo.getLoggedInInfoFromSession(request), episode.getDemographicNo());
+                    formId = PregnancyFormsDao.getLatestFormIdByPregnancy(episode.getId());
+                }
             } catch (NumberFormatException e) {
                 //empty
             }
@@ -338,6 +346,30 @@ public class Pregnancy2Action extends ActionSupport {
             throw new SecurityException("episode is not current");
         }
         return e;
+    }
+
+    /**
+     * Checks a print-log request from the AR form: the resource must be an ON AR Enhanced record
+     * ({@code ONAREnhanced}), named by its pregnancy episode id, of a patient the user may open.
+     *
+     * @param resourceName String the resource type from the request
+     * @param resourceId   String the episode id from the request
+     * @throws SecurityException otherwise
+     */
+    private void requirePrintResourceAccess(String resourceName, String resourceId) {
+        if (!"ONAREnhanced".equals(resourceName)) {
+            throw new SecurityException("invalid print resource");
+        }
+        Episode episode;
+        try {
+            episode = episodeDao.find(Integer.valueOf(String.valueOf(resourceId).trim()));
+        } catch (NumberFormatException e) {
+            throw new SecurityException("invalid print resource");
+        }
+        if (episode == null) {
+            throw new SecurityException("invalid print resource");
+        }
+        PatientAccessGuard.requirePatientAccess(LoggedInInfo.getLoggedInInfoFromSession(request), episode.getDemographicNo());
     }
 
     /**
@@ -900,6 +932,7 @@ Repeat antibody screen
         String printMethod = request.getParameter("printMethod");
         String resourceName = request.getParameter("resourceName");
         String resourceId = request.getParameter("resourceId");
+        requirePrintResourceAccess(resourceName, resourceId);
 
         LoggedInInfo loggedInInfo = LoggedInInfo.getLoggedInInfoFromSession(request);
         String providerNo = loggedInInfo.getLoggedInProviderNo();
@@ -923,6 +956,7 @@ Repeat antibody screen
         ProviderDao providerDao = (ProviderDao) SpringUtils.getBean(ProviderDao.class);
         String resourceName = request.getParameter("resourceName");
         String resourceId = request.getParameter("resourceId");
+        requirePrintResourceAccess(resourceName, resourceId);
         List<PrintResourceLog> results = dao.findByResource(resourceName, resourceId);
 
         for (PrintResourceLog l : results) {
