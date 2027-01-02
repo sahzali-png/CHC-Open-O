@@ -168,7 +168,6 @@
         </action>
         <action name="MeasurementHL7Uploader" class="ca.openosp.openo.encounter.oscarMeasurements.hl7.MeasurementHL7Uploader2Action"/>
         <action name="Home" class="ca.openosp.openo.PMmodule.web.Home2Action">
-            <result name="home">/PMmodule/layout_quatro.jsp</result>
         </action>
         <action name="SystemMessage" class="ca.openosp.openo.www.SystemMessage2Action" method="execute">
             <result name="view">/caisicore/SystemMessage.jsp</result>
@@ -242,7 +241,6 @@
         <action name="messenger/ViewMessage" class="ca.openosp.openo.messenger.pageUtil.MsgViewMessage2Action">
             <result name="noRights">/messenger/DisplayMessages.jsp</result>
             <result name="success">/messenger/ViewMessage.jsp</result>
-            <result name="viewFromEncounter">/messenger/ViewMessageFromEncounter.jsp</result>
         </action>
         <!-- DEPRECATED: This action is used by the legacy encounter page (oscarEncounter/Index.jsp) -->
         <action name="messenger/ViewMessageByPosition" class="ca.openosp.openo.messenger.pageUtil.MsgViewMessageByPosition2Action">
@@ -512,7 +510,6 @@
         </action>
         <action name="form/formname" class="ca.openosp.openo.form.Frm2Action">
             <result name="exit">/oscarEncounter/close.jsp</result>
-            <result name="print">/form/forwardprint.jsp</result>
             <result name="printAll">/form/createpdf</result>
             <result name="printAllJasperReport">/form/formPdfJasperReport.do</result>
             <result name="printLabReq">/form/formlabreqprint.jsp</result>
@@ -1119,16 +1116,6 @@
         <action name="CreateInitImmunization" class="ca.openosp.openo.encounter.immunization.config.pageUtil.EctImmCreateImmunizationSetInit2Action">
             <result name="success">/immunizationConfig/CreateImmunizationSetConfig.jsp</result>
         </action-->
-        <action name="CreateImmunizationSetConfig" class="ca.openosp.openo.encounter.immunization.config.pageUtil.EctImmCreateImmunizationSetConfig2Action">
-            <result name="success">/immunizationConfig/AdministrateImmunizationSets.jsp</result>
-            <result name="goBack">/immunizationConfig/CreateImmunizationSetConfig.jsp</result>
-        </action>
-        <action name="DeleteImmunizationSets" class="ca.openosp.openo.encounter.immunization.config.pageUtil.EctImmDeleteImmunizationSet2Action">
-            <result name="success">/immunizationConfig/AdministrateImmunizationSets.jsp</result>
-        </action>
-        <action name="ImmunizationSetDisplay" class="ca.openosp.openo.encounter.immunization.config.pageUtil.EctImmImmunizationSetDisplay2Action">
-            <result name="success">/immunizationConfig/ImmunizationSetDisplay.jsp</result>
-        </action>
         <action name="oscarEncounter/immunization/deleteSchedule" class="ca.openosp.openo.encounter.immunization.pageUtil.EctImmDeleteImmSchedule2Action">
             <result name="success">/oscarEncounter/immunization/Schedule.jsp</result>
         </action>
@@ -1378,7 +1365,6 @@
             <result name="eject">/index.jsp</result>
         </action>
         <action name="admin/ManageFax" class="ca.openosp.openo.fax.admin.ConfigureFax2Action">
-            <result name="completed">/admin/manageFax.jsp</result>
         </action>
         <action name="admin/ManageFaxes" class="ca.openosp.openo.fax.admin.ManageFaxes2Action">
             <result name="faxstatus">/admin/faxStatusResults.jspf</result>
@@ -1662,7 +1648,6 @@
             <result name="independent">/eform/efmmanageindependentdeleted.jsp</result>
         </action>
         <action name="eform/eFormAttachmentForm" class="ca.openosp.openo.eform.upload.UploadEFormAttachment2Action">
-            <result name="success">/eform/eformupload.jsp</result>
         </action>
         <action name="eform/deleteImage" class="ca.openosp.openo.eform.actions.DelImage2Action">
             <result name="success">/eform/efmimagemanager.jsp</result>
@@ -1831,7 +1816,6 @@
         <action name="PMmodule/ProgramManager" class="ca.openosp.openo.PMmodule.web.admin.ProgramManager2Action" method="execute">
             <result name="list">page.pmm.admin.list</result>
             <result name="edit">page.pmm.admin.edit</result>
-            <result name="timeout">/PMmodule/Timeout.jsp</result>
             <result name="programSignatures">/PMmodule/Admin/ProgramSignatures.jsp</result>
         </action>
         <action name="PMmodule/AllVacancies" class="ca.openosp.openo.PMmodule.web.AllWaitingList2Action" method="execute">
@@ -1925,7 +1909,6 @@
             <result name="clientNeverInTheProgramError">/casemgmt/clientNeverInTheProgramError.jsp</result>
             <result name="unlockForm">/casemgmt/unlockNoteForm.jsp</result>
             <result name="unlockSuccess">/casemgmt/unlockNoteSuccess.jsp</result>
-            <result name="unlockError">/casemgmt/unlockNoteError.jsp</result>
             <result name="unlock_ajax">/casemgmt/unlockAjax.jsp</result>
             <result name="expired">/casemgmt/expired.jsp</result>
             <result name="listNotes">/casemgmt/viewNotes.jsp</result>
@@ -1945,7 +1928,6 @@
             <result name="windowCloseError">/casemgmt/closeWithError.jsp</result>
             <result name="historyview">/casemgmt/historyview.jsp</result>
             <result name="showHistory">/casemgmt/showHistory.jsp</result>
-            <result name="issueAutoCompletion">/casemgmt/IssueList.jsp</result>
             <result name="issueList_ajax">/casemgmt/noteIssueList.jsp</result>
             <result name="expired">/casemgmt/expired.jsp</result>
         </action>
@@ -2058,7 +2040,6 @@
             <result name="success">/oscarEncounter/oscarMeasurements/TemplateFlowSheet.jsp</result>
         </action>
         <action name="documentManager/ManageDocument" class="ca.openosp.openo.documentManager.actions.ManageDocument2Action">
-            <result name="success">/documentManager/undocument.jsp</result>
             <result name="displaySingleDoc">/documentManager/MultiPageDocDisplay.jsp</result>
             <result name="nextIncomingDoc">/documentManager/incomingDocs.jsp</result>
             <result name="error">/failure.jsp</result>
